@@ -42,13 +42,13 @@ export function city(s,rand,glow){
  for(let j of [-1,1])box(-54+j*3,11,-128,.66,18,.6,cream,j*.36)
  box(0,1,-161,330,2,80,0x10142a)
  // Love pier with paired heart lanterns
- box(66,5.36,62,22,.5,3.4,0x663d39)
+ box(66,5.36,94,22,.5,3.4,0x663d39)
  for(let j of [-1,1]){
-  box(66,6.3,62+j*1.6,22,.075,.08,cream)
+  box(66,6.3,94+j*1.6,22,.075,.08,cream)
   for(let x=56;x<77;x+=4){
-   box(x,3.97,62+j*1.6,.16,7.94,.16,0x392538)
-   for(let k of [-1,1])ball(x+k*.22,8,62+j*1.6,.68,1,.65,rose,-k*.66)
-   glow(x,8,62+j*1.6,2.7,0xff1539)
+   box(x,3.97,94+j*1.6,.16,7.94,.16,0x392538)
+   for(let k of [-1,1])ball(x+k*.22,8,94+j*1.6,.68,1,.65,rose,-k*.66)
+   glow(x,8,94+j*1.6,2.7,0xff1539)
   }
  }
  // Flared civic tower on the western bank

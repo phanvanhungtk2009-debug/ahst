@@ -25,7 +25,7 @@ export function cinema(c,enter,show){
  }
  $('film').onclick=()=>{
   if(epoch!==null)return stop()
-  enter(0);show('');epoch=performance.now();document.body.classList.add('film')
+  enter(0);c.fov=44;c.updateProjectionMatrix();show('');epoch=performance.now();document.body.classList.add('film')
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
  return (ms,mode,age)=>{

@@ -1,5 +1,6 @@
-# Đà Nẵng 3D · Cầu Rồng 0.3
+# Đà Nẵng 3D · Cầu Rồng 0.4
 
+Dùng mũi tên ở dưới màn hình để chọn Đêm sông Hàn, Từ trên cao, Nắng chiều, Hoàng hôn hoặc Đầu rồng. Mô hình 0.4 tham khảo bốn ảnh do người dùng cung cấp. Ảnh gốc không được đưa vào bản phát hành. Nắng chiều và hoàng hôn là các phối cảnh nghệ thuật, không mô phỏng vị trí mặt trời thực tế.
 [Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
 
 Bật biểu tượng loa để nghe âm thanh. Chọn **Điện ảnh** để xem tuyến camera 24 giây, nhấn Escape hoặc Kết thúc để trở về. Phun lửa từ giây 9, phun nước từ giây 16. Có thể chọn Trình diễn ở mọi tuyến tham quan thủ công.
