@@ -2,3 +2,5 @@ node_modules/
 public/
 *.blend1
 .vercel/
+
+district-data.json

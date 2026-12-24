@@ -1,4 +1,8 @@
-# Đà Nẵng 3D · Cầu Rồng 0.5
+# Đà Nẵng 3D · Cầu Rồng 0.6
+
+Bốn góc ban ngày theo ảnh toàn cảnh gồm Từ bờ đông, Hướng biển, Trần Thị Lý và Cầu Sông Hàn. Dùng mũi tên bên cạnh tên góc để chuyển cảnh. Kéo thanh ánh sáng về bên phải để trở lại ban đêm.
+
+Cảnh thành phố được dựng trong district.js theo hình thái quan sát trên ảnh. Tỷ lệ nén dọc sông, đường bờ, cụm nhà, cây và tháp chỉ là ước lượng. Không sử dụng cho đo đạc hay chỉ đường. Không đóng gói ảnh tham chiếu.
 
 Dùng mũi tên ở dưới màn hình để chọn Đêm sông Hàn, Từ trên cao, Nắng chiều, Hoàng hôn hoặc Đầu rồng. Mô hình 0.5 tham khảo bốn ảnh do người dùng cung cấp. Ảnh gốc không được đưa vào bản phát hành. Nắng chiều và hoàng hôn là các phối cảnh nghệ thuật, không mô phỏng vị trí mặt trời thực tế.
 [Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
@@ -51,3 +55,7 @@ Nếu ít người mở màn diễn, sửa lời mời và vị trí nút trư�
 Chọn Trên cầu hoặc Bờ sông. Giữ W hoặc S, mũi tên lên xuống hoặc nút + và − để di chuyển dọc lối đi. Tự đi chạy tới cuối tuyến. Kéo trên cảnh để đổi hướng nhìn. Du thuyền tự chạy trên sông, có thể xoay góc nhìn tại ghế. Nút đặt lại đưa bạn về vị trí xuất phát. Tỉ lệ hình học và mật độ giao thông đã được điều chỉnh phục vụ mô phỏng.
 
 Vercel chạy node build.cjs và phục vụ public/index.html. Sử dụng npm ci trước khi dựng thủ công.
+
+## Cảnh đô thị Blender 0.6
+
+Mở DaNang-0.6.blend để xem cảnh tĩnh cùng bốn camera. Cửa sổ trên mặt đứng, sương, phản chiếu, đèn trong nhà và chuyển động được dựng riêng trên web. Trong thư mục dự án, chạy `node export-city.cjs` rồi `blender -b -P export-city.py` để dựng lại từ CauRong.blend. Các lệnh này ghi đè tệp cảnh 0.6.
