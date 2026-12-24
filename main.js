@@ -11,7 +11,7 @@ document.body.prepend(r.domElement)
 o.enableDamping=true;o.enablePan=false;o.maxPolarAngle=1.558;o.minDistance=14;o.maxDistance=170
 let seed=72
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-const sky=new T.Mesh(new T.SphereGeometry(490,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;void main(){vec3 d=normalize(pos-cameraPosition);float y=max(0.,d.y);vec3 col=mix(vec3(.62,.31,.39),vec3(.13,.17,.36),smoothstep(-.04,.16,y));col=mix(col,vec3(.018,.04,.15),smoothstep(.08,.5,y));float a=length(d-normalize(vec3(-.40,.18,-1.)));col+=vec3(1.,.87,.62)*(.14*exp(-13.*a)+.23*exp(-42.*a)+1.-smoothstep(.029,.030,a));gl_FragColor=vec4(col,1.);}`}))
+const sky=new T.Mesh(new T.SphereGeometry(490,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;void main(){vec3 d=normalize(pos-cameraPosition);float y=max(0.,d.y);vec3 col=mix(vec3(.62,.31,.39),vec3(.13,.17,.36),smoothstep(-.04,.16,y));col=mix(col,vec3(.018,.04,.15),smoothstep(.08,.5,y));float a=length(d-normalize(vec3(-.40,.18,-1.)));col+=(1.-smoothstep(135.,180.,cameraPosition.z))*vec3(1.,.87,.62)*(.14*exp(-13.*a)+.23*exp(-42.*a)+1.-smoothstep(.029,.030,a));gl_FragColor=vec4(col,1.);}`}))
 s.add(sky)
 let stars=[]
 for(let i=0;i<2100;i++)stars.push(rand()*620-310,rand()*210+25,rand()*620-310)
@@ -30,7 +30,7 @@ for(let j=0;j<8;j++){
  let t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;let m=new T.MeshBasicMaterial({map:t})
  for(let i=0;i<16;i++){
  let a=rand()*6.28,R=135+rand()*65,x=R*Math.cos(a),z=R*Math.sin(a),h=6+rand()**3*33,w=5+rand()*7
- if(Math.abs(x)<85)continue;block(x,h/2,z,w,h,w,m)
+ if(Math.abs(x)<85||z>110&&Math.abs(x)<130)continue;block(x,h/2,z,w,h,w,m)
  if(h>17){block(x,h,z,w+.1,.36,w+.1,lights[i%5]);block(x+w*.5,h/2,z+w*.5,.24,h,.24,lights[i%5])}
  }}
 for(let j of [-1,1]){
@@ -132,7 +132,9 @@ function travel(t){
 }
 function reset(){
  if(tour){enter(tour);return}
+ c.fov=44;c.updateProjectionMatrix()
  let q=Math.max(1,(view===1?.87:1.24)/c.aspect),[x,y,z,u,v]=[[97,23,89,27,10],[83,15,32,67,14],[6,10,113,5,9]][view]
+ if(c.aspect<.85 && view!==1){x=26;u=12;y=29;z=96;q=1.05/c.aspect;c.fov=74;c.updateProjectionMatrix()}
  c.position.set(u+(x-u)*q,v+(y-v)*q,z*q);o.maxDistance=Math.max(170,130*q);o.target.set(u,v,0);o.update()
  $('view').textContent=['Toàn cảnh','Đầu rồng','Từ sông Hàn'][view]
 }

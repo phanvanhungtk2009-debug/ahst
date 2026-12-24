@@ -1,0 +1,10 @@
+const {chromium}=require('playwright')
+;(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const p=await b.newPage({viewport:{width:390,height:844}})
+ p.on('pageerror',e=>console.log(e.stack.slice(0,350)))
+ await p.addInitScript(()=>{window.sounds=[];window.Audio=class extends Audio{constructor(src){super(src);sounds.push(this)}}})
+ await p.goto(process.argv[2]||'http://localhost:8083')
+ await p.waitForTimeout(900)
+ await p.screenshot({path:'/tmp/start.jpg'})
+await b.close()})()
