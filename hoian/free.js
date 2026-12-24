@@ -1,4 +1,6 @@
-import {houseFloor,door} from './house'
+import {lots,retain} from './oldtown'
+import {stair} from './upstairs'
+import {houseFloor,door,houseLocal} from './house'
 import data from './osm.json'
 import {deck} from './town'
 const {sin,cos,abs,hypot}=Math
@@ -13,7 +15,8 @@ function block(x,z,w,d,a=0){
   obstacles.get(id).push(rect)
  }
 }
-for(const [,x,z,w,d,a] of data.houses)block(x,z,w,d+.55,a)
+for(const [,x,z,w,d,a] of data.houses.filter(retain))block(x,z,w,d+.55,a)
+for(const lot of lots)block(...lot)
 block(107.61,60.34,47.7,8.6,.414)
 for(const [x,z] of [[-18,-18.8],[-26,-19.1],[40,-15.12],[50,-13.5],[57,-5.96],[30.55,-16.35],[44.2,-6.33]])block(x,z,7.6,2.35,.057)
 for(let k=0;k<4;k++)block(14+k*6,28.5+3*k,3,1.86,.48)
@@ -32,8 +35,8 @@ function land(x,z,ring){
  return inside
 }
 const bridges=data.roads.filter(r=>r[3])
-export function floorAt(x,z){
- const room=houseFloor(x,z)
+export function floorAt(x,z,height){
+ const room=houseFloor(x,z,height)
  if(room!==undefined)return room
  const u=(x-2.465)*.997+(z+12.975)*.0773,v=(z+12.975)*.997-(x-2.465)*.0773
  if(abs(u)<9.37&&abs(v)<2.61)return abs(v)<1.17?deck(u):null
@@ -48,26 +51,32 @@ export function floorAt(x,z){
 }
 export function freeWalk(camera,orbit,canvas,trip,go){
  const $=id=>document.getElementById(id),keys=new Set(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
- let on=false,x,z,angle,pitch,drag,prev,stride,stickX=0,stickY=0
+ let height=1.43,on=false,x,z,angle,pitch,drag,prev,stride,stickX=0,stickY=0
  const stick=$('stick')
  function clear(){keys.clear();drag=null;stickX=stickY=0;stick.firstChild.style.transform=''}
  function stop(){
   if(!on)return
-  $('house').textContent='Nhà cổ';on=false;clear();document.body.classList.remove('roam')
+  $('levels').hidden=true;$('house').textContent='Nhà cổ';on=false;clear();document.body.classList.remove('roam')
   orbit.enabled=true;$('free').setAttribute('aria-pressed',false)
  }
- function start(px=-10,pz=-13.95,yaw=.077){
-  if(floorAt(px,pz)==null)return
-  go(0);trip.exit();on=true;x=px;z=pz;angle=yaw;pitch=-.04;stride=0;prev=null
+ function start(px=-10,pz=-13.95,yaw=.077,level=1.43,tilt=-.04){
+  const base=floorAt(px,pz,level)
+  if(base==null)return
+  go(0);trip.exit();on=true;x=px;z=pz;height=base;angle=yaw;pitch=tilt;stride=0;prev=null
   orbit.enabled=false;camera.fov=69;camera.updateProjectionMatrix()
   document.body.classList.add('roam');$('free').setAttribute('aria-pressed',true)
   $('hint').textContent='WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
   tick(performance.now())
  }
  $('house').onclick=()=>{
-  if(on&&houseFloor(x,z)!=null){go(4);return}
+  if(on&&houseFloor(x,z,height)!=null){go(4);return}
   start(...door(0,-.74),.414-Math.PI/2)
  }
+ const inward=.414-Math.PI/2,outward=.414+Math.PI/2
+ $('ground').onclick=()=>start(...door(0,-.76),inward)
+ $('stairs').onclick=()=>start(...door(stair.x,-.87),inward,stair.low,.29)
+ $('upper').onclick=()=>start(...door(.57,-6.42),outward+.095,stair.high,-.093)
+ $('balcony').onclick=()=>start(...door(0,1.31),outward+.199,stair.high,-.257)
  $('free').onclick=()=>on?go(0):start()
  for(const el of document.querySelectorAll('#trips button:not(#free),#fly'))el.addEventListener('click',()=>{if(on)go(0)},true)
  window.addEventListener('keydown',e=>{
@@ -102,14 +111,22 @@ export function freeWalk(camera,orbit,canvas,trip,go){
   const s=dt*2.82/Math.max(1,hypot(f,r)),dx=(f*cos(angle)-r*sin(angle))*s,dz=(f*sin(angle)+r*cos(angle))*s
   const n=Math.ceil(hypot(dx,dz)/.09),oldX=x,oldZ=z
   for(let k=0;k<n;k++){
-   if(floorAt(x+dx/n,z)!=null)x+=dx/n
-   if(floorAt(x,z+dz/n)!=null)z+=dz/n
+   const a=floorAt(x+dx/n,z,height)
+   if(a!=null&&Math.abs(a-height)<.26){x+=dx/n;height=a}
+   const b=floorAt(x,z+dz/n,height)
+   if(b!=null&&Math.abs(b-height)<.26){z+=dz/n;height=b}
   }
   stride+=hypot(x-oldX,z-oldZ)
-  const inside=houseFloor(x,z)!=null
+  const inside=houseFloor(x,z,height)!=null
+  $('levels').hidden=!inside
+  if(inside){
+   const [u,v]=houseLocal(x,z)
+   const zone=height>=stair.high-.01?(v>.28?'balcony':'upper'):height>1.44||u>2.5&&v<-.56?'stairs':'ground'
+   for(const id of ['ground','stairs','upper','balcony'])$(id).setAttribute('aria-pressed',zone===id)
+  }
   $('house').textContent=inside?'Ra phố':'Nhà cổ'
-  $('hint').textContent=inside?'Nhà buôn mô phỏng · Kéo để nhìn · Đi qua cửa để ra phố':'WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
-  camera.position.set(x,floorAt(x,z)+1.58+.021*sin(stride*8),z)
+  $('hint').textContent=inside?(height>4.5?(houseLocal(x,z)[1]>.28?'Ban công · Sông Hoài':'Tầng 2 · Qua cửa giữa để ra ban công'):houseLocal(x,z)[0]>2.5?'Giữ W hoặc đẩy cần lên để đi cầu thang':'Nhà buôn mô phỏng · Cầu thang bên phải'):'WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
+  camera.position.set(x,height+1.58+.021*sin(stride*8),z)
   camera.lookAt(x+cos(angle),camera.position.y+Math.tan(pitch),z+sin(angle))
  }
  return {tick,start,stop,active:()=>on}

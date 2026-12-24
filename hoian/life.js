@@ -1,3 +1,4 @@
+import {axisZ,riverZ} from './oldtown'
 import {lap,ridePose} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
@@ -9,6 +10,13 @@ export function riverPath(a){
 }
 export function life(scene,wakes,traffic={}){
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,16),rod=new T.CylinderGeometry(.5,.5,1,8)
+ // Profiles are drawn from the hem to the collar, scaled for each garment.
+ const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12)
+ const tunic=profile([[.001,.01],[.201,.01],[.198,.12],[.166,.248],[.202,.443],[.211,.51],[.178,.57],[.082,.615],[.078,.648],[.001,.65]])
+ const coat=profile([[.001,-.436],[.258,-.433],[.226,-.26],[.192,.07],[.165,.248],[.198,.434],[.191,.53],[.143,.586],[.084,.616],[.08,.661],[.001,.662]])
+ const face=profile([[.001,.673],[.056,.695],[.089,.737],[.106,.81],[.104,.883],[.075,.946],[.001,.973]])
+ const hair=profile([[.001,.855],[.113,.86],[.115,.893],[.085,.942],[.054,.963],[.001,.972]])
+ const trousers=profile([[.001,-.415],[.06,-.407],[.066,-.35],[.082,-.14],[.091,0],[.001,.025]])
  const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
  const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xbe3864,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
  function actor(){
@@ -25,13 +33,18 @@ export function life(scene,wakes,traffic={}){
  }
  function person(a,i,seated=false,row=false,cycling=false){
   const tan=skin[i%3],shirt=cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=i%2?ink:0x344859
-  piece(a,ball,shirt,0,hip+.31,0,.303,.717,.432)
-  piece(a,ball,pants,0,hip+.02,0,.31,.24,.38)
+  const dress=!seated&&!row&&i%4===1
+  piece(a,dress?coat:tunic,shirt,0,hip,0,.734,1,1)
+  if(!dress&&!row){
+   piece(a,rod,0x39302b,0,hip+.02,0,.305,.043,.407)
+   piece(a,box,0xb68759,.153,hip+.02,0,.015,.033,.068)
+  }
+  piece(a,ball,pants,0,hip+.02,0,.29,.225,.361)
   piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
-  piece(a,ball,tan,.018,hip+.814,0,.227,.296,.228)
-  piece(a,ball,0x241912,-.021,hip+.915,0,.255,.151,.249)
+  piece(a,face,tan,.014,hip,0,1.056,1,.978)
+  piece(a,hair,0x201715,-.004,hip,0,1.103,1.01,1.047)
   piece(a,ball,tan,.129,hip+.79,0,.048,.057,.05)
-  piece(a,ball,tan,.074,hip+.742,0,.112,.119,.144)
+  piece(a,ball,tan,.117,hip+.803,0,.039,.069,.034)
   piece(a,ball,0x211812,-.077,hip+.83,0,.142,.226,.22)
   if(i%3===1)piece(a,ball,0x271b15,-.13,hip+.81,0,.155,.153,.19)
   for(const j of [-1,1]){
@@ -41,14 +54,14 @@ export function life(scene,wakes,traffic={}){
    if(!cycling&&(i%5===0||row))piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
   }
   // Facial features, embroidered tunics, shoulder straps and bags
-  const dress=!seated&&!row&&i%4===1
   for(const j of [-1,1]){
    piece(a,ball,tan,.009,hip+.811,j*.111,.054,.081,.035)
-   piece(a,ball,ink,.121,hip+.836,j*.044,.014,.019,.022)
+   piece(a,ball,0xfff9ec,.134,hip+.837,j*.043,.008,.006,.006)
    piece(a,box,0x38241e,.119,hip+.86,j*.044,.009,.009,.04)
    piece(a,ball,shirt,0,hip+.511,j*.148,.236,.201,.149)
    if(dress){
-    piece(a,ball,shirt,j*.113,hip-.075,0,.105,.75,.4,-j*.093)
+    piece(a,ball,0x211917,-.084,hip+.708,j*.064,.13,.34,.093,.17)
+    for(let n=0;n<9;n++)piece(a,ball,0xf3d59e,.145-.002*n,hip-.39+n*.067,j*(.141-.004*n),.013,.028,.022)
     for(let k=0;k<6;k++)piece(a,ball,0xf8cc85,j*.167,hip+.12+k*.068,.073*Math.sin(k),.023,.034,.028)
    }
   }
@@ -59,11 +72,9 @@ export function life(scene,wakes,traffic={}){
    piece(a,box,0x9a6b47,-.246,hip+.236,0,.06,.174,.27)
    for(const j of [-1,1])piece(a,box,wood,.094,hip+.418,j*.143,.056,.371,.042,.11)
   }
-  if(i%5===0){
-   for(let k=0;k<5;k++)for(let f=-2;f<=2;f++)
-    piece(a,box,0xf5b986,.146,hip+.19+.071*k,f*.058,.012,.018,.025)
-  }
-  if(cycling){piece(a,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34);piece(a,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)}else if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
+  if(i%5===0)for(let k=0;k<5;k++)piece(a,ball,0xf5b986,.145,hip+.31+.061*k,.012,.015,.016,.016)
+  if(cycling&&i===10)piece(a,hat,0xd6b77a,.014,hip+1.026,0,1,1,1)
+  else if(cycling){piece(a,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34);piece(a,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)}else if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
   for(const j of [-1,1]){
    if(cycling){
@@ -83,21 +94,24 @@ export function life(scene,wakes,traffic={}){
     piece(wrist,ball,tan,0,-.36,0,.105,.129,.09)
     continue
    }
-   const leg=link(a,0,hip,j*.1,t=>seated?1.49:j*.43*Math.sin(t)+.045*Math.sin(2*t))
-   piece(leg,ball,pants,0,-.185,0,.17,.51,.161)
-   const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.64*Math.max(0,j*Math.cos(t)))
-   piece(shin,rod,pants,0,-.19,0,.112,.39,.119)
+   const leg=link(a,0,hip,j*.1,t=>seated?1.49:j*.385*Math.sin(t)+.086+.046*Math.sin(2*t))
+   piece(leg,trousers,pants,0,0,0,1,1,.94)
+   const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.086-.537*Math.max(0,j*Math.cos(t)))
+   piece(shin,trousers,pants,0,0,0,.805,.94,.842)
    piece(shin,ball,0x281b17,.047,-.413,0,.254,.125,.135)
    const arm=link(a,0,hip+.55,j*.221,t=>row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
    piece(arm,ball,shirt,0,-.116,0,.132,.367,.13)
    const wrist=link(arm,0,-.27,0,t=>row?.86-.24*Math.cos(t):seated?.8:.24)
    piece(wrist,rod,tan,0,-.132,0,.081,.264,.078)
-   piece(wrist,ball,tan,0,-.287,0,.099,.146,.086)
+   piece(wrist,ball,tan,0,-.287,0,.089,.131,.067)
+   piece(wrist,ball,tan,.043,-.276,j*.017,.035,.073,.034,.29)
   }
  }
+ const shadow=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
  const walkers=[]
- for(let i=0;i<42;i++){
+ for(let i=0;i<51;i++){
   const a=actor();person(a,i)
+  if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
   walkers.push(a)
  }
  const vendors=[]
@@ -146,7 +160,7 @@ export function life(scene,wakes,traffic={}){
   piece(paddle,box,wood,0,-1.63,0,.195,.61,.056)
  }
  const tyre=new T.TorusGeometry(.32,.023,6,28)
- const fleet=Array.from({length:6},(_,i)=>{
+ const fleet=Array.from({length:9},(_,i)=>{
   const a=actor(),cab=i%3===0,paint=cab?0xd39b42:[0x27656b,0xb13e2b][i%2]
   const bar=(p,q,r=.037,c=paint)=>{
    const v=new T.Vector3(...q).sub(new T.Vector3(...p))
@@ -187,7 +201,12 @@ export function life(scene,wakes,traffic={}){
  })
  for(const {items,g,lit} of shapes.values()){
   const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
-  const mesh=new T.InstancedMesh(g,mat,items.length)
+  const occlusion=g===shadow?new T.ShaderMaterial({
+   transparent:true,depthWrite:false,
+   vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.067,.031,.015,.44*pow(max(0.,1.-dot(p,p)*4.),2.));}'
+  }):mat
+  const mesh=new T.InstancedMesh(g,occlusion,items.length)
   mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   items.forEach((p,i)=>mesh.setColorAt(i,new T.Color(p.c)))
   scene.add(mesh);shapes.get(g.id+':'+lit).mesh=mesh
@@ -203,12 +222,24 @@ export function life(scene,wakes,traffic={}){
  }
  return t=>{
   fleet.forEach((a,i)=>{
-   const d=(traffic.distance??t*2.45)+i*lap/fleet.length
+   const travel=traffic.distance??t*2.45
+   if(i>=6){
+    const bank=i===8,x=bank?151+(travel+11.2)%39:90+(travel+31*i)%79
+    place(a,x,1.22,bank?riverZ(x)-3.42:axisZ(x)+(i===6?.36:-.55),bank?-.12182:.04956,1,travel)
+    return
+   }
+   const d=travel+i*lap/6
    const {x,z,heading}=ridePose(d)
    place(a,x,1.22,z,-heading,1,d)
   })
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
+   if(i>=42){
+    const px=91+(i*8.12+side*t*.92+77000)%77
+    const pz=axisZ(px)+side*(1.43+.24*(i%3))
+    const near=traffic.eye&&Math.hypot(traffic.eye.x-px,traffic.eye.z-pz)<1.36
+    place(a,px,near?-10:1.23,pz,side<0?Math.PI+.05:.05,.94,phase);return
+   }
    if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.41,1.23,64+u*.402+7.75+side*.26,(side<0?Math.PI:0)-.414,.94,phase);return}
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
    const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-1.6+side*.47:

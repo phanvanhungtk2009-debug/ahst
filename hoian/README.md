@@ -1,7 +1,17 @@
-# Hội An 3D 0.8
+# Hội An 3D 0.9
 
-[Tham quan](https://danang-dragon-3d.vercel.app/hoian/). Chọn một trong bảy góc máy rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 0.8 mở ở Chùa Cầu vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+## Bảy phối cảnh theo ảnh
+
+Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay trên thanh điều khiển để chọn Nắng xuyên tán lá, Mặt tiền Tấn Ký, Ban công trắng, Bóng nước sông Hoài, Trên mái ngói, Chiều trên phố hoặc Hoa giấy đầu ngõ. Bấm đúp vào nền 3D để ẩn hoặc hiện giao diện. Nút Đà Nẵng cần kết nối mạng.
+
+Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
+
+Trong Blender có mười camera đánh số 01–10 và camera Chùa Cầu. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+
+## Tham quan
+
+Chọn một trong bảy góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
+Bản 0.9 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -14,7 +24,7 @@ Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiề
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.8.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.9.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
@@ -64,6 +74,14 @@ Bản web có chuyển động, độ nhám và bề mặt nổi được tính 
 
 Năm ảnh tham khảo mới được dùng để chỉnh vòm đá, trụ cầu, gờ gốm xanh trắng, tường đỏ cam, lan can, mặt tiền nhà vàng, cửa vòm và màu áo người lái xe. Mô hình là diễn giải theo ảnh, không có số đo khảo sát. Các tài nguyên công khai không chứa ảnh tham khảo gốc.
 
-Chọn Nhà cổ để tới ngưỡng cửa một căn nhà ven sông. Kéo để nhìn, dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đi lùi từ điểm vào để qua cửa ra phố hoặc chọn Ra phố để quay về góc Bờ phố. Có thể đi bộ vào lại qua cùng cửa. Tầng trệt mô phỏng một nhà buôn có bàn trà, kệ gốm, bình hoa và hệ cột gỗ. Nội thất được thiết kế minh họa vì ảnh chỉ cho thấy mặt ngoài. Tầng trên chưa mở. Khối nhà tổng quát OSM 632362940 được bỏ qua khi vẽ để tránh chồng lấn với phòng mô phỏng.
+Chọn Nhà cổ để tới ngưỡng cửa một căn nhà ven sông. Kéo để nhìn, dùng WASD, phím mũi tên hoặc cần điều khiển để đi. Đi lùi từ điểm vào để qua cửa ra phố hoặc chọn Ra phố để quay về góc Bờ phố. Có thể đi bộ vào lại qua cùng cửa. Tầng trệt mô phỏng một nhà buôn có bàn trà, kệ gốm, bình hoa và hệ cột gỗ. Nội thất được thiết kế minh họa vì ảnh chỉ cho thấy mặt ngoài. Tầng trên được mở trong bản 0.9. Khối nhà tổng quát OSM 632362940 được bỏ qua khi vẽ để tránh chồng lấn với phòng mô phỏng.
 
 Chạy node hoian/free-test.cjs để kiểm tra di chuyển qua cửa, giới hạn cuối phòng và lối ra. Sau khi chạy node build.cjs và phục vụ public tại cổng 8397, dùng node hoian/test8.cjs để kiểm tra Chùa Cầu ban ngày, ban đêm, nội thất và màn hình dọc.
+
+## Nhà hai tầng ven sông 0.9
+
+Chọn **Nhà cổ → Cầu thang**. Giữ W, phím ↑ hoặc đẩy cần lên để bước qua 18 bậc. Khi lên tới nơi, xoay nhìn về phía sông, đi qua cửa giữa hai khung gỗ để ra ban công. Có thể dùng các nút **Tầng 1**, **Tầng 2** và **Ban công** để đi nhanh. Chọn **Ra phố** để kết thúc. Bố trí cầu thang, phòng trà và ban công là thiết kế minh họa riêng cho trải nghiệm này.
+
+Chọn biểu tượng máy ảnh để lưu ảnh JPEG từ góc hiện tại, không kèm bảng điều khiển. Thử chuyển sang hoàng hôn để xem đèn bên bờ đối diện. Bản này bổ sung tán lá chuyển động, chi tiết cây và trang phục, điều chỉnh dáng đi và bóng của người đi bộ.
+
+Kiểm tra bằng Node từ thư mục gốc với `node hoian/free-test.cjs`. Sau khi dựng web, chạy `python -m http.server 8597 -d public` và dùng Chromium với Playwright để thử `node hoian/test9.cjs start portrait stairs upper balcony dusk mobile exit` và `node hoian/souvenir-test.cjs`.

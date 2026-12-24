@@ -76,7 +76,8 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
   else put(x,(h+1.19)/2,-4,w,h-1.19,8,c)
   if(!open)put(x,1.42,.03,w,.43,.23,0x987b53)
   for(let j of [-1,1])tiles(x,h+1.19,j*2.25-4,w+.04,5.33,j*.51)
-  if(tall){
+  if(open)tiles(x,7.54,1.1,w,2.55,.27)
+  else if(tall){
    put(x,5.92,.1,w-.6,2.56,.27,black)
    put(x,4.59,.81,w,.28,1.75,0x946f43)
    for(let i=0;i<=4;i++){
@@ -127,7 +128,7 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
    put(x+k*.21,4,.44,.149,.146,.05,0xb77c35,0,.785)
    put(x+k*.21,4,.48,.081,.081,.036,trim,0,.785)
   }
-  if(tall){
+  if(tall&&!open){
    for(let j of [-1,1])for(let k=0;k<4;k++){
     const u=x+j*(1.43+k*.43)
     put(u,5.65,1.5,.34,.24,.32,0x975434,0,0,pole)

@@ -28,6 +28,42 @@ b.context.object.active_material.diffuse_color=(.04,.17,.15,1)
 b.ops.object.camera_add(location=(1,-15,3.36))
 cam=b.context.object;cam.rotation_euler=(mu.Vector((2.4,13,3.45))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.lens=36;b.context.scene.camera=cam
+import math
+sc=b.context.scene
+sc.render.resolution_x=1536
+sc.render.resolution_y=975
+sc.render.resolution_percentage=100
+sc.world=b.data.worlds.new('Daylight')
+sc.world.color=(.41,.48,.57)
+sc['notes']='Photographic studies with approximate locations. Camera 04 is framed vertically on the web.'
+for index,(name,x,y,z,u,v,w,fov,light) in enumerate(json.loads(Path(__file__).with_name('frames.json').read_text())):
+ b.ops.object.camera_add(location=(x,-z,y))
+ camera=b.context.object
+ camera.name=f'{index+1:02d} · {name}'
+ camera.data.sensor_fit='VERTICAL'
+ camera.data.lens=camera.data.sensor_height/(2*math.tan(math.radians(fov)/2))
+ camera.rotation_euler=(mu.Vector((u,-w,v))-camera.location).to_track_quat('-Z','Y').to_euler()
+ if not index:sc.camera=camera
+# Match the timber front sign in the web edition.
+# Three interior viewpoints use the same local axes as the web tour.
+for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.pi/2,.29),('Tầng 2',.57,-6.42,6.12,math.pi/2+.095,-.093),('Ban công',0,1.31,6.12,math.pi/2+.199,-.257)]):
+ a=.414
+ pos=(106+(u-4.1)*math.cos(a)-v*math.sin(a),-64-(u-4.1)*math.sin(a)-v*math.cos(a),h)
+ b.ops.object.camera_add(location=pos)
+ cam=b.context.object
+ cam.name=f'{i+8:02d} · {name}'
+ cam.rotation_euler=mu.Vector((math.cos(a+yaw),-math.sin(a+yaw),math.tan(pitch))).to_track_quat('-Z','Y').to_euler()
+ cam.data.lens=16.5
+b.ops.object.text_add(location=(108.029,13.56,3.93),rotation=(math.pi/2,0,-.04956))
+obj=b.context.object
+b.data.texts.load(str(Path(__file__).with_name("DejaVu-LICENSE.txt")),internal=True)
+obj.data.font=b.data.fonts.load("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf");obj.data.font.pack()
+obj.data.body='TẤN KÝ'
+obj.data.align_x='CENTER';obj.data.align_y='CENTER';obj.data.size=.24
+obj.data.extrude=.004
+gold=b.data.materials.new('Gold leaf')
+gold.diffuse_color=(1,.68,.22,1)
+obj.data.materials.append(gold)
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-0.8.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-0.9.blend'),compress=True)

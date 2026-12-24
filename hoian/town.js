@@ -1,9 +1,11 @@
+import {blade} from './foliage'
+import {oldtown,retain} from './oldtown'
 import {quay} from './quay'
 import * as T from 'three'
 import data from './osm.json'
 export const deck=x=>1.29+1.82*Math.max(0,1-(x/9.1)**2)
 export function town(scene){
- const houses=data.houses.filter(h=>String(h[0])!=="632362940")
+ const houses=data.houses.filter(retain).filter(h=>String(h[0])!=="632362940")
  const bulbs=[],silk=new T.SphereGeometry(.5,16,12),glass=new T.BoxGeometry()
  const colors=[0xff4321,0xffaf2a,0xf33b60,0xff7837,0xffd25e]
  function light(x,y,z,c){
@@ -15,12 +17,14 @@ export function town(scene){
  const wood=0x602e20,red=0x99392a,black=0x372321,mortar=0xd3ba96,gold=0xe7ad4a
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
+ const foliage=blade()
  const leaf=new T.OctahedronGeometry(.5),crown=new T.IcosahedronGeometry(.5,0)
  const gable=new T.BufferGeometry()
  gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
  const batches=new Map(),root=new T.Object3D(),tmp=new T.Object3D()
  function frame(x=0,z=0,a=0){root.position.set(x,0,z);root.rotation.y=-a;root.updateMatrix()}
  function put(x,y,z,w,h,d,c,rx=0,rz=0,geo=box,ry=0){
+  if(![x,y,z,w,h,d,rx,rz,ry].every(Number.isFinite))throw Error("Bad placement "+[x,y,z,w,h,d,rx,rz,ry])
   tmp.position.set(x,y,z);tmp.scale.set(w,h,d);tmp.rotation.set(rx,ry,rz,'YXZ');tmp.updateMatrix()
   if(!batches.has(geo))batches.set(geo,[])
   batches.get(geo).push([tmp.matrix.clone().premultiply(root.matrix),c])
@@ -40,7 +44,7 @@ export function town(scene){
  function flowers(x,y,z){
   for(let i=0;i<38;i++){
    const u=x+Math.cos(i*4)*.74,v=y+Math.sin(i*8)*.23,w=z+Math.cos(i)*.21
-   put(u,v,w,.44,.21,.27,i%2?0x325c29:0x5c7836,i,i*.51,leaf,i)
+   put(u,v,w,.44,.21,.27,i%2?0x325c29:0x5c7836,i,i*.51,foliage,i)
    if(i%3===0)for(let f=0;f<3;f++)put(u+.068*Math.sin(f*2),v+.085*Math.cos(f*2),w+.13,.125,.129,.126,[0xd6206b,0xf2478b,0xff76a2][f],i,f,leaf)
   }
  }
@@ -496,7 +500,7 @@ export function town(scene){
     put(cx,cy,cz,2.18,1.38,2.06,pick([0x364624,0x465926,0x37532b]),0,0,crown)
     for(let n=0;n<54;n++){
      const h=rand()*2-1,t=n*2.4,r=Math.sqrt(1-h*h)*(1+rand()*.36)
-     put(cx+r*Math.cos(t),cy+h*.92,cz+r*Math.sin(t),.36+rand()*.34,.18,.34,pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d]),h*.56,t,leaf,t)
+     put(cx+r*Math.cos(t),cy+h*.92,cz+r*Math.sin(t),.36+rand()*.34,.18,.34,pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d]),h*.56,t,foliage,t)
     }
    }
   }
@@ -512,10 +516,37 @@ export function town(scene){
   for(let k=0;k<10;k++)put(-2.7+k*.6,.14,0,.58,.115,1.35,wood)
   for(let q=-2.8;q<=3;q+=.85)put(q,.37,0,.42,.1,1.43,0xa26a3a)
  }
+ // An Hội promenade opposite the balcony, following the mapped embankment.
+ for(const [x,z] of [[57,97.53],[65,97.75],[75,100.78],[84,103.94],[94,109.03],[106,112.33],[116,115.09]]){
+  frame(x,z,.341)
+  const trunk=0x69553b
+  put(0,1.38,0,1.46,.36,1.39,0x907965)
+  put(0,1.55,0,1.22,.085,1.22,0x453a27)
+  put(0,2.29,0,.281,1.46,.28,0xd9c99f,0,0,pole)
+  beam([0,2.85,0],[.17,4.7,0],.189,trunk)
+  for(let i=0;i<14;i++){
+   const a=i*2.4,r=1+rand(),u=r*Math.sin(a),v=r*Math.cos(a),h=4.7+rand()*1.7-r*.33
+   beam([.17,3.9,0],[u,h,v],.079,trunk)
+   put(u,h,v,1.91,1.36,1.69,pick([0x24451f,0x365029,0x3c612a]),0,0,crown)
+   for(let k=0;k<40;k++){
+    const t=k*2.4,b=k/20-1,radius=Math.sqrt(1-b*b)
+    put(u+.97*radius*Math.cos(t),h+.71*b,v+.92*radius*Math.sin(t),.27,.17,.49,pick([0x395e25,0x54782d,0x7c9035,0x396236]),k,a,foliage,t)
+   }
+  }
+  for(let j of [-1,1]){
+   lantern(j*1.18,3.49,-.87,0xff8131)
+   beam([0,4.31,0],[j*1.18,3.75,-.87],.029,wood)
+   put(j*2.76,1.67,.41,2.23,.083,.63,tile[2])
+   put(j*2.76,1.94,.68,2.23,.633,.076,wood)
+   for(let f of [-1,1])put(j*2.76+f*.85,1.43,.4,.107,.46,.5,black)
+  }
+ }
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
+ oldtown({frame,put,beam,pole,ball,box,leaf:foliage,silk,glass,light,gable})
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
-  material.name=geo===silk?'silk':geo===glass?'glass':'surface'
+  if(geo===foliage)material.side=T.DoubleSide
+  material.name=geo===foliage?"foliage":geo===silk?'silk':geo===glass?'glass':'surface'
   const cells=new Map()
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/65)+","+Math.floor(e[14]/65);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){

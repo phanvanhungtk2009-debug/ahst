@@ -1,3 +1,4 @@
+import {leaves} from './foliage'
 import * as T from 'three'
 
 export function lighting(scene,bulbs,sky,sun,hemi,night){
@@ -28,6 +29,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     vec2 q=abs(normalize(cross(dFdx(site),dFdy(site))).y)>.65?site.xz:vec2(site.x+site.z,site.y);
     float patina=wash(q*2.)*.55+wash(q*9.)*.33+.12*grain(floor(q*85.));
     diffuseColor.rgb*=.68+.54*patina;
+    float streetZ=site.z+10.78+.0496*(site.x-129.38);
+    if(site.x>88.&&site.x<170.&&abs(streetZ)<2.49&&site.y<1.219&&site.y>1.205){
+     diffuseColor.rgb=vec3(.244,.233,.209)*(.81+.36*patina);
+     diffuseColor.rgb*=.8+.2*smoothstep(0.,.31,2.49-abs(streetZ));
+    }
     if(site.y>1.25&&site.y<8.9){
      float stain=wash(q*1.7+wash(q*6.1)*.52)*.73+patina*.27;
      float lime=smoothstep(.64,.74,stain);
@@ -38,14 +44,19 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.079,.034),damp*(.22+.68*smoothstep(.35,.68,drip)));
       diffuseColor.rgb*=.66+.39*smoothstep(.22,.56,drip);
      }else if(diffuseColor.r>diffuseColor.g*1.37){
-      float fibre=sin(93.*q.x+8.*wash(q*vec2(3.,1.)));
-      diffuseColor.rgb*=.86+.17*fibre+.22*stain;
+      float fibre=sin(111.*site.y+8.*wash(q*vec2(1.2,5.)));
+      if(abs(site.x-108.)>4.56||site.y>4.22||abs(streetZ+4.2)>.43)fibre=wash(q*vec2(68.,3.))*1.6-.8;
+      diffuseColor.rgb*=.93+.115*fibre+.22*stain;
      }
-     if(site.y>4.2&&abs(normalize(cross(dFdx(site),dFdy(site))).y)>.57){
+     if(site.x>88.&&site.x<196.&&site.z<100.&&site.y>1.3){
+      float shade=exp(-3.*abs(site.y-4.2))*.21+exp(-1.6*abs(site.y-6.84))*.25;
+      diffuseColor.rgb*=1.-shade;
+     }
+     if(site.y>4.2&&!(site.x>97.&&site.x<112.&&site.z>52.&&site.z<68.&&site.y<7.1)&&abs(normalize(cross(dFdx(site),dFdy(site))).y)>.57){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.091,.025),smoothstep(.55,.72,stain)*.68);
      }
     }
-    if(site.y<2.13)diffuseColor.rgb*=mix(vec3(.37,.47,.31),vec3(1.),smoothstep(.96,1.99,site.y+.83*patina));
+    if(site.y<2.13)diffuseColor.rgb*=mix(vec3(.48,.49,.42),vec3(1.),smoothstep(.96,1.99,site.y+.83*patina));
     if(site.y>1.18&&site.y<1.25){
      vec2 tile=site.xz*vec2(1.22,2.3);
      tile.x+=.5*mod(floor(tile.y),2.);
@@ -78,6 +89,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));
     `}
    `)
+   if(mat.name==="foliage")leaves(s)
   }
  })
  const points=new T.BufferGeometry()
@@ -98,7 +110,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
  const modes=document.querySelectorAll('aside button')
  function change(i){
   night.value=[0,.45,1][i]
-  sun.color.setHex([0xffebc8,0xff9d58,0x9ab9ff][i])
+  sun.color.setHex([0xfff3dc,0xff9d58,0x9ab9ff][i])
   sun.intensity=[2.35,2.1,.35][i]
   hemi.color.setHex([0xfffaff,0xffcad6,0x839cf9][i])
   hemi.groundColor.setHex([0xe4b992,0xdb8369,0x6f4454][i])

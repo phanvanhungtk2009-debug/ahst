@@ -1,3 +1,6 @@
+import {breeze} from './foliage'
+import {axisZ} from './oldtown'
+import frames from './frames.json'
 import {door} from './house'
 import {mapUI} from './map'
 import {freeWalk} from './free'
@@ -19,12 +22,15 @@ const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({unifo
 void main(){
  vec3 a=normalize(p);
  float h=smoothstep(-.035,.44,a.y);
- vec3 day=mix(vec3(1.,.91,.77),vec3(.32,.69,.88),h);
+ vec3 day=mix(vec3(1.,.955,.875),vec3(.395,.723,.986),h);
  vec3 dusk=mix(vec3(1.,.56,.34),vec3(.36,.26,.5),h);
  vec2 cloud=a.xz/max(.06,a.y+.09);
  float f=sin(cloud.x*2.+sin(cloud.y*4.))+.5*cos(5.*cloud.x+cloud.y*3.)+.2*sin(cloud.y*13.+cloud.x*7.);
  dusk=mix(dusk,vec3(1.,.74,.42),smoothstep(.16,1.42,f)*.59);
  day=mix(day,vec3(.98,.98,1.),smoothstep(.26,1.52,f)*.52);
+ float sunlit=pow(max(0.,dot(a,normalize(vec3(1.,.286,.023)))),21.);
+ day=mix(day,vec3(1.,.972,.878),sunlit*.94);
+ dusk=mix(dusk,vec3(1.,.74,.33),pow(max(0.,dot(a,normalize(vec3(-1.,.089,.12)))),56.));
  vec3 dark=mix(vec3(.115,.12,.21),vec3(.018,.038,.14),h);
  vec2 st=a.xz/(.3+max(0.,a.y))*112.;
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
@@ -34,7 +40,7 @@ void main(){
 scene.add(sky)
 const bulbs=town(scene)
 const sun=new T.DirectionalLight(0xffe6bb,2.35)
-sun.target.position.set(43,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
+sun.target.position.set(78,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
 Object.assign(sun.shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:.2,far:390})
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00031;sun.shadow.normalBias=.081;sun.castShadow=true
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
@@ -43,7 +49,9 @@ scene.add(sun,hemi)
 const roomLight=new T.PointLight(0xffcb86,21,9,1.65)
 const [roomX,roomZ]=door(0,-3.8)
 roomLight.position.set(roomX,3.81,roomZ)
-scene.add(roomLight)
+const loftLight=new T.PointLight(0xffd99b,19,8,1.6)
+loftLight.position.set(roomX,6.92,roomZ)
+scene.add(roomLight,loftLight)
 const twilight=lighting(scene,bulbs,sky,sun,hemi,night)
 const sign=document.createElement('canvas')
 sign.width=512;sign.height=96
@@ -74,7 +82,7 @@ for(int k=0;k<9;k++){
   foam+=strength*exp(-abs(crest)*4.)*(.65+.35*sin(crest*19.+tick*4.+a));
  }
 }
-uv+=vec2(.0028*(a+swell*.34),(.009+.016*grazing)*(a+foam*1.7+swell*.31));
+uv+=vec2(.0028*(a+swell*.34),(.003+.008*grazing)*(a+foam*1.7+swell*.31));
 vec2 blur=vec2(.00055,.0018+.004*abs(a)+.002*night);
 vec4 base=texture2D(tDiffuse,uv)*.44;
 base.rgb+=foam*mix(vec3(.21,.25,.19),vec3(.035,.059,.065),night);
@@ -82,12 +90,12 @@ for(int j=1;j<=3;j++){
  vec2 offset=float(j)*blur;
  base+=(texture2D(tDiffuse,uv+offset)+texture2D(tDiffuse,uv-offset))*(.13-.01833*float(j));
 }
-`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.033,.105,.082),vec3(.002,.009,.028),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(1.15,.96,.81),night),.36+.37*grazing+.17*night)')
+`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.096,.103,.039),vec3(.002,.009,.028),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(1.15,.96,.81),night),.36+.37*grazing+.17*night)')
 const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:1024,textureHeight:768})
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const traffic={distance:5}
+const traffic={distance:5,eye:camera.position}
 const updateLife=life(scene,wakes,traffic)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
@@ -103,25 +111,100 @@ const views=[
  ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
  ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,3.75,95,106,3.24,64],['Mái ngói',22,12,-12,66,6,-9],['Gánh hàng',97.44,4.34,72.28,100.51,1.84,65.81]]
-let current=0
+// Warm, low sun over the trees. The glow falls off when looking away.
+const glow=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+ uniforms:{night},depthWrite:false,depthTest:false,transparent:true,
+ vertexShader:`varying vec3 direction;
+ void main(){
+ vec4 ray=inverse(projectionMatrix)*vec4(position.xy,1.,1.);
+ direction=vec3(vec4(ray.xyz,0.)*viewMatrix);
+ gl_Position=vec4(position.xy,0.,1.);
+ }`,
+ fragmentShader:`varying vec3 direction;uniform float night;
+ void main(){
+ float d=distance(normalize(direction),normalize(vec3(1.,.285,.009)));
+ float v=smoothstep(85.,92.,cameraPosition.x)*(1.-smoothstep(116.,122.,cameraPosition.x))*(1.-smoothstep(2.,9.,abs(cameraPosition.z+10.)));
+ float bloom=.05+.3*exp(-d*d*8.)+.42*exp(-d*d*62.)+.22*exp(-d*d*400.);
+ gl_FragColor=vec4(1.,.898,.681,bloom*v*(1.-smoothstep(.0,.42,night)));
+ }`
+}))
+glow.renderOrder=999;glow.frustumCulled=false;scene.add(glow)
+const picker=document.getElementById('perspective')
+const standard=views.length
+frames.forEach(([name],i)=>picker.add(new Option(name,i+standard)))
+const label=(txt,x,y,z,w,h,bg,fg)=>{
+ const canvas=document.createElement('canvas')
+ canvas.width=768;canvas.height=288
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,768,288)
+ ctx.strokeStyle=fg;ctx.lineWidth=7;ctx.strokeRect(12,12,744,264)
+ ctx.fillStyle=fg;ctx.font='bold 143px Georgia';ctx.textAlign='center';ctx.fillText(txt,384,194,675)
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}))
+ sign.rotation.y=.04956
+ sign.position.set(108+x*.99877+z*.04954,y,axisZ(108)-4.42+z*.99877-x*.04954)
+ scene.add(sign)
+}
+label('TẤN KÝ',0,3.93,.58,1.09,.398,'#92491e','#ffe098')
+label('NHÀ CỔ',-2.67,2.79,.466,.83,.28,'#7b3819','#eeb976')
+label('TẤN KÝ',-2.67,2.42,.466,.84,.295,'#7b3819','#eeb976')
+picker.onchange=()=>{
+ if(!picker.value)return
+ const i=Number(picker.value)
+ go(i)
+ document.querySelectorAll('aside button')[frames[i-standard][8]].click()
+}
+views.push(...frames)
+let current=standard
+
 let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
  document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ picker.value=i>=standard?String(i):''
+ const framing=i>=standard
+ orbit.maxPolarAngle=framing?2.12:1.54
+ camera.fov=framing?Math.min(91,views[i][7]*Math.max(1,1.15/camera.aspect)):48
+ camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
- if(camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
+ if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Phối cảnh theo ảnh, vị trí minh họa':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
+
+ if(!framing&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  orbit.update()
  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
 }
-views.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
+views.slice(0,standard).forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
 const updateMap=mapUI(camera,free)
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled)go(current)}
 onresize()
-r.setAnimationLoop(t=>{if(!document.getElementById("atlas").open){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.getElementById("atlas").open){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(orbit.enabled)document.body.classList.toggle('photo')
 })
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('photo')})
+
+// Copy the rendered buffer in this event so WebGL can discard it between frames.
+const snapshot=document.getElementById('snapshot')
+snapshot.onclick=()=>{
+ r.render(scene,camera)
+ const canvas=document.createElement('canvas')
+ canvas.width=r.domElement.width;canvas.height=r.domElement.height
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(r.domElement,0,0)
+ const font=Math.max(11,Math.round(canvas.width*.012))
+ ctx.fillStyle='#10221fb0'
+ ctx.fillRect(0,canvas.height-font*2,canvas.width,font*2)
+ ctx.font=font+'px system-ui';ctx.fillStyle='#ffecd0'
+ ctx.fillText('Hội An 3D  ·  © OpenStreetMap contributors',font,canvas.height-.66*font)
+ canvas.toBlob(blob=>{
+  if(!blob)return
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download='Hoi-An-'+Date.now()+'.jpg'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ },'image/jpeg',.95)
+}
