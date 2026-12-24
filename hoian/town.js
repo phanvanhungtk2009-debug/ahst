@@ -198,6 +198,44 @@ export function town(scene){
   put(-.17,2.11,0,.25,.07,.14,wood)
   put(.66,2.05,0,.33,.23,.32,0xb58952)
  }
+ // Mint bookshop and ochre restaurant inspired by the two street photographs
+ for(const [cx,cz,sign] of [[30.55,-16.35,1],[44.2,-6.33,-1]]){
+  frame(cx,cz,.058)
+  const mint=sign===1,plaster=mint?0x6caa93:0xca8c37
+  put(0,2.89,0,6.77,3.36,.29,plaster)
+  put(0,2.64,sign*.18,4.1,2.79,.1,0x291f1c)
+  put(0,3.91,sign*.25,4.05,.27,.09,0xf9bb65,0,0,glass)
+  put(0,4.45,sign*.58,7.08,.16,1.57,wood,sign*.33)
+  for(let i=-18;i<=18;i++)put(i*.194,4.56,sign*.59,.155,.17,1.6,tile[(i+20)%4],sign*.33)
+  for(let f of [-1,1]){
+   put(f*2.82,2.66,sign*.23,.88,1.97,.09,mint?0x244c46:wood)
+   for(let k=0;k<13;k++)put(f*2.82,1.79+k*.14,sign*.31,.81,.062,.1,mint?0x426959:0x774635,sign*.27)
+   put(f*2.12,2.81,sign*.4,.18,3.12,.22,wood)
+   lantern(f*1.96,3.69,sign*.91,mint?0xffdfa1:0xff492c)
+   put(f*1.45,2.36,sign*.34,.93,2.21,.26,wood)
+   for(let k=0;k<4;k++){
+    put(f*1.45,1.37+.5*k,sign*.56,1,.065,.48,black)
+    for(let b=0;b<7;b++)put(f*1.45-.38+b*.126,1.58+.5*k,sign*.53,.103,.31+.073*Math.sin(k+b),.21,[0x9d3221,0xdaa85f,0xe9d7ac,0x395a53][(b+k)%4])
+   }
+   put(f*3,1.56,sign*.72,.57,.63,.57,0x865334,0,0,pole)
+   flowers(f*3,2,sign*.72)
+   if(!mint)for(let k=0;k<4;k++)flowers(f*(2.71-.51*k),4.34-.26*k,sign*1.18)
+  }
+  put(0,3.93,sign*.87,2.75,.57,.12,black)
+  for(const h of [3.7,4.16])put(0,h,sign*.94,2.65,.029,.03,gold)
+ }
+ // Stalls along the quay
+ for(let n=0;n<4;n++){
+  frame(14+n*6,25+n*3,.48)
+  for(const j of [-1,1])put(j*1.39,2.55,0,.087,2.72,.087,wood)
+  put(0,3.79,.17,3.42,.094,2.41,n%2?0x425860:0x9c6943,.19)
+  put(0,1.92,.16,2.89,.11,1.18,wood)
+  for(let j of [-1,0,1]){
+   put(j,2,.18,.85,.15,.85,0xc79652,0,0,pole)
+   for(let k=0;k<14;k++)put(j+.33*Math.sin(k*2.3),2.16+.08*Math.sin(k*3),.18+.29*Math.cos(k*1.3),.17,.19,.17,[0xe18c23,0x789740,0xa53525][j+1],0,0,ball)
+  }
+  lantern(0,3.25,.72,0xffbd76)
+ }
  // Lantern garlands over the east-west pedestrian street
  for(let x of [26,35,47,66,77]){
   frame(x,-12.18+.056*(x-13),.056)
@@ -375,8 +413,8 @@ export function town(scene){
   put(0,3.6,0,.37,5,.4,wood,0,0,pole)
   for(let k=0;k<23;k++)put(rand()*6-3,5+rand()*2,rand()*5-2.5,2+rand()*2,2.5,3,pick([0x56632d,0x405627,0x82923e,0x315137]),0,0,ball)
  }
- for(let i=-4;i<=6;i++){
-  frame(i*14,46+i*4+(i%2)*3,.31)
+ for(let i=-3;i<=2;i++){
+  frame(i*14,70+i*4,.31)
   for(let j of [-1,1]){
    put(0,.28,j*.71,6,.57,.12,wood)
    for(let f of [-1,1])beam([f*3,.34,j*.71],[f*4.24,.65,0],.29,black)

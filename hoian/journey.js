@@ -73,7 +73,7 @@ export function journey(scene,camera,orbit,canvas,go,dirty){
  canvas.addEventListener('lostpointercapture',()=>drag=null)
  const paper=new T.MeshBasicMaterial({color:0xf64924,side:T.DoubleSide})
  const flame=new T.MeshBasicMaterial({color:0xffed9a})
- $('float').onclick=()=>{
+ const release=$('float').onclick=()=>{
   if(mode!=='boat')enter('boat')
   auto=false;label()
   const flower=new T.Group()
@@ -117,5 +117,5 @@ export function journey(scene,camera,orbit,canvas,go,dirty){
   }
   camera.lookAt(camera.position.x+Math.cos(yaw),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(yaw))
  }
- return {tick,exit:()=>enter(''),active:()=>!!mode}
+ return {tick,release,exit:()=>enter(''),active:()=>!!mode}
 }

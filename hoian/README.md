@@ -1,7 +1,7 @@
-# Hội An 3D 0.3
+# Hội An 3D 0.4
 
 [Tham quan](https://danang-dragon-3d.vercel.app/hoian/). Chọn một trong bốn góc máy rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 0.3 mở vào ban đêm. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 0.4 mở vào ban đêm. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -14,7 +14,7 @@ Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiề
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.3.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.4.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
@@ -25,3 +25,13 @@ Thả hoa đăng chuyển sang thuyền nếu cần, tạm dừng hành trình v
 Chi tiết mái và gốm trang trí, tường gạch, trụ đá, hàng cau, khối nhà vòm và ánh sáng tham khảo các ảnh Hội An 2024 được cung cấp. Không phân phối ảnh gốc. Sông dùng một mực nước mô phỏng cố định. Hành trình và tương tác chạy trên web, tệp Blender là cảnh tĩnh.
 
 Chạy node hoian/route-test.cjs để kiểm tra chuyển động và node hoian/test3.cjs khi có máy chủ ở cổng 8098 để kiểm tra giao diện.
+
+## Phố cổ và sông Hoài 0.4
+
+Phố Trần Phú có hiệu sách màu xanh bạc hà, giá sách, đèn và một mặt tiền nhà hàng lấy cảm hứng từ ảnh tham khảo. Ven sông có bốn quầy hàng với người bán. Tên và vị trí cửa hiệu mang tính minh họa. Có 30 người đi bộ và 7 thuyền chuyển động, mỗi thuyền có một người chèo và hai hành khách. Người đi bộ lặp lại tuyến. Chưa có mô phỏng va chạm giữa khách tham quan. Bản Blender ghi lại cảnh ở giây đầu.
+
+Bật tiếng để nghe hai lớp âm thanh do Sound tạo cho mô hình, gồm không khí phố chợ và tiếng nước, mái chèo. Mức âm lượng thay đổi theo vị trí camera. Trình duyệt tạm dừng tiếng khi trang bị ẩn. Đây là âm thanh mô phỏng. Flycam đi theo vòng khoảng 70 giây trên thiết bị đủ nhanh. Bấm Flycam lần nữa hoặc chọn góc máy khác để dừng.
+
+Khi thả hoa đăng có thể nhập tối đa 80 ký tự. Trình duyệt chỉ hiện lời ước tạm thời trên máy của người xem. Ứng dụng không gửi nội dung này lên máy chủ.
+
+Chạy node hoian/life-test.cjs để kiểm tra tuyến thuyền, khoảng cách tới đường bờ và chuyển động. Chạy node hoian/test3.cjs với Chromium để thử giao diện, âm thanh, thả đèn và màn hình dọc.

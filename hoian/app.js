@@ -1,3 +1,5 @@
+import {life} from './life'
+import {experience} from './experience'
 import {journey} from './journey'
 import {lighting} from './light'
 import * as T from 'three'
@@ -51,34 +53,38 @@ for(int j=1;j<=3;j++){
  vec2 offset=float(j)*blur;
  base+=(texture2D(tDiffuse,uv+offset)+texture2D(tDiffuse,uv-offset))*(.13-.01833*float(j));
 }
-`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.027,.123,.098),vec3(.0008,.0017,.005),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(.83,.65,.43),night),.58+.19*night)')
+`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.233,.13,.046),vec3(.0008,.0017,.005),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(.83,.65,.43),night),.58+.19*night)')
 const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:768,textureHeight:512})
 river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
+const updateLife=life(scene)
 const mirror=river.onBeforeRender
-let lastLight=-1
+let lastLight=-1,lastMirror=0
 const lastView=new T.Matrix4(),lastProjection=new T.Matrix4()
 river.onBeforeRender=function(renderer,world,eye,...rest){
- if(lastLight===night.value&&lastView.equals(eye.matrixWorld)&&lastProjection.equals(eye.projectionMatrix))return
+ if(lastLight===night.value&&lastView.equals(eye.matrixWorld)&&lastProjection.equals(eye.projectionMatrix)&&performance.now()-lastMirror<95)return
+ lastMirror=performance.now()
  mirror.call(this,renderer,world,eye,...rest)
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
 const views=[
  ['Chùa Cầu',3,2.01,8.25,2.4,3.94,-13],
- ['Trần Phú',21,2.91,-11.84,67,3.35,-8.95],
- ['Sông Hoài',15,3.7,59,52,3.35,54],
+ ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
+ ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9]]
 let current=0
+let extras
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1)
 function go(i){
- trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  orbit.update()
  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
 }
 views.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
-onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(!trip.active())go(current)}
+extras=experience(scene,camera,orbit,trip,go)
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled)go(current)}
 onresize()
-r.setAnimationLoop(t=>{trip.tick(t);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{trip.tick(t);extras.tick(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})

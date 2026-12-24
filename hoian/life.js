@@ -1,0 +1,132 @@
+import * as T from 'three'
+import {deck} from './town'
+
+// The loop lies upstream of An Hội bridge, clear of the visitor's boat.
+export function riverPath(a){
+ const x=-5+38*Math.cos(a),z=47+.36*x+5.3*Math.sin(a)
+ return [x,z,-Math.atan2(-13.68*Math.sin(a)+5.3*Math.cos(a),-38*Math.sin(a))]
+}
+export function life(scene){
+ const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,16),rod=new T.CylinderGeometry(.5,.5,1,8)
+ const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
+ const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xc35533,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
+ function actor(){
+  let a={m:new T.Matrix4(),joints:[]};actors.push(a);return a
+ }
+ function piece(a,g,c,x,y,z,w,h,d,rz=0,ry=0,lit=false){
+  const key=g.id+':'+lit
+  if(!shapes.has(key))shapes.set(key,{g,lit,items:[]})
+  local.position.set(x,y,z);local.rotation.set(0,ry,rz,'YXZ');local.scale.set(w,h,d);local.updateMatrix()
+  shapes.get(key).items.push({a,c,m:local.matrix.clone()})
+ }
+ function link(a,x,y,z,fn){
+  const node=actor();a.joints.push({node,x,y,z,fn});return node
+ }
+ function person(a,i,seated=false,row=false){
+  const tan=skin[i%3],shirt=shirts[i%7],hip=seated?.4:.88,pants=i%2?ink:0x344859
+  piece(a,ball,shirt,0,hip+.31,0,.32,.72,.48)
+  piece(a,ball,pants,0,hip+.02,0,.31,.24,.38)
+  piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
+  piece(a,ball,tan,.018,hip+.814,0,.227,.296,.228)
+  piece(a,ball,0x241912,-.015,hip+.88,0,.255,.213,.249)
+  piece(a,ball,tan,.129,hip+.79,0,.048,.057,.05)
+  if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
+  else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
+  for(const j of [-1,1]){
+   const leg=link(a,0,hip,j*.1,t=>seated?1.49:j*.46*Math.sin(t))
+   piece(leg,ball,pants,0,-.185,0,.17,.51,.161)
+   const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.43*Math.max(0,j*Math.cos(t)))
+   piece(shin,rod,pants,0,-.19,0,.112,.39,.119)
+   piece(shin,ball,0x281b17,.047,-.413,0,.254,.125,.135)
+   const arm=link(a,0,hip+.55,j*.221,t=>row?.6+.34*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
+   piece(arm,ball,shirt,0,-.116,0,.132,.367,.13)
+   const wrist=link(arm,0,-.27,0,()=>row?.89:seated?.8:.24)
+   piece(wrist,rod,tan,0,-.132,0,.081,.264,.078)
+   piece(wrist,ball,tan,0,-.287,0,.099,.146,.086)
+  }
+ }
+ const walkers=[]
+ for(let i=0;i<30;i++){
+  const a=actor();person(a,i)
+  walkers.push(a)
+ }
+ const vendors=[]
+ for(let i=0;i<4;i++){
+  const a=actor();person(a,i*5)
+  vendors.push(a)
+ }
+ const boats=[]
+ // Arc-length table keeps the boats evenly spaced through both turns.
+ const samples=[0]
+ for(let k=1;k<=720;k++){
+  const [x,z]=riverPath((k-1)*Math.PI/360),[u,v]=riverPath(k*Math.PI/360)
+  samples.push(samples[k-1]+Math.hypot(u-x,v-z))
+ }
+ function along(f){
+  const target=(f%1)*samples[720]
+  let lo=0,hi=720
+  while(hi-lo>1){const mid=(hi+lo)>>1;if(samples[mid]>target)hi=mid;else lo=mid}
+  return riverPath((lo+(target-samples[lo])/(samples[hi]-samples[lo]))*Math.PI/360)
+ }
+ for(let i=0;i<7;i++){
+  const a=actor();boats.push(a)
+  const paint=[0x354c54,0x613327,0x2c5344][i%3]
+  for(let k=-6;k<=6;k++){
+   let f=k/6,w=.72-.54*f**4,y=.28+.28*f**4
+   piece(a,box,wood,k*.51,y-.1,0,.535,.15,2*w)
+   for(let j of [-1,1]){
+    piece(a,box,paint,k*.51,y,j*w,.62,.41,.082,0,j*.39*f**3)
+    piece(a,box,0xb77642,k*.51,y+.206,j*w,.62,.045,.098,0,j*.39*f**3)
+   }
+  }
+  for(let j of [-1,1]){
+   piece(a,box,wood,j*2.47,.89,.51,.04,1.05,.04)
+   piece(a,ball,[0xffaf31,0xff6642,0x99f7cc,0xff81be][(i+j+4)%4],j*2.47,1.37,.51,.42,.51,.42,0,0,true)
+   piece(a,box,0x9ac7b1,-3.42,.036,j*.88,2.85,.014,.046,0,j*.21)
+  }
+  for(let k=0;k<3;k++){
+   const child=link(a,-1.99+1.62*k,k===0?.24:.41,0,()=>0)
+   person(child,i+3*k,k!==0,k===0)
+   if(k)piece(a,box,wood,-1.99+1.62*k,.38,0,.43,.092,1.3)
+  }
+  const paddle=link(a,-1.5,1.25,.55,t=>-.35+.56*Math.sin(t))
+  paddle.roll=t=>.53+.14*Math.cos(t)
+  piece(paddle,rod,0xab7140,0,-.51,0,.062,2.47,.062)
+  piece(paddle,box,wood,0,-1.63,0,.195,.61,.056)
+ }
+ for(const {items,g,lit} of shapes.values()){
+  const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
+  const mesh=new T.InstancedMesh(g,mat,items.length)
+  mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  items.forEach((p,i)=>mesh.setColorAt(i,new T.Color(p.c)))
+  scene.add(mesh);shapes.get(g.id+':'+lit).mesh=mesh
+ }
+ function update(a,t){
+  for(const {node,x,y,z,fn} of a.joints){
+   step.position.set(x,y,z);step.rotation.set(node.roll?.(t)||0,0,fn(t));step.scale.setScalar(1);step.updateMatrix()
+   node.m.multiplyMatrices(a.m,step.matrix);update(node,t)
+  }
+ }
+ function place(a,x,y,z,yaw,scale,t,roll=0){
+  step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
+ }
+ return t=>{
+  walkers.forEach((a,i)=>{
+   const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
+   const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
+   const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-3.5+side*.73:
+    -12.27+(x-11.56)*(x<11.56?.077:.056)+side*(.7+.13*(i%3))
+   const ground=quay?1.22:deck((x-2.465)*1.003)
+   place(a,x,ground+.032*Math.abs(Math.sin(phase)),z,(side<0?Math.PI:0)-(quay?.37:.06),.91+.024*(i%5),phase)
+  })
+  vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,24.28+i*3,-2.05,.93,.21*Math.sin(t+i)))
+  boats.forEach((a,i)=>{
+   const [x,z,yaw]=along(i/boats.length+t/158)
+   place(a,x,.028*Math.sin(t*1.9+i),z,yaw,1,t*2+i,.027*Math.sin(t+i))
+  })
+  for(const {items,mesh} of shapes.values()){
+   items.forEach(({a,m},i)=>mesh.setMatrixAt(i,world.multiplyMatrices(a.m,m)))
+   mesh.instanceMatrix.needsUpdate=true
+  }
+ }
+}
