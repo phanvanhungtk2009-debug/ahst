@@ -6,7 +6,7 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.12,900),r=new T.W
 document.body.prepend(r.domElement)
 const orbit=new OrbitControls(camera,r.domElement)
 orbit.maxPolarAngle=1.54;orbit.minDistance=3;orbit.maxDistance=185
-scene.background=new T.Color(0xffedc9);scene.fog=new T.FogExp2(0xffedce,.006)
+scene.background=new T.Color(0xffedc9);scene.fog=new T.FogExp2(0xffedce,.004)
 const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',fragmentShader:`varying vec3 p;void main(){vec3 a=normalize(p);gl_FragColor=vec4(mix(vec3(1.,.91,.77),vec3(.32,.69,.88),smoothstep(0.,.54,a.y)),1.);}`}))
 scene.add(sky)
 town(scene)
@@ -29,7 +29,7 @@ river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(riv
 const views=[
  ['Chùa Cầu',-1,3.1,9,2.4,3.55,-13],
  ['Trần Phú',21,2.91,-11.84,67,3.35,-8.95],
- ['Sông Hoài',31,4.3,67,-43,3,25],
+ ['Sông Hoài',15,3.7,59,52,3.35,54],
  ['Toàn cảnh',33,92,146,8,0,9]]
 let current=0
 function go(i){

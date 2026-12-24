@@ -7,6 +7,8 @@ export function town(scene){
  const wood=0x602e20,red=0x99392a,black=0x372321,mortar=0xd3ba96,gold=0xe7ad4a
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
+ const gable=new T.BufferGeometry()
+ gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
  const batches=new Map(),root=new T.Object3D(),tmp=new T.Object3D()
  function frame(x=0,z=0,a=0){root.position.set(x,0,z);root.rotation.y=-a;root.updateMatrix()}
  function put(x,y,z,w,h,d,c,rx=0,rz=0,geo=box,ry=0){
@@ -55,6 +57,7 @@ export function town(scene){
   const count=Math.max(1,Math.round(d/8)),span=d/count,slope=.48
   for(let k=0;k<count;k++){
    let mid=-d/2+span*(k+.5),clay=pick(tile)
+   for(const j of [-1,1])put(j*w*.5,y-.015,mid,1,.16+span*.26,span,paint,0,0,gable)
    for(let j of [-1,1]){
     put(0,y+.13+span*.13,mid+j*span*.25,w+.21,.23,span*.59+.42,clay,j*slope)
     if(near)for(let q=-w/2;q<w/2;q+=.26)put(q,y+.255+span*.13,mid+j*span*.25,.082,.08,span*.59+.42,clay,j*slope)
