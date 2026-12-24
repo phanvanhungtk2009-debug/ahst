@@ -1,3 +1,4 @@
+import {tradingHouse} from './house'
 import {TorusGeometry} from "three"
 // Local +Z faces the water. The elevations are interpretations of the supplied river photos.
 export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light}){
@@ -70,8 +71,10 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
  }
  for(const [x,w,h,c] of [[-20,7.8,7.46,0xc6832b],[-12.5,7.1,5.17,0xeeb73e],[-4.1,9.6,7.61,ochre],[4.1,6.74,4.53,0xeaa21c],[11.8,8.5,7.2,0xd4a450],[20,7.7,7.66,0xbc7621]]){
   const tall=h>6
-  put(x,(h+1.19)/2,-4,w,h-1.19,8,c)
-  put(x,1.42,.03,w,.43,.23,0x987b53)
+  const open=x===-4.1
+  if(open)tradingHouse({put,beam,lantern,pole,ball,glass})
+  else put(x,(h+1.19)/2,-4,w,h-1.19,8,c)
+  if(!open)put(x,1.42,.03,w,.43,.23,0x987b53)
   for(let j of [-1,1])tiles(x,h+1.19,j*2.25-4,w+.04,5.33,j*.51)
   if(tall){
    put(x,5.92,.1,w-.6,2.56,.27,black)
@@ -96,6 +99,7 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
   }else tiles(x,h-.07,.68,w,1.76,.26)
 
   for(let j of [-1,0,1]){
+   if(open&&!j)continue
    const m=x+j*w*.315
    put(m,j?3.03:2.8,.14,1.61,j?1.34:3.11,.14,black)
    put(m,j?3.03:2.8,.23,1.47,j?1.18:2.97,.048,0xffc469,0,0,glass)
@@ -108,7 +112,7 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
   const trim=x<0?0x452a1b:0x273d32
   put(x,1.26,.71,2.53,.105,1.12,0xaa926e)
   put(x,1.37,.53,2.17,.13,.86,0x856852)
-  put(x,2.85,.365,1.62,2.86,.084,0x251914)
+  if(!open)put(x,2.85,.365,1.62,2.86,.084,0x251914)
   for(let j of [-1,1]){
    const a=j*(tall?.98:.56),u=x+j*.96
    put(u,2.63,.65,.74,2.42,.091,trim,0,0,box,a)
@@ -146,8 +150,29 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
     put(p,2.46,1.49,x>0?.26:.12,.018,x>0?.26:.12,x>0?0xd68734:0x402318,0,0,pole)
    }
   }
+  // Brick fanlights and pale balcony balusters of the riverside shophouses.
+  if(x>7||x===-20){
+   for(const j of [-1,0,1]){
+    const u=x+j*w*.315
+    for(let n=-8;n<=8;n++){
+     const a=n*.085
+     put(u+1.59*Math.sin(a),2.58+1.59*Math.cos(a),.48,.13,.23,.093,n%2?0xc3703d:0xd48b55,0,-a)
+     put(u+1.76*Math.sin(a),2.58+1.76*Math.cos(a),.48,.155,.065,.14,stone,0,-a)
+    }
+   }
+   for(let i=0;i<4;i++){
+    const u=x+w*((i+.5)/4-.5)
+    put(u,5.14,1.42,w*.25-.31,.68,.07,0x3b3427)
+    for(let k=-3;k<=3;k++){
+     const v=u+k*(w/4-.48)/7
+     put(v,5.15,1.51,.076,.72,.076,0xf8e3be,0,0,pole)
+     put(v,5.06,1.51,.16,.38,.16,0xffefce,0,0,ball)
+    }
+   }
+   put(x,5.54,1.5,w,.14,.23,0xe7d8b7)
+  }
   // Recessed timber shutters, layered cornices and weathered stone skirting.
-  for(let i=0;i<14;i++)put(x+w*((i+.5)/14-.5),1.43,.157,w/14-.016,.32,.074,[0x70644f,0x796949,0x897752][i%3])
+  for(let i=0;i<14;i++)if(!open||Math.abs(i-6.5)>1.5)put(x+w*((i+.5)/14-.5),1.43,.157,w/14-.016,.32,.074,[0x70644f,0x796949,0x897752][i%3])
   for(let j of [-1,1]){
    const u=x+j*w*.315
    put(u,3.79,.32,1.96,.14,.49,stone)
@@ -179,7 +204,7 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
    for(let k=0;k<16;k++)put(u+rand()-.5,y-rand()*.88,2.04+rand()*.25,.18,.185,.23,k%2?0xd5177a:0x42721d,k,k*.5,leaf)
   }
  }
- for(let x of [-18,-11,-5,2,11,18]){
+ for(let x of [-18,-11,-6.7,2,11,18]){
   put(x,1.99,2.79,.85,.1,.85,0xdac6a3,0,0,pole)
   put(x,1.55,2.79,.09,.79,.09,black)
   for(let j of [-1,1]){

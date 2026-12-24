@@ -72,7 +72,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
     `:`
      float bridge=exp(-.011*pow(length(site.xz-vec2(2.4,-12.)),2.));
-     if(site.y<2.86)totalEmissiveRadiance+=night*bridge*vec3(.91,.76,.43)*diffuseColor.rgb*(.17+.75*pow(abs(cos((site.x-2.46)*.97)),6.));
+     if(site.y<2.86)totalEmissiveRadiance+=night*bridge*vec3(.91,.76,.43)*diffuseColor.rgb*(.29+1.38*pow(abs(cos((site.x-2.46)*.97)),6.));
      if(site.y>6.83)totalEmissiveRadiance+=night*bridge*diffuseColor.rgb*vec3(.37,.62,1.2);
      float lamps=pow(.5+.5*cos((site.x+site.z)*1.71),3.)*exp(-.41*abs(site.y-3.2));
      totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));

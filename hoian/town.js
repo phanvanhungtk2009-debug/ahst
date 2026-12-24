@@ -3,6 +3,7 @@ import * as T from 'three'
 import data from './osm.json'
 export const deck=x=>1.29+1.82*Math.max(0,1-(x/9.1)**2)
 export function town(scene){
+ const houses=data.houses.filter(h=>String(h[0])!=="632362940")
  const bulbs=[],silk=new T.SphereGeometry(.5,16,12),glass=new T.BoxGeometry()
  const colors=[0xff4321,0xffaf2a,0xf33b60,0xff7837,0xffd25e]
  function light(x,y,z,c){
@@ -74,7 +75,7 @@ export function town(scene){
    if(l>10)put(0,.52,j*w*.36,.45,1.26,.45,0x655c50)
   }
  }
- for(let [id,x,z,w,d,a,levels] of data.houses){
+ for(let [id,x,z,w,d,a,levels] of houses){
   frame(x,z,a)
   const floors=Number(levels)>=2||(!levels&&rand()<.52)?2:1
   const y=1.22+3.05*floors,near=Math.hypot(x,z)<90
@@ -135,7 +136,7 @@ export function town(scene){
   }
  }
  // Recessed upper galleries and ochre pilasters
- for(const [id,x,z,w,d,a] of data.houses){
+ for(const [id,x,z,w,d,a] of houses){
   if(Math.hypot(x,z)>98||w<4.6||id%4===0)continue
   frame(x,z,a)
   // Match the actual top wall height from this building's box
@@ -159,7 +160,7 @@ export function town(scene){
   }
  }
  // Street-facing shutters on the long elevations of narrow shop houses
- for(const [,x,z,w,d,a] of data.houses){
+ for(const [,x,z,w,d,a] of houses){
   if(Math.hypot(x,z)>102)continue
   frame(x,z,a)
   for(const f of [-1,1])for(let k=1.75;k<d-.95;k+=3.35){
@@ -296,13 +297,13 @@ export function town(scene){
   for(let x=a;x<b-.01;x+=.18)put(x+.09,H(x)-.1,0,.18,.2,4.93,pick([wood,0x814932,0x76432e]))
   for(let j of [-1,1]){
    for(let h of [-.19,.18,.92,2.69])beam([a,H(a)+h,j*2.04],[b,H(b)+h,j*2.04],h<0?.29:.14,h<0?black:wood)
-   for(let x=a+.2;x<b;x+=.22)put(x,H(x)+.53,j*2.04,.075,.78,.09,red)
+   for(let x=a+.2;x<b;x+=.22)put(x,H(x)+.53,j*2.04,.087,.83,.09,wood)
    for(let h of [-.4,-.22,-.07])beam([a,H(a)+h,j*2.36],[b,H(b)+h,j*2.36],.18,h===-.22?0x776c56:0xa69578)
    if(Math.abs(m)>5){
-    put(m,2.51,j*2.14,l,4.05,.4,0xab5437)
-    for(let n=0;n<19;n++)put(m,.65+n*.21,j*2.35,l,.013,.018,0x884a37)
-    put(m,.68,j*2.05,l,1.36,.93,0x97816b)
-    put(m,4.58,j*2.14,l,.38,.58,0x6a4230)
+    put(m,2.51,j*2.32,l,4.05,.51,0xc95426)
+    for(let n=0;n<19;n++)put(m,.65+n*.21,j*2.35,l,.013,.018,0xb3532d)
+    put(m,.68,j*2.14,l,1.36,1.04,0x97816b)
+    put(m,4.58,j*2.32,l,.38,.61,0x6a4230)
    }
   }
  }
@@ -387,6 +388,46 @@ export function town(scene){
   for(let h of [5.25,5.71])put(0,h,j*2.23,2.62,.035,.03,gold)
   for(let x of [-1.27,1.27])put(x,5.48,j*2.23,.034,.48,.03,gold)
  }
+ // Blue ceramic tile ends, pierced ridge bands and tapered masonry.
+ for(const f of [-1,1]){
+  for(let i=-28;i<=28;i++){
+   const x=i*.18,y=5.77+.69*(Math.abs(x)/5.275)**8
+   put(x,y,f*3.19,.151,.096,.151,0xe4dec4,Math.PI/2,0,pole)
+   put(x,y,f*3.249,.094,.026,.094,0x264d88,Math.PI/2,0,pole)
+  }
+  for(let n=-19;n<=19;n++){
+   const x=n*.247
+   put(x,7.764,f*.238,.164,.164,.041,0xf8d39a,0,.785)
+   put(x,7.764,f*.265,.091,.091,.03,0x7b4026,0,.785)
+   put(x,H(x)+.98,f*2.04,.101,.148,.1,wood,0,.785)
+  }
+  for(let k=-6;k<=6;k++){
+   put(k*.186,2.916,f*2.477,.134,.134,.044,gold,0,.785)
+   put(k*.186,2.916,f*2.509,.082,.082,.025,black,0,.785)
+  }
+  for(const j of [-1,1]){
+   const m=j*3.275
+   for(let k=0;k<21;k++){
+    const a=(k+.5)*Math.PI/21,x=m+1.26*Math.cos(a),y=H(x)-.56-.81*(1-Math.sin(a))
+    put(x,y,f*1.94,.218,.33,1.034,[0x84765c,0xa39774,0x827864][k%3],0,a-Math.PI/2)
+    const h=H(x)-.38-y
+    put(x,y+h/2,f*1.94,.2,h,.992,0x857b63)
+   }
+   for(const base of [1.65,4.9]){
+    const x=j*base
+    for(let k=0;k<14;k++){
+     const h=(H(x)-.38)/14,w=1.09-.017*k
+     for(let q=0;q<2;q++)put(x+(q-.5)*w*.5,(k+.5)*h,f*1.96,w*.49,h-.009,1.08-.013*k,[0x816f50,0x897c5e,0x827455,0x998764][(k+q)%4])
+    }
+   }
+   for(const x of [1.64,4.71,7.6]){
+    const y=x>6?6.91:7.99
+    const arc=t=>[j*(x+.43*Math.cos(t*5.31)*t),y+.4+.43*Math.sin(t*5.31)*t,f*.29]
+    for(let k=0;k<18;k++)beam(arc(k/18),arc((k+1)/18),.09,0xb3c4be)
+    for(let k=-1;k<=1;k++)beam([j*x,y+.13,f*.27],[j*(x+.23*k),y+.83-.18*Math.abs(k),f*.29],.064,0x8dadae)
+   }
+  }
+ }
  // Stone seats and paired guardian figures at the portals
  for(let j of [-1,1])for(let f of [-1,1]){
   const x=j*8.53,z=f*1.49,c=0x897860
@@ -401,7 +442,7 @@ export function town(scene){
  }
  // Areca palms and masonry lining beside the canal
  for(let side of [-1,1])for(let k=0;k<4;k++){
-  frame(2+side*5.36-.066*k*4,-6+k*4)
+  frame(2+side*6.94-.066*k*4,-6+k*4)
   put(0,1.59,0,.84,.79,.84,0x9d6044,0,0,pole)
   beam([0,1.76,0],[side*.22,4.86,0],.134,0x775535)
   for(let q=0;q<13;q++){

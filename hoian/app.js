@@ -1,3 +1,4 @@
+import {door} from './house'
 import {mapUI} from './map'
 import {freeWalk} from './free'
 import {life} from './life'
@@ -35,10 +36,14 @@ const bulbs=town(scene)
 const sun=new T.DirectionalLight(0xffe6bb,2.35)
 sun.target.position.set(43,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
 Object.assign(sun.shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:.2,far:390})
-sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00031;sun.shadow.normalBias=.081;sun.castShadow=true
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
 const hemi=new T.HemisphereLight()
 scene.add(sun,hemi)
+const roomLight=new T.PointLight(0xffcb86,21,9,1.65)
+const [roomX,roomZ]=door(0,-3.8)
+roomLight.position.set(roomX,3.81,roomZ)
+scene.add(roomLight)
 const twilight=lighting(scene,bulbs,sky,sun,hemi,night)
 const sign=document.createElement('canvas')
 sign.width=512;sign.height=96
@@ -94,11 +99,11 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
 const views=[
- ['Chùa Cầu',3,2.01,8.25,2.4,3.94,-13],
+ ['Chùa Cầu',3.84,2.04,5.78,2.4,4.54,-13],
  ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
  ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,3.75,95,106,3.24,64],['Mái ngói',22,12,-12,66,6,-9],['Gánh hàng',97.44,4.34,72.28,100.51,1.84,65.81]]
-let current=4
+let current=0
 let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){

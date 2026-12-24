@@ -1,3 +1,4 @@
+import {houseFloor,door} from './house'
 import data from './osm.json'
 import {deck} from './town'
 const {sin,cos,abs,hypot}=Math
@@ -32,6 +33,8 @@ function land(x,z,ring){
 }
 const bridges=data.roads.filter(r=>r[3])
 export function floorAt(x,z){
+ const room=houseFloor(x,z)
+ if(room!==undefined)return room
  const u=(x-2.465)*.997+(z+12.975)*.0773,v=(z+12.975)*.997-(x-2.465)*.0773
  if(abs(u)<9.37&&abs(v)<2.61)return abs(v)<1.17?deck(u):null
  if(abs(u)<4.55&&v< -2.4&&v> -10.7)return null
@@ -50,7 +53,7 @@ export function freeWalk(camera,orbit,canvas,trip,go){
  function clear(){keys.clear();drag=null;stickX=stickY=0;stick.firstChild.style.transform=''}
  function stop(){
   if(!on)return
-  on=false;clear();document.body.classList.remove('roam')
+  $('house').textContent='Nhà cổ';on=false;clear();document.body.classList.remove('roam')
   orbit.enabled=true;$('free').setAttribute('aria-pressed',false)
  }
  function start(px=-10,pz=-13.95,yaw=.077){
@@ -60,6 +63,10 @@ export function freeWalk(camera,orbit,canvas,trip,go){
   document.body.classList.add('roam');$('free').setAttribute('aria-pressed',true)
   $('hint').textContent='WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
   tick(performance.now())
+ }
+ $('house').onclick=()=>{
+  if(on&&houseFloor(x,z)!=null){go(4);return}
+  start(...door(0,-.74),.414-Math.PI/2)
  }
  $('free').onclick=()=>on?go(0):start()
  for(const el of document.querySelectorAll('#trips button:not(#free),#fly'))el.addEventListener('click',()=>{if(on)go(0)},true)
@@ -99,6 +106,9 @@ export function freeWalk(camera,orbit,canvas,trip,go){
    if(floorAt(x,z+dz/n)!=null)z+=dz/n
   }
   stride+=hypot(x-oldX,z-oldZ)
+  const inside=houseFloor(x,z)!=null
+  $('house').textContent=inside?'Ra phố':'Nhà cổ'
+  $('hint').textContent=inside?'Nhà buôn mô phỏng · Kéo để nhìn · Đi qua cửa để ra phố':'WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
   camera.position.set(x,floorAt(x,z)+1.58+.021*sin(stride*8),z)
   camera.lookAt(x+cos(angle),camera.position.y+Math.tan(pitch),z+sin(angle))
  }

@@ -24,8 +24,8 @@ export function life(scene,wakes,traffic={}){
   const node=actor();a.joints.push({node,x,y,z,fn});return node
  }
  function person(a,i,seated=false,row=false,cycling=false){
-  const tan=skin[i%3],shirt=shirts[i%7],hip=seated?.4:.88,pants=i%2?ink:0x344859
-  piece(a,ball,shirt,0,hip+.31,0,.32,.72,.48)
+  const tan=skin[i%3],shirt=cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=i%2?ink:0x344859
+  piece(a,ball,shirt,0,hip+.31,0,.303,.717,.432)
   piece(a,ball,pants,0,hip+.02,0,.31,.24,.38)
   piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
   piece(a,ball,tan,.018,hip+.814,0,.227,.296,.228)
@@ -38,7 +38,7 @@ export function life(scene,wakes,traffic={}){
    piece(a,ball,0xffecda,.119,hip+.832,j*.044,.017,.019,.037)
    piece(a,ball,0x22191b,.128,hip+.833,j*.044,.011,.016,.016)
    piece(a,ball,0x2b2119,.012,hip+.858,j*.104,.097,.092,.035)
-   if(i%5===0||row)piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
+   if(!cycling&&(i%5===0||row))piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
   }
   // Facial features, embroidered tunics, shoulder straps and bags
   const dress=!seated&&!row&&i%4===1
@@ -46,7 +46,7 @@ export function life(scene,wakes,traffic={}){
    piece(a,ball,tan,.009,hip+.811,j*.111,.054,.081,.035)
    piece(a,ball,ink,.121,hip+.836,j*.044,.014,.019,.022)
    piece(a,box,0x38241e,.119,hip+.86,j*.044,.009,.009,.04)
-   piece(a,ball,shirt,0,hip+.511,j*.148,.271,.225,.165)
+   piece(a,ball,shirt,0,hip+.511,j*.148,.236,.201,.149)
    if(dress){
     piece(a,ball,shirt,j*.113,hip-.075,0,.105,.75,.4,-j*.093)
     for(let k=0;k<6;k++)piece(a,ball,0xf8cc85,j*.167,hip+.12+k*.068,.073*Math.sin(k),.023,.034,.028)
@@ -63,7 +63,7 @@ export function life(scene,wakes,traffic={}){
    for(let k=0;k<5;k++)for(let f=-2;f<=2;f++)
     piece(a,box,0xf5b986,.146,hip+.19+.071*k,f*.058,.012,.018,.025)
   }
-  if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
+  if(cycling){piece(a,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34);piece(a,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)}else if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
   for(const j of [-1,1]){
    if(cycling){
@@ -121,13 +121,13 @@ export function life(scene,wakes,traffic={}){
  }
  for(let i=0;i<9;i++){
   const a=actor();boats.push(a)
-  const paint=[0x354c54,0x613327,0x2c5344][i%3]
+  const paint=[0xb83723,0x244785,0xaa3321][i%3]
   for(let k=-6;k<=6;k++){
    let f=k/6,w=.72-.54*f**4,y=.28+.28*f**4
    piece(a,box,wood,k*.51,y-.1,0,.535,.15,2*w)
    for(let j of [-1,1]){
     piece(a,box,paint,k*.51,y,j*w,.62,.41,.082,0,j*.39*f**3)
-    piece(a,box,0xb77642,k*.51,y+.206,j*w,.62,.045,.098,0,j*.39*f**3)
+    piece(a,box,0xd5a664,k*.51,y+.206,j*w,.62,.045,.098,0,j*.39*f**3)
    }
   }
   for(let j of [-1,1]){
