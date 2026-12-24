@@ -69,6 +69,42 @@ export function city(s,rand,glow){
   }
   box(x,3.3,z,4.1,.12,11,blue)
  }
+ // Low-rise blocks behind both embankments, rooftop tanks and bay lights.
+ for(const j of [-1,1]){
+  for(let k=0;k<46;k++){
+   let z=-112+5*k
+   if(Math.abs(z)<5)continue
+   let x=j*(97+rand()*3),h=8+rand()*11
+   box(x,5+h/2,z,4,h,4.6,0x222439)
+   box(x,5+h,z,4.2,.23,4.8,0x505064)
+   add('round',x,h+5.54,z,1.4,1,1.4,0x555269)
+   for(let f=6;f<h+5;f+=1.18){
+    if(rand()<.76)box(x-j*2.04,f,z,.1,.43,3.8,rand()<.55?0xc68c59:0x6a8eac)
+    box(x-j*2.19,f-.35,z,.42,.09,4.31,0x363449)
+   }
+   box(j*89.15,6.56,z,.52,.12,4.75,0x995e38)
+   for(let l of [-1,0,1])box(j*89.42,6.08,z+l*1.37,.16,.78,1.29,rand()<.6?0xb07349:0x7a958c)
+   box(j*86.7,5.57,z,2.8,.02,5,0x35303c)
+   box(j*86.7,5.61,z,.055,.025,2,cream)
+   if(k%2===0){
+    box(j*81,7.36,z,.1,3.6,.1,0x736e72)
+    ball(j*81,9.16,z,.4,.51,.4,cream)
+   }
+  }
+  for(let z=-112;z<114;z+=1.45){
+   box(76.44*j,3,z,.18,5.28,.16,0x403542)
+   box(76.43*j,4.9,z,.24,.17,.56,rand()>.22?cream:blue)
+  }
+  for(let x=-136;x<=136;x+=3.7){
+   let z=j*(149+rand()*12),h=3+rand()**3*12
+   box(x,h*.5,z,4,h,5,0x101323)
+   for(let y=1;y<h;y+=1.25){
+    for(let k=-1;k<=1;k++)if(rand()<.63)
+     box(x+k,y,z-2.54*j,.59,.39,.11,[cream,0xde8f52,0x668ac7,0x54627a][Math.floor(rand()*4)])
+   }
+  }
+  box(0,.4,j*159,278,.9,28,0x0c1121)
+ }
  for(let [k,a] of batches){
   const geo=k==='box'?new T.BoxGeometry():k==='ball'?new T.SphereGeometry(.5,10,6):new T.CylinderGeometry(.5,.5,1,24)
   let mesh=new T.InstancedMesh(geo,new T.MeshBasicMaterial(),a.length)

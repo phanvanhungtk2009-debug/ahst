@@ -88,9 +88,34 @@ for j in [-1,1]:
   plate([(60.7,13),(65,13.65),(64,12.36),(63.89,13),(62.4,11.45)],y,.34,'amber')
  for i in range(4):
   path([(-68,j*.7,12),(-71-i*.35,j,13+i*.49),(-73-i*.68,j,14+i*1.05)],.43,'gold')
+# Pier crossheads, edge girders and arch anchorage plates
+for x in [-69,-53,-23,23,53,69]:
+ for j in (-1,1):
+  plate([(x-2.9,5.56),(x+2.9,5.56),(x+1.1,2.1),(x-1.1,2.1)],j*3.32,3.15,'steel')
+  box(x,j*4.92,5.33,5.65,.11,.09,'pink')
+for j in (-1,1):
+ box(0,j*4.91,5.82,154,.16,.35,'dark')
+ for x in range(-76,77,2):
+  box(x,j*4.95,5.83,.09,.14,.38,'steel')
+ for x in [-53,-23,23,53]:
+  plate([(x-4.2,6.42),(x-2.4,7.45),(x+2.4,7.45),(x+4.2,6.42)],j*.79,1.03,'steel')
+ for x in range(-50,51,2):
+  z=height(x)
+  if z<7.2:continue
+  slope=(height(x+.25)-height(x-.25))*2
+  plate([(x+u,z+v+slope*u) for u,v in [(-.9,.4),(-.8,.88),(.92,1.47),(.45,.77),(.83,.44),(-.22,.05)]],j*1.04,.13,'gold')
+  disc(x,j*1.18,z+.08,.126,.14,'amber')
+  box(x,j*.82,6.72,.14,.16,.54,'steel')
+ # Throat seams and raised detailing along the swept cheeks
+ for i in range(6):
+  disc(58.8+.39*i,j*2.17,14.18-.12*i,.066,.11,'bronze')
+ path([(56.17,j*2.2,13.64),(56.9,j*2.2,13.77),(58.4,j*2.2,14.28)],.05,'amber')
 for k,(p,f) in data.items():
  m=b.data.meshes.new(k);m.from_pydata(p,[],f);m.update()
  o=b.data.objects.new(k,m);b.context.collection.objects.link(o)
  mat=b.data.materials.new(k);mat.use_backface_culling=False;mat.diffuse_color=[(int(colors[k][i:i+2],16)/255)**2.2 for i in [0,2,4]]+[1];m.materials.append(mat)
+ if k in ('gold','amber','bronze'):
+  mat.metallic=.56;mat.roughness=.275
+  bevel=o.modifiers.new("Soft steel edges","BEVEL");bevel.width=.023;bevel.segments=2;bevel.limit_method='ANGLE';bevel.angle_limit=.8
 b.ops.wm.save_as_mainfile(filepath=str(root/'CauRong.blend'))
 b.ops.export_scene.gltf(filepath=str(root/'bridge.glb'))

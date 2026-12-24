@@ -1,6 +1,6 @@
-# Đà Nẵng 3D · Cầu Rồng 0.4
+# Đà Nẵng 3D · Cầu Rồng 0.5
 
-Dùng mũi tên ở dưới màn hình để chọn Đêm sông Hàn, Từ trên cao, Nắng chiều, Hoàng hôn hoặc Đầu rồng. Mô hình 0.4 tham khảo bốn ảnh do người dùng cung cấp. Ảnh gốc không được đưa vào bản phát hành. Nắng chiều và hoàng hôn là các phối cảnh nghệ thuật, không mô phỏng vị trí mặt trời thực tế.
+Dùng mũi tên ở dưới màn hình để chọn Đêm sông Hàn, Từ trên cao, Nắng chiều, Hoàng hôn hoặc Đầu rồng. Mô hình 0.5 tham khảo bốn ảnh do người dùng cung cấp. Ảnh gốc không được đưa vào bản phát hành. Nắng chiều và hoàng hôn là các phối cảnh nghệ thuật, không mô phỏng vị trí mặt trời thực tế.
 [Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
 
 Bật biểu tượng loa để nghe âm thanh. Chọn **Điện ảnh** để xem tuyến camera 24 giây, nhấn Escape hoặc Kết thúc để trở về. Phun lửa từ giây 9, phun nước từ giây 16. Có thể chọn Trình diễn ở mọi tuyến tham quan thủ công.
@@ -11,7 +11,13 @@ Bật biểu tượng loa để nghe âm thanh. Chọn **Điện ảnh** để x
 - [Ảnh toàn cảnh, đầu rồng, đuôi và cảnh đêm](https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)#Gallery). Ảnh chỉ dùng để đối chiếu. Hình học dựng lại bằng Blender và Three.js.
 - Vòng quay, tháp hành chính, bến đèn trái tim, hàng cây và khách sạn được dựng cách điệu. Vị trí không dùng cho định vị. Tiếng sông, lửa và nước tạo bằng Sound, không phải bản thu tại hiện trường.
 
+## Thay đổi ở phiên bản 0.5
+
+Kéo thanh ánh sáng từ chiều tới đêm ở bất kỳ góc nhìn thủ công nào. Đèn và màu trời thay đổi theo thanh trượt. Cảnh có 52 xe máy, 24 ô tô, 76 người đi bộ trên cầu, 40 người dọc bờ sông và 112 người đứng xem. Đây là mô phỏng minh họa, số lượng và vận tốc không lấy từ dữ liệu giao thông. Bản Blender chứa cầu. Các nhân vật, phương tiện, thành phố, chiếu sáng và mặt nước chạy bằng Three.js.
+
 ## Kiểm tra
+
+Có thể chạy node views.cjs http://localhost:8082 và node street-test.cjs http://localhost:8082 để xem các ảnh kiểm tra trong /tmp.
 
 Chạy node cinema-test.cjs http://localhost:8082 sau khi khởi động máy chủ cục bộ. Bài kiểm tra cần Chromium tại /usr/bin/chromium và ghi các khung hình vào /tmp.
 
