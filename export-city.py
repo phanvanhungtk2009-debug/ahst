@@ -35,4 +35,4 @@ for screen in bpy.data.screens:
  for area in screen.areas:
   if area.type=='VIEW_3D':
    area.spaces.active.clip_end=1800;area.spaces.active.region_3d.view_perspective='CAMERA';area.spaces.active.shading.color_type='MATERIAL'
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'DaNang-0.8.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'DaNang-0.9.blend'),compress=True)

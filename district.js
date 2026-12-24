@@ -22,6 +22,7 @@ export function district(scene,random,day){
   ;(groups.solid??=[]).push([obj.matrix.clone(),new T.Color(color)])
  }
  function tree(x,z,h){
+  if(Math.abs(x)<81&&Math.abs(z)<6.5)return
   slab(x,5.5+h*.36,z,.21,h*.72,.21,0x6e5945)
   add('tree',x,5.5+h*.83,z,h*.88,h*.74,h*.97,pick([green,0x325839,0x637e44,0x4a743f]))
   for(let k=0;k<3;k++){
@@ -169,10 +170,25 @@ export function district(scene,random,day){
      #endif
      vec3 ray=reflect(normalize(p-cameraPosition),normalize(n));
      vec3 reflection=mix(vec3(.024,.052,.077),vec3(.25,.45,.61),smoothstep(-.31,.58,ray.y+.074*sin(23.*ray.x)));
-     col=mix(col,reflection*(.64+.44*r)*(.6+.49*light),glass);
+     // Reflected skyline, curtains behind the glass and recessed frames
+     float horizon=hash(vec2(floor(atan(ray.z,ray.x)*31.),4.))*.23;
+     reflection*=.52+.48*smoothstep(horizon-.09,horizon+.02,ray.y);
+     float edge=pow(1.-clamp(abs(dot(normalize(n),ray)),0.,1.),4.);
+     float blinds=step(.67,r)*step(uv.y,.51+r*.25);
+     float mullion=1.-smoothstep(.009,.035,abs(uv.x-.52));
+     vec3 pane=reflection*(.63+.45*r)*(.68+.49*light)+edge*vec3(.14,.19,.23);
+     pane=mix(pane,vec3(.33,.32,.27)*light,blinds*.48);
+     col=mix(col,pane*(1.-.56*mullion),glass);
+     col*=.77+.23*smoothstep(.01,.21,1.-uv.y);
+     if(p.y<6.52 && variant>.31){
+      float awning=step(6.24,p.y)*step(p.y,6.47);
+      vec3 trim=mix(vec3(.035,.24,.22),vec3(.65,.15,.043),step(.63,variant));
+      col=mix(col,trim*(.72+.28*step(.46,fract(uv.x*6.))),awning);
+      night+=trim*awning*.46;
+     }
      if(uv.y>.88&&variant>.32)col*=.74;
      night=mix(night,vec3(.005,.009,.024),glass);
-     if(r>.61)night+=glass*(r>.91?vec3(.29,.58,.9):vec3(.83,.49,.19))*(.32+r*.46);
+     if(r>.61)night+=glass*(1.-.8*mullion)*(1.-.53*blinds)*(r>.91?vec3(.29,.58,.9):vec3(.83,.49,.19))*(.32+r*.46);
      col*=.52+.48*smoothstep(5.5,9.,p.y);
     }
     #endif

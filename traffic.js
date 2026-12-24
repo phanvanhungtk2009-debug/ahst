@@ -34,9 +34,53 @@ function route(raw,bike){
  return {total,sample}
 }
 const paths=[false,true].map(b=>routes.map(r=>route(r,b)))
-export function traffic(i,bike,t){
+export function traffic(i,bike,t,vehicle){
  const {sample,total}=paths[+bike][i%3]
- const distance=(Math.floor(i/3)+(i%3)*.31)*total/(bike?28:20)+t*(bike?4.3:5.6)
+ const distance=vehicle?.d??(Math.floor(i/3)+(i%3)*.31)*total/(bike?28:20)+t*(bike?4.3:5.6)
  const a=sample(distance-.24),b=sample(distance+.24),p=sample(distance)
  return {x:p[0],y:p[1],z:p[2],angle:Math.atan2(a[2]-b[2],b[0]-a[0])}
+}
+
+// Simulated 26-second cycle. Both the lenses and vehicle controllers use this clock.
+export function phase(side,t){
+ const sec=(t+(side<0?13:0))%26
+ return sec<10?0:sec<23?2:1
+}
+export function controller(){
+ const fleet=[]
+ for(const bike of [false,true])for(let i=0;i<(bike?84:60);i++){
+  const path=paths[+bike][i%3],side=i%3?1:-1
+  const cruise=bike?4.3:5.6
+  const d=(Math.floor(i/3)+(i%3)*.31)*path.total/(bike?28:20)
+  fleet.push({bike,i,side,path,cruise,d,speed:cruise})
+ }
+ let now=0
+ function tick(t,dt){
+  const lanes=[[],[],[],[]]
+  for(const v of fleet){
+   const [x,,z]=v.path.sample(v.d)
+   v.gap=74-v.side*x
+   v.limit=Infinity
+   if(Math.abs(z)<3.85&&v.gap>-3&&v.gap<70){
+    lanes[+v.bike*2+(v.side>0?1:0)].push(v)
+   }
+  }
+  for(const lane of lanes){
+   let front=-Infinity
+   for(const v of lane.sort((a,b)=>a.gap-b.gap)){
+    if(v.gap>=-1e-6&&phase(v.side,t)!==2)v.limit=v.gap
+    v.limit=Math.min(v.limit,v.gap-front-(v.bike?.89:1.48))
+    front=v.gap
+   }
+  }
+  for(const v of fleet){
+   const available=Math.max(0,v.limit)
+   v.speed=Math.min(v.cruise,v.speed+dt*3.5,Math.sqrt(7*available),available/dt)
+   v.d=(v.d+dt*v.speed)%v.path.total
+  }
+ }
+ return t=>{
+  now=Math.max(now,t-2);while(now<t){const dt=Math.min(.05,t-now);now+=dt;tick(now,dt)}
+  return fleet
+ }
 }

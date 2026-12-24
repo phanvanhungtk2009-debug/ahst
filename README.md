@@ -1,11 +1,15 @@
-# Đà Nẵng 3D · Cầu Rồng 0.8
+# Đà Nẵng 3D · Cầu Rồng 0.9
 
 [Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
-## Phiên bản 0.8
+## Phiên bản 0.9
+Bản 0.9 mở ở cảnh đêm. Bấm mũi tên trái để xem đèn đầu cầu. Hai đèn hoạt động theo chu kỳ mô phỏng 26 giây, gồm 10 giây đỏ, 13 giây xanh và 3 giây vàng. Ô tô và xe máy giảm tốc, chờ theo làn rồi tăng tốc. Vị trí và thời gian đèn không lấy từ thiết bị thực địa. Kiểm tra bằng node traffic-test.cjs.
 
-Dùng mũi tên hai bên tên góc để xem 13 phối cảnh. Các góc mới tập trung vào Trung tâm Hành chính và Novotel, cụm khách sạn hai bờ, đài truyền hình VTV8 và bờ đông. Hình khối, tỷ lệ mặt đứng, mái, tầng đế, số dải cửa sổ và vật liệu là phục dựng theo ảnh tham chiếu. Đây không phải bản vẽ hoàn công. Không dùng ảnh gốc làm vật liệu và không phân phối ảnh tham chiếu.
+Mô hình cầu bổ sung viền mắt, râu, vảy nổi, neo cáp và đèn dầm biên. Mặt sông dùng phản chiếu phẳng với gợn sóng theo tọa độ thế giới. Mặt dựng dùng phản chiếu giả lập, rèm, khung cửa và mái hiên. Các hiệu ứng này và tín hiệu động chỉ có trên web.
 
-60 ô tô và 84 xe máy có người lái chạy trên ba tuyến vòng. Từ Cầu Rồng, hai tuyến qua cầu Sông Hàn theo hai hướng và một tuyến qua cầu Trần Thị Lý. Mỗi đoạn được nối qua định danh nút OSM. Xe tuân theo chiều của các đoạn gắn thẻ một chiều. Vị trí ngang và cao độ được điều chỉnh theo mặt cầu, bề rộng đường và làn mô phỏng. Chưa có đèn tín hiệu, mô phỏng nhường đường, tránh va chạm hay xử lý quan hệ cấm rẽ. Không dùng các tuyến này để chỉ đường.
+
+Dùng mũi tên hai bên tên góc để xem 14 phối cảnh. Các góc mới tập trung vào Trung tâm Hành chính và Novotel, cụm khách sạn hai bờ, đài truyền hình VTV8 và bờ đông. Hình khối, tỷ lệ mặt đứng, mái, tầng đế, số dải cửa sổ và vật liệu là phục dựng theo ảnh tham chiếu. Đây không phải bản vẽ hoàn công. Không dùng ảnh gốc làm vật liệu và không phân phối ảnh tham chiếu.
+
+60 ô tô và 84 xe máy có người lái chạy trên ba tuyến vòng. Từ Cầu Rồng, hai tuyến qua cầu Sông Hàn theo hai hướng và một tuyến qua cầu Trần Thị Lý. Mỗi đoạn được nối qua định danh nút OSM. Xe tuân theo chiều của các đoạn gắn thẻ một chiều. Vị trí ngang và cao độ được điều chỉnh theo mặt cầu, bề rộng đường và làn mô phỏng. Chưa mô phỏng nhường đường, tránh va chạm hay xử lý quan hệ cấm rẽ. Không dùng các tuyến này để chỉ đường.
 
 [Tuyến đã chuyển đổi từ OpenStreetMap](routes.json) thuộc ODbL 1.0. Tạo lại bằng `python routes.py map.osm n.osm s.osm` với cùng ba ảnh chụp XML đã dùng cho extract.py. Mỗi điểm trong tuyến gồm x, z, mã way và cờ một chiều của đoạn kế tiếp. Chạy `node traffic-test.cjs` để kiểm tra tính liên tục và phạm vi ba cầu. Chạy `node architecture-test.cjs http://localhost:8097` sau khi dựng để lưu ảnh kiểm tra vào /tmp.
 
@@ -26,4 +30,4 @@ Chạy npm ci rồi node build.cjs. Vercel phục vụ public/index.html. Có th
 
 Không cần tải dữ liệu lại để dựng website. Để cập nhật dữ liệu đã lưu, dùng Python 3 với Shapely 2. Chạy python extract.py với ba tệp XML OSM theo thứ tự vùng trung tâm, bắc, nam trong mã nguồn. Không có đối số sẽ tải trực tiếp ba vùng từ OSM API. Chạy python supplement.py với tệp gzip từ [chỉ mục Microsoft](https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv) cho Vietnam 132213001. Chạy lại node build.cjs sau khi thay đổi.
 
-CauRong.blend chứa mô hình cầu. Để tạo cảnh tĩnh có tám camera, chạy node export-city.cjs rồi blender -b -P export-city.py. Thao tác này ghi đè DaNang-0.8.blend. Cửa sổ trên mặt đứng, hiệu ứng nước, phương tiện và điều khiển flycam được xử lý riêng trên web.
+CauRong.blend chứa mô hình cầu. Để tạo cảnh tĩnh có tám camera, chạy node export-city.cjs rồi blender -b -P export-city.py. Thao tác này ghi đè DaNang-0.9.blend. Cửa sổ trên mặt đứng, hiệu ứng nước, phương tiện và điều khiển flycam được xử lý riêng trên web.

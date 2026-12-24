@@ -40,12 +40,42 @@ let stars=[]
 for(let i=0;i<2100;i++)stars.push(rand()*620-310,rand()*210+25,rand()*620-310)
 s.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:.45,opacity:.18,transparent:true})))
 let shader=Reflector.ReflectorShader
-shader.fragmentShader='uniform float daylight;uniform float time;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec2 uv=vUv.xy/vUv.w;vec2 p=uv*vec2(160.,650.);float a=sin(p.x+sin(p.y*.3)+time)+sin(p.y+sin(p.x*.21)+time*2.)+sin(p.y*2.7+time*1.7+p.x*.3);float n=fract(sin(dot(floor(p*vec2(.25,2.)),vec2(12.9898,78.233)))*43758.5453);uv+=vec2(.00058,.006)*(a+n-.5);
-float ripple=sin(p.y*4.21+sin(p.x*.71+time)*3.+time*2.4);
-uv.y+=.003*ripple;
-vec2 spread=vec2(0.,.009*(.6+n));
-vec4 base=texture2D(tDiffuse,uv)*.54+.16*(texture2D(tDiffuse,uv+spread)+texture2D(tDiffuse,uv-spread))+.07*(texture2D(tDiffuse,uv+spread*2.)+texture2D(tDiffuse,uv-spread*2.));`).replace('blendOverlay( base.rgb, color )','mix(base.rgb*vec3(.65,.57,.67)+vec3(.0003,.001,.005)*(1.+a*.25),mix(vec3(.078,.169,.248)*(1.+.016*a+.022*ripple+.062*n)+base.rgb*.155,vec3(.636,.762,.89),smoothstep(400.,775.,vUv.w)),daylight)')
-const water=new Reflector(new T.PlaneGeometry(1540,1540),{textureWidth:768,textureHeight:384})
+shader.vertexShader='varying vec3 riverPos;\n'+shader.vertexShader.replace('vUv = textureMatrix','riverPos=(modelMatrix*vec4(position,1.)).xyz; vUv = textureMatrix')
+shader.fragmentShader=`
+varying vec3 riverPos;
+uniform float daylight,time;
+float grain(vec2 p){
+ vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
+}
+float swell(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y)-.5;
+}
+`+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
+ vec2 uv=vUv.xy/vUv.w;
+ vec2 q=riverPos.xz;
+ float d=length(cameraPosition-riverPos);
+ float grazing=1.-clamp(cameraPosition.y/max(d,.01),0.,1.);
+ float fres=.12+.68*pow(grazing,3.);
+ float large=swell(q*.19+vec2(.08,-.21)*time);
+ vec2 p=q*vec2(.95,3.9)+large*2.;
+ float a=swell(p+vec2(.33,-1.17)*time);
+ float b=swell(p.yx*vec2(2.34,3.15)+vec2(1.6,-.73)*time);
+ float n=(a+.52*b)*(1.-.74*smoothstep(35.,270.,d));
+ uv+=vec2(.004*(large+b),(.029+.018*grazing)*n+.009*large);
+ vec2 blur=vec2(.00038,.002+.014*abs(n)+.004*grazing);
+ vec3 mirror=texture2D(tDiffuse,uv).rgb*.38;
+ for(int k=1;k<=3;k++){
+  vec2 off=float(k)*blur;
+  mirror+=(texture2D(tDiffuse,uv+off).rgb+texture2D(tDiffuse,uv-off).rgb)*(.17-.033333*float(k));
+ }
+ vec3 deep=mix(vec3(.016,.075,.105),vec3(.065,.171,.215),.51+large*.58+n*.35);
+ float glitter=pow(max(0.,dot(reflect(normalize(riverPos-cameraPosition),normalize(vec3(.12*b,1.,n*.31))),normalize(vec3(.62,.89,.35)))),190.);
+ vec3 daylightColor=mix(deep,mirror*vec3(.79,.91,.98),fres)+vec3(1.,.91,.73)*glitter*.65;
+ vec3 nightColor=mirror*vec3(.85,.75,.92)*(.69+.52*fres)+vec3(.0006,.002,.008)*(1.+n);
+ vec4 base=vec4(mix(nightColor,mix(daylightColor,vec3(.636,.762,.89),smoothstep(420.,775.,d)),daylight),1.);
+`).replace('blendOverlay( base.rgb, color )','base.rgb')
+const water=new Reflector(new T.PlaneGeometry(1540,1540),{textureWidth:innerWidth<700?768:1152,textureHeight:640})
 water.material.uniforms.daylight=daylight;water.material.uniforms.time={value:0};water.rotation.x=-Math.PI/2;s.add(water)
 const cube=new T.BoxGeometry(),mat=color=>new T.MeshBasicMaterial({color})
 function block(x,y,z,w,h,d,m){let b=new T.Mesh(cube,m);b.scale.set(w,h,d);b.position.set(x,y,z);s.add(b);return b}
@@ -90,7 +120,7 @@ const fireLight=new T.PointLight(0xff7624,0,22)
 fireLight.position.set(67,14,0);s.add(fireLight)
 let geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(3600),3),rgb=pos.clone();geo.setAttribute('position',pos);geo.setAttribute('color',rgb)
 let fx=new T.Points(geo,new T.PointsMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fx.frustumCulled=false;s.add(fx)
-let mode='',start=0,view=9
+let mode='',start=0,view=0
 function show(id){mode=id;start=performance.now();for(let k of ['fire','water','play'])$(k).classList.toggle('on',id===k);$('label').textContent=id==='play'?'Dừng diễn':'Trình diễn';$('play').firstElementChild.innerHTML=$(id==='play'?'stopIcon':'playIcon').innerHTML}
 for(let k of ['fire','water','play'])$(k).onclick=()=>show(mode===k?'':k)
 let tour=0,dist=0,yaw=0,pitch=0,hold=0,last=0,drag=null,auto=false
@@ -167,7 +197,7 @@ function reset(){
  [97,46,-68,27,8,51,0,'Từ trên cao'],
  [76,8.5,10,56,12.8,50,2,'Nắng chiều'],
  [71,8,12.5,56,13.2,51,1,'Hoàng hôn'],
- [78,16,29,64,14,43,0,'Đầu rồng'],
+ [69,14.6,15,60,14,43,0,'Đầu rồng'],
  [221,76,-52,-12,7,28,3,'Từ bờ đông'],
  [-214,46,28,21,8,26,3,'Hướng biển'],
  [21,126,462,0,5,36,3,'Trần Thị Lý',26],
@@ -176,6 +206,7 @@ function reset(){
  [-16,40,-315,-10,17,49,3,'Hai bờ sông Hàn',-234],
  [-49,20,-35,-86,10,48,3,'Đầu cầu phía tây',-5],
  [-7,33,-165,44,17,48,3,'Bờ đông',-221]
+ , [66,10.8,2.7,75,8.1,43,3,'Đèn đầu cầu',2.5]
  ][view]
  const tall=c.aspect<.86
  c.fov=tall?(view>=5?54:68):fov;c.updateProjectionMatrix()
@@ -187,7 +218,7 @@ function reset(){
  o.update()
  $('view').textContent=name
 }
-$('prev').onclick=()=>{view=(view+12)%13;reset()};$('next').onclick=()=>{view=(view+1)%13;reset()};$('reset').onclick=reset
+$('prev').onclick=()=>{view=(view+13)%14;reset()};$('next').onclick=()=>{view=(view+1)%14;reset()};$('reset').onclick=reset
 const hour=$('hour')
 function clock(value){
  hour.value=value

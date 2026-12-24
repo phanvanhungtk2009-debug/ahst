@@ -1,4 +1,4 @@
-import {traffic} from './traffic.js'
+import {traffic,controller,phase} from './traffic.js'
 import {bank as shore} from './district.js'
 import * as T from 'three'
 
@@ -97,12 +97,32 @@ export function street(scene,random){
   parts.forEach((p,i)=>group.mesh.setColorAt(i,new T.Color(p.col)))
   scene.add(group.mesh)
  }
+ const drive=controller(),lamps=[]
+ function fixed(geometry,x,y,z,w,h,d,color,lit=false){
+  const mesh=new T.Mesh(geometry,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color}))
+  mesh.position.set(x,y,z);mesh.scale.set(w,h,d);scene.add(mesh)
+  return mesh
+ }
+ for(const j of [-1,1]){
+  fixed(box,j*74.7,6.44,j*2.62,.14,.014,2.53,0xf4efe1)
+  fixed(box,j*75.6,7.72,j*3.91,.085,2.6,.085,0x454956)
+  fixed(box,j*75.6,9.01,j*3.22,.077,.077,1.46,0x454956)
+  fixed(box,j*75.6,8.57,j*2.68,.23,.95,.38,0x14191e)
+  for(let k=0;k<3;k++){
+   const y=8.86-.29*k
+   fixed(box,j*75.46,y+.128,j*2.68,.24,.031,.31,0x23272c)
+   const lens=fixed(sphere,j*75.47,y,j*2.68,.099,.23,.23,0,true)
+   lamps.push({j,k,lens})
+  }
+ }
  return t=>{
+  const fleet=drive(t)
+  for(const {j,k,lens} of lamps)lens.material.color.setHex(phase(j,t)===k?[0xff1904,0xffae00,0x00ff71][k]:0x273136)
   for(const a of actors){
    const delta=Math.cos(a.rot)-Math.sin(a.rot)
    let x=a.x,z=a.z
    if(a.vehicle!==undefined){
-    const p=traffic(a.vehicle,a.bike,t)
+    const p=traffic(a.vehicle,a.bike,t,fleet[a.vehicle+(a.bike?60:0)])
     x=p.x;z=p.z;a.y=p.y;a.rot=p.angle
    }else if(a.bank)z=8+(z-8+88+(delta>0?1:-1)*a.speed*t%88)%88
    else if(a.speed)x=((x+77+154+(delta>0?1:-1)*a.speed*t%154)%154)-77

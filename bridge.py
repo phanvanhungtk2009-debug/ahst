@@ -110,6 +110,26 @@ for j in (-1,1):
  for i in range(6):
   disc(58.8+.39*i,j*2.17,14.18-.12*i,.066,.11,'bronze')
  path([(56.17,j*2.2,13.64),(56.9,j*2.2,13.77),(58.4,j*2.2,14.28)],.05,'amber')
+ # Laminated brow, crest fillets, curled whiskers and cheek scallops
+ for radius,metal,depth in [(1.02,'bronze',2.28),(.94,'gold',2.32)]:
+  path([(x,j*depth,z) for x,z in curl(60.18,15.14,radius,2.88,.35)],.077,metal)
+ for i in range(3):
+  x=59.7+i*.64; z=13.65+i*.22
+  plate([(x-.97,z-.94),(x-.23,z+.24),(x+.31,z+.39),(x+.14,z-.12)],j*2.23,.09,'amber')
+  disc(x,j*2.31,z,.084,.07,'bronze')
+ path([(64.3,j*2.19,14.69),(63.51,j*2.27,14.73),(62.86,j*2.27,14.22)]+[(x,j*2.27,z) for x,z in curl(62.1,14.05,.29,1.1,5.77)],.068,'gold')
+ for x in range(-50,51,2):
+  z=height(x)
+  if z<7.2:continue
+  slope=(height(x+.25)-height(x-.25))*2
+  def edge(u,v):return (x+u,j*1.14,z+v+slope*u)
+  path([edge(-.75,.83),edge(.89,1.45),edge(.43,.78)],.043,'amber')
+  path([edge(-.68,.34),edge(-.02,.61),edge(.48,.53)],.032,'light')
+  for u in [-.46,.24]:disc(x+u,j*1.15,z+.64+slope*u,.044,.06,'bronze')
+  rod((x,j*.82,6.56),(x,j*.82,7.02),.088,'bronze')
+ for x in range(-74,75,4):
+  box(x,j*4.94,5.59,1.84,.12,.085,'pink')
+  rod((x-1.8,j*4.93,5.68),(x,j*4.93,6.02),.044,'steel')
 for k,(p,f) in data.items():
  m=b.data.meshes.new(k);m.from_pydata(p,[],f);m.update()
  o=b.data.objects.new(k,m);b.context.collection.objects.link(o)
