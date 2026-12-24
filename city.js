@@ -8,24 +8,13 @@ export function city(s,rand,glow){
  }
  const box=(...a)=>add('box',...a),ball=(...a)=>add('ball',...a)
  const cream=0xffcb89,blue=0x6ad4ff,rose=0xff315e
- // Riverside observation wheel south of the bridge
- for(let i=0;i<120;i++){
-  const a=i*Math.PI/60,x=-99+14*Math.cos(a),y=19+14*Math.sin(a)
-  box(x,y,242,.3,.84,.32,i%3?rose:cream,a)
-  if(i%5===0){
-   ball(x,y,242,1.3,1.4,1.3,cream)
-   box((x-99)/2,(y+19)/2,242,14,.09,.1,0xee436b,a)
-  }
- }
- for(let j of [-1,1])box(-99+j*3,11,242,.66,18,.6,cream,j*.36)
-
  // Love pier with paired heart lanterns
- box(66,5.36,-94,22,.5,3.4,0x663d39)
+ box(33,5.36,-94,12,.5,3.4,0x663d39)
  for(let j of [-1,1]){
-  box(66,6.3,-94+j*1.6,22,.075,.08,cream)
-  for(let x=56;x<77;x+=4){
+  box(33,6.3,-94+j*1.6,12,.075,.08,cream)
+  for(let x=28;x<40;x+=4){
    box(x,3.97,-94+j*1.6,.16,7.94,.16,0x392538)
-   for(let k of [-1,1])ball(x+k*.22,8,-94+j*1.6,.68,1,.65,rose,-k*.66)
+   for(let k of [-1,1])ball(x+k*.12,8,-94+j*1.6,.68,1,.65,rose,-k*.66)
    glow(x,8,-94+j*1.6,2.7,0xff1539)
   }
  }

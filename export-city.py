@@ -3,12 +3,14 @@ from pathlib import Path
 root=Path(__file__).resolve().parent
 bpy.ops.wm.open_mainfile(filepath=str(root/'CauRong.blend'))
 scene=bpy.context.scene
+scene['attribution']='© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright. Microsoft Global ML Building Footprints (CDLA Permissive 2.0)'
 mats={}
 def material(hexcolor):
  if hexcolor not in mats:
   m=bpy.data.materials.new(hexcolor);m.diffuse_color=[(int(hexcolor[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1];mats[hexcolor]=m
  return mats[hexcolor]
-for group,name in zip(json.loads((root/'district-data.json').read_text()),['Urban','City','Blocks','Towers','Roofs','District','Riverside','Ferry','Pier','Details']):
+for group in json.loads((root/'district-data.json').read_text()):
+ name='OSM'
  v=group['verts'];f=group['faces']
  offsets=[mu.Vector(v[i:i+3]) for i in range(0,len(v),3)]
  tris=[f[i:i+3] for i in range(0,len(f),3)]
@@ -33,4 +35,4 @@ for screen in bpy.data.screens:
  for area in screen.areas:
   if area.type=='VIEW_3D':
    area.spaces.active.clip_end=1800;area.spaces.active.region_3d.view_perspective='CAMERA';area.spaces.active.shading.color_type='MATERIAL'
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'DaNang-0.6.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'DaNang-0.7.blend'),compress=True)

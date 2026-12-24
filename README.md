@@ -1,61 +1,22 @@
-# Đà Nẵng 3D · Cầu Rồng 0.6
+# Đà Nẵng 3D · Cầu Rồng 0.7
 
-Bốn góc ban ngày theo ảnh toàn cảnh gồm Từ bờ đông, Hướng biển, Trần Thị Lý và Cầu Sông Hàn. Dùng mũi tên bên cạnh tên góc để chuyển cảnh. Kéo thanh ánh sáng về bên phải để trở lại ban đêm.
-
-Cảnh thành phố được dựng trong district.js theo hình thái quan sát trên ảnh. Tỷ lệ nén dọc sông, đường bờ, cụm nhà, cây và tháp chỉ là ước lượng. Không sử dụng cho đo đạc hay chỉ đường. Không đóng gói ảnh tham chiếu.
-
-Dùng mũi tên ở dưới màn hình để chọn Đêm sông Hàn, Từ trên cao, Nắng chiều, Hoàng hôn hoặc Đầu rồng. Mô hình 0.5 tham khảo bốn ảnh do người dùng cung cấp. Ảnh gốc không được đưa vào bản phát hành. Nắng chiều và hoàng hôn là các phối cảnh nghệ thuật, không mô phỏng vị trí mặt trời thực tế.
 [Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
 
-Bật biểu tượng loa để nghe âm thanh. Chọn **Điện ảnh** để xem tuyến camera 24 giây, nhấn Escape hoặc Kết thúc để trở về. Phun lửa từ giây 9, phun nước từ giây 16. Có thể chọn Trình diễn ở mọi tuyến tham quan thủ công.
+Chọn Flycam. Kéo trên cảnh để đổi hướng nhìn. Dùng W A S D hoặc phím mũi tên để di chuyển, E để nâng, Q để hạ, giữ Shift để bay nhanh. Trên điện thoại giữ các nút mũi tên hoặc − / +. Bản đồ nhỏ giữ hướng bắc gần phía trên, mũi tên vàng chỉ hướng camera. Nút đặt lại đưa về điểm xuất phát. Chế độ bay tự do không tránh vật cản. Chọn Toàn cảnh để thoát.
 
-## Tư liệu đối chiếu
+Kéo thanh ánh sáng sang phải để chuyển từ ngày sang đêm. Chọn loa để bật âm thanh. Chế độ Điện ảnh kéo dài 24 giây. Trên cầu và Bờ sông có chế độ tự đi. Du thuyền tự chạy.
 
-- [Kích thước và nhịp cầu](https://vi.wikipedia.org/wiki/Cầu_Rồng). Dùng tỷ lệ 128–200–128 cho ba nhịp vòm. Tọa độ cảnh đã thu gọn và phóng đại chiều cao để dễ quan sát.
-- [Ảnh toàn cảnh, đầu rồng, đuôi và cảnh đêm](https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)#Gallery). Ảnh chỉ dùng để đối chiếu. Hình học dựng lại bằng Blender và Three.js.
-- Vòng quay, tháp hành chính, bến đèn trái tim, hàng cây và khách sạn được dựng cách điệu. Vị trí không dùng cho định vị. Tiếng sông, lửa và nước tạo bằng Sound, không phải bản thu tại hiện trường.
+## Nguồn và phạm vi
 
-## Thay đổi ở phiên bản 0.5
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Tải cơ sở dữ liệu đã chuyển đổi](han.json) theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 3.220 đoạn đường bao gồm lối đi, 4.345 đường bao công trình, 232 vùng xanh hoặc khu hoạt động ngoài trời. Dữ liệu sông dựa trên quan hệ 1891359. Hình dạng cầu Rồng dựng riêng, đặt theo trục hai chiều đường OSM. Cầu Sông Hàn và cầu Trần Thị Lý có kết cấu minh họa theo vị trí tuyến.
+- [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), Vietnam 132213001, [CDLA Permissive 2.0](CDLA-Permissive-2.0.txt). 16.640 đường bao nhận dạng tự động đã đơn giản hóa, lọc giao với lớp OSM. [Dữ liệu bổ sung](supplement.json). Dữ liệu dẫn xuất từ OSM được chia sẻ theo ODbL 1.0. Không suy diễn số nhà thực từ tổng số đường bao.
+- Tọa độ phẳng x,z tính từ 108.227897°Đ, 16.06117°B. Trục x dọc cầu về phía đông, trục z hướng nam lệch khoảng 1,9°. 1 m tương ứng khoảng 0,2026 đơn vị. Chỉ 50 đường bao OSM có chiều cao hoặc số tầng được đọc, số tầng nhân với 3,3 m. Các chiều cao khác, bề rộng mặt đường thiếu dữ liệu, cây, mặt đứng, cao độ bờ, cầu và núi xa được ước lượng. Không dùng để đo đạc hay dẫn đường.
+- Bản đồ được đóng gói sẵn, không gọi dịch vụ tile OSM. Bản đồ nhỏ chỉ hiển thị đường, bờ và khu xanh. Cảnh dùng các way đóng cho nhà, có thể thiếu quan hệ đa giác và sân trong. Xe và người chỉ là hoạt cảnh minh họa. Âm thanh mô phỏng tạo bằng Sound.
 
-Kéo thanh ánh sáng từ chiều tới đêm ở bất kỳ góc nhìn thủ công nào. Đèn và màu trời thay đổi theo thanh trượt. Cảnh có 52 xe máy, 24 ô tô, 76 người đi bộ trên cầu, 40 người dọc bờ sông và 112 người đứng xem. Đây là mô phỏng minh họa, số lượng và vận tốc không lấy từ dữ liệu giao thông. Bản Blender chứa cầu. Các nhân vật, phương tiện, thành phố, chiếu sáng và mặt nước chạy bằng Three.js.
+## Dựng và kiểm tra
 
-## Kiểm tra
+Chạy npm ci rồi node build.cjs. Vercel phục vụ public/index.html. Có thể mở index.html độc lập. Máy chủ cục bộ dùng python -m http.server 8097 -d public. Chạy node fly-test.cjs và node osm-test.cjs với Chromium tại /usr/bin/chromium để kiểm tra hình ảnh ở /tmp.
 
-Có thể chạy node views.cjs http://localhost:8082 và node street-test.cjs http://localhost:8082 để xem các ảnh kiểm tra trong /tmp.
+Không cần tải dữ liệu lại để dựng website. Để cập nhật dữ liệu đã lưu, dùng Python 3 với Shapely 2. Chạy python extract.py với ba tệp XML OSM theo thứ tự vùng trung tâm, bắc, nam trong mã nguồn. Không có đối số sẽ tải trực tiếp ba vùng từ OSM API. Chạy python supplement.py với tệp gzip từ [chỉ mục Microsoft](https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv) cho Vietnam 132213001. Chạy lại node build.cjs sau khi thay đổi.
 
-Chạy node cinema-test.cjs http://localhost:8082 sau khi khởi động máy chủ cục bộ. Bài kiểm tra cần Chromium tại /usr/bin/chromium và ghi các khung hình vào /tmp.
-
-Mở index.html bằng Chrome hoặc Edge hỗ trợ WebGL 2. Tệp chứa sẵn mô hình và thư viện. Có thể đưa riêng index.html lên máy chủ web tĩnh qua HTTPS. Chạy thử cục bộ với `python -m http.server 8082` tại thư mục đã giải nén rồi vào http://localhost:8082.
-
-Kéo để xoay, cuộn hoặc chụm hai ngón để thu phóng. Dùng mũi tên cạnh tên góc nhìn. Nút đặt lại khôi phục góc đang chọn. Nút máy ảnh tải PNG. Chọn lại hiệu ứng đang chạy để dừng.
-
-## Chỉnh sửa
-
-- Mở CauRong.blend trong Blender 4.3.2. Các nhóm lưới chia theo vật liệu. Giữ tên vật liệu và hướng trục. Xuất glTF Binary thành bridge.glb với Y Up. Sao lưu trước khi chạy bridge.py vì mã này tạo lại mô hình và ghi vào thư mục chứa bridge.py.
-- main.js điều khiển cảnh, ánh sáng và hiệu ứng. template.html chứa giao diện. Cài Node 22 trở lên, chạy `npm ci` rồi `node build.cjs` để đóng gói lại index.html. test.cjs dùng Chromium trên Linux và máy chủ cục bộ ở cổng 8082.
-- Mô hình cách điệu, hai bờ và xe cộ minh họa. Cảnh động chạy trong trình duyệt. Không dùng mô hình để đo đạc hay suy ra lịch biểu diễn.
-
-## Kế hoạch thử nghiệm 6 tuần
-
-Giả định một lập trình viên WebGL và một họa sĩ 3D, có người địa phương hỗ trợ kiểm chứng. Các chỉ tiêu dưới đây là mục tiêu đề xuất.
-
-| Tuần | Công việc | Điều kiện chuyển bước |
-|---|---|---|
-| 1 | Mời 5 khách du lịch và 5 người Đà Nẵng thử trên điện thoại. Yêu cầu tìm góc đẹp, xem lửa rồi lưu ảnh. Quan sát trước khi hướng dẫn. | 8/10 người tự bật được màn diễn trong 15 giây. Ghi 3 điểm gây lúng túng thường gặp nhất. |
-| 2 | Chụp tư liệu có quyền sử dụng từ hai bờ và trên cầu. Đối chiếu đầu, vảy, đuôi, trụ, đường dẫn và các tòa nhà dễ nhận biết. | So 3 khung hình cùng góc với ảnh thật và nhờ 2 người địa phương duyệt. |
-| 3 | Tạo cảnh mở đầu 20 giây từ mặt nước lên đầu rồng, thêm nút bỏ qua, chế độ giảm chuyển động, thuyết minh Việt và Anh có phụ đề. | Kiểm chứng nội dung với nguồn thành phố, ghi ngày cập nhật. Thử cả khi tắt tiếng. |
-| 4 | Nén lưới, giảm độ phân giải phản chiếu khi máy chậm, bổ sung ảnh tĩnh cho thiết bị thiếu WebGL. | Đo trên Android tầm trung và iPhone qua 4G. Mục tiêu tương tác trong 5 giây và đạt 30 khung hình/giây khi phun nước. |
-| 5 | Tạo bưu thiếp dọc 9:16, liên kết mở đúng góc đã chụp và nút chia sẻ hệ thống. Thử hai cách mở đầu, tự khám phá và có hướng dẫn. | Mỗi nhóm 20 người. So tỷ lệ xem hết và lưu ảnh. Phỏng vấn nhanh để hiểu lý do. |
-| 6 | Thử nghiệm tại một khách sạn hoặc quán ven sông sau khi được phép, đặt QR dẫn tới trang HTTPS. | Mục tiêu 100 lượt thử, 60% xem hết, 15% lưu hoặc chia sẻ. Chỉ thu số liệu tổng hợp có thông báo phù hợp. |
-
-Nếu ít người mở màn diễn, sửa lời mời và vị trí nút trước. Nếu nhiều người xem hết nhưng ít lưu ảnh, thử tự chọn khoảnh khắc lửa đẹp nhất để gợi ý bưu thiếp. Chỉ mở rộng tuyến Bảo tàng Điêu khắc Chăm – Cầu Rồng – bờ đông sau khi kiểm chứng trải nghiệm đầu tiên.
-
-## Điều khiển phiên bản 0.2
-
-Chọn Trên cầu hoặc Bờ sông. Giữ W hoặc S, mũi tên lên xuống hoặc nút + và − để di chuyển dọc lối đi. Tự đi chạy tới cuối tuyến. Kéo trên cảnh để đổi hướng nhìn. Du thuyền tự chạy trên sông, có thể xoay góc nhìn tại ghế. Nút đặt lại đưa bạn về vị trí xuất phát. Tỉ lệ hình học và mật độ giao thông đã được điều chỉnh phục vụ mô phỏng.
-
-Vercel chạy node build.cjs và phục vụ public/index.html. Sử dụng npm ci trước khi dựng thủ công.
-
-## Cảnh đô thị Blender 0.6
-
-Mở DaNang-0.6.blend để xem cảnh tĩnh cùng bốn camera. Cửa sổ trên mặt đứng, sương, phản chiếu, đèn trong nhà và chuyển động được dựng riêng trên web. Trong thư mục dự án, chạy `node export-city.cjs` rồi `blender -b -P export-city.py` để dựng lại từ CauRong.blend. Các lệnh này ghi đè tệp cảnh 0.6.
+CauRong.blend chứa mô hình cầu. Để tạo cảnh tĩnh có bốn camera, chạy node export-city.cjs rồi blender -b -P export-city.py. Thao tác này ghi đè DaNang-0.7.blend. Cửa sổ trên mặt đứng, hiệu ứng nước, phương tiện và điều khiển flycam được xử lý riêng trên web.

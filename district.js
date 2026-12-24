@@ -1,6 +1,9 @@
+import supplement from './supplement.json'
+import map from './han.json'
+export function bank(z){const i=Math.max(0,Math.min(97,z-5));return T.MathUtils.lerp(map.trees[Math.floor(i)],map.trees[Math.floor(i)+1],i%1)}
 import * as T from 'three'
 
-// Local coordinates: +X east, -Z north. Distances outside the bridge are compressed.
+// Local coordinates: +X east, -Z north. The local axes follow the Dragon Bridge centreline.
 export function district(scene,random,day){
  const groups={},obj=new T.Object3D()
  function add(type,x,y,z,w,h,d,color,rot=0){
@@ -26,140 +29,101 @@ export function district(scene,random,day){
   }
   slab(x-.5,5.61,z-.4,h*.86,.025,h*.91,0x364733)
  }
- function tower(x,z,w,h,d,col,glass=false){
-  const top=h+5.52
-  add(glass?'glass':'wall',x,5.52+h/2,z,w,h,d,col)
-  slab(x,top,z,w+.15,.19,d+.15,glass?0x627e8e:pick([stone,0xdbdcdb,0x979da0,0xb66449,0x718e9e]))
-  if(h>4)slab(x+.14*w,top+.43,z,w*.46,.85,d*.51,0xd1cdc2)
-  if(h>14){
-   for(let side of [-1,1])slab(x+side*(w*.5-.12),5.52+h/2,z,.33,h+.65,.66,glass?0x496478:white)
-   round(x,top+1.13,z,1,.9,1,0x8395a1)
+ // Projected OSM polygons. Keep all facade vertices in a shared buffer.
+ const blocks=[null,{}]
+ function polygon(ring,bottom,h,color,facade=false){
+  const group=facade?1:0
+  const tile=Math.floor(ring[0][0]/100)+','+Math.floor(ring[0][1]/100)
+  const b=facade?(blocks[1][tile]??={v:[],n:[],c:[]}):(blocks[0]??={v:[],n:[],c:[]})
+  const col=new T.Color(color)
+  const path=ring.slice(0,-1).map(([x,z])=>new T.Vector2(x,z))
+  if(path.length<3)return
+  const top=bottom+h
+  function v(i,y,nx,ny,nz){const q=path[i];b.v.push(q.x,y,q.y);b.n.push(nx,ny,nz);b.c.push(col.r,col.g,col.b)}
+  for(const face of T.ShapeUtils.triangulateShape(path,[]))for(const i of face)v(i,top,0,1,0)
+  if(!h)return
+  const sign=T.ShapeUtils.isClockWise(path)?-1:1
+  for(let i=0;i<path.length;i++){
+   let j=(i+1)%path.length,u=path[j].clone().sub(path[i]).normalize()
+   const side=(k,y)=>v(k,y,u.y*sign,0,-u.x*sign)
+   side(i,bottom);side(j,bottom);side(i,top);side(j,bottom);side(j,top);side(i,top)
   }
  }
- // Quays and dense blocks of narrow frontage houses.
+ for(let ring of map.land)polygon(ring,-.5,6,0xa6a793)
+ for(let ring of map.green)polygon(ring,5.53,0,0x658847)
+ for(let ring of map.water)polygon(ring,5.555,0,0x47869e)
+ const walls=[0xeadccc,0xb3c4cb,0xe3e5de,0xc8b6a7,0xd1e5df,0x9facab,0xccc4be]
+ for(const [id,height,p] of map.buildings){
+  const area=Math.abs(T.ShapeUtils.area(p.map(a=>new T.Vector2(...a))))
+  const H=height*.2026||({295178275:34,295178280:31}[id]||Math.min(17,1.4+Math.sqrt(area)*(.32+(id%17)*.066)))
+  polygon(p,5.51,H,H>13?0x708ea0:walls[id%walls.length],true)
+  if(area>9){
+   const x=p.slice(1).reduce((u,q)=>u+q[0],0)/(p.length-1),z=p.slice(1).reduce((u,q)=>u+q[1],0)/(p.length-1)
+   if(id%3)slab(x,5.68+H,z,1,.35,1.2,0xc3c8c5)
+  }
+ }
+ for(const [id,ring] of supplement.entries()){
+  const area=Math.abs(T.ShapeUtils.area(ring.map(a=>new T.Vector2(...a))))
+  polygon([...ring,ring[0]],5.51,Math.min(7.5,.87+Math.sqrt(area)*(.29+id%8*.078)),walls[id%walls.length],true)
+ }
+ function strip(a,b,w,y,h,col){
+  let dx=b[0]-a[0],dz=b[1]-a[1]
+  add('solid',(a[0]+b[0])/2,y,(a[1]+b[1])/2,Math.hypot(dx,dz)+.09,h,w,col,-Math.atan2(dz,dx))
+ }
+ for(const [id,name,w,bridge,path] of map.roads){
+  for(let n=1;n<path.length;n++){
+   const a=path[n-1],b=path[n]
+   strip(a,b,w,bridge?5.8:5.59,bridge?.84:.07,w<.6?0xaaa99c:0x505561)
+   if(w>1.25)strip(a,b,.038,bridge?6.24:5.64,.018,0xdfd8bd)
+  }
+ }
+ for(const line of map.banks)for(let i=1;i<line.length;i++)strip(line[i-1],line[i],.41,4.97,1.23,0xc2b699)
+ for(let ring of map.green){
+  for(let i=1;i<ring.length;i++){
+   const [x,z]=ring[i],dx=ring[i-1][0]-x,dz=ring[i-1][1]-z,d=Math.hypot(dx,dz)
+   for(let u=1.4;u<d;u+=4.2)tree(x+dx*u/d,z+dz*u/d,2.1+random()*1.9)
+  }
+ }
+ for(let z=6;z<100;z++){
+  let a=bank(z),b=bank(z+1)
+  strip([a+2,z],[b+2,z+1],4.3,5.59,.11,0x9d9083)
+  strip([a+.22,z],[b+.22,z+1],.07,6.12,.06,stone)
+  slab(a+.22,5.86,z,.07,.54,.07,stone)
+  if(z%8===0)tree(a+3.6,z,3.1)
+ }
+ // Main spans use OSM centreline positions with schematic superstructures.
+ for(let x=-32;x<100;x+=22)slab(x,2.85,249.1-.107*x,2.1,5.7,6,stone)
+ for(let x=-28;x<69;x+=12)slab(x,2.85,229.2-.106*x,1.2,5.7,2.6,stone)
+ beam([1,6,249],[-9,41,250],1.7,0x4c6879)
+ for(let i=0;i<27;i++){
+  let x=78-2.78*i
+  for(let j of [-1,1])beam([-9+i*.16,41-i*.56,250],[x,6.35,249.1-.107*x+j*3],.096,0x87959d)
+  beam([-9+i*.16,41-i*.56,250],[-36+i*1.28,6.35,253-i*.137],.1,0xcf8853)
+ }
+ for(let x=-50;x<41;x+=14)slab(x,2.8,-248.6-x*.1,1.4,5.6,4,stone)
+ round(-15,4,-247,5.5,8,5.5,0x8e978a)
  for(let j of [-1,1]){
-  slab(j*205,2.75,0,257,5.5,720,0x646866)
-  slab(j*80,5.51,0,7,.04,717,stone)
-  slab(j*87,5.52,0,6.8,.05,720,road)
-  slab(j*205,5.58,0,258,.1,9.9,road)
-  slab(j*205,5.66,0,258,.09,.9,green)
-  for(let n=0;n<85;n++)for(let k of [-3,-1,1,3])
-   slab(j*(79+n*3),5.65,k,1.4,.03,.062,white)
-  for(let k=-347;k<350;k+=4){
-   if(Math.abs(k)<10||Math.abs(k-174)<7||Math.abs(k+160)<7)continue
-   tree(j*(82.8+random()*.45),k,2.6+random()*2.1)
-   slab(j*87,5.58,k,.07,.02,2,white)
-   if(k%8===1)tree(j*90.5,k,3.3)
-  }
-  for(let i=0;i<31;i++){
-   const X=94+i*7.75
-   if(i%5===4){slab(j*X,5.515,0,5,.02,714,road);continue}
-   for(let k=-57;k<58;k++){
-    let z=k*6.08
-    if(Math.abs(z)<10||Math.abs(z+160)<8||Math.abs(z-174)<8||k%7===0)continue
-    if(X<119&&(Math.abs(z)<31||Math.abs(z+213)<24))continue
-    if(Math.abs(z)<34&&X<200&&random()<.27)continue
-    if(i===0&&Math.abs(z)<90&&random()<.34){tree(j*X,z,4);continue}
-    const high=random()<.019&&Math.abs(z)>35
-    let h=high?13+random()*14:2.3+random()**1.4*6.2
-    tower(j*(X+random()*.56),z+random()*.48,5.2+random()*1.6,h,4.2+random()*1.45,high?0x88a8bb:pick(palette),high)
-   }
-  }
-  for(let side of [-1,1])for(let x=93;x<315;x+=4.7)tree(x*j,side*6.1,2.8+random()*1.6)
-  for(let z of [-160,174])slab(j*206,5.58,z,256,.13,7,road)
-  // Ramp towards the two junctions
-  for(let side of [-1,1])beam([j*76.8,6.09,side*2.5],[j*84,5.3,side*2.5],.65,road)
-  for(let n=0;n<14;n++)slab(j*(77+n*.51),6.36-n*.055,0,.53,.1,9.75,road)
+  beam([-15,6,-247+j*2.4],[-15,19,-247],.55,0x245677)
+  for(let i=1;i<=9;i++)beam([-15,18,-247],[-15+j*i*2.6,6.2,-247-j*i*.26],.09,0x466987)
  }
- round(-87,5.67,0,15,.1,15,road);round(-87,5.78,0,5.9,.12,5.9,white);round(-87,5.85,0,5.45,.1,5.45,green)
- // Distant inland blocks and foothills west of the city
- slab(-497,2.5,0,330,5,780,0x58694e)
- for(let i=0;i<36;i++){
-  add('tree',-475-random()*110,2,(i-18)*29,170,42+random()*69,114,0x65869b)
+ for(let i=-12;i<=12;i++){
+  add('tree',i*39,0,-536,180,39+random()*69,154,0x6386a4)
+  add('tree',i*39,0,488,175,27+random()*44,142,0x728da5)
+  add('tree',-540,0,i*40,180,41+random()*67,151,0x718da5)
  }
- for(let j of [-1,1]){
-  // Receding river bends, wooded spits and parks
-  for(let n=0;n<80;n++){
-   const z=116+n*3,edge=76-(1-Math.cos(n*.081))*9
-   slab(j*(edge+12),2.1,-z,25,4.2,3.05,0x54784b)
-   slab(j*(edge+1),3.99,-z,2,.61,3.1,stone)
-   if(n>12&&n<19)continue
-   add('tree',j*(edge+4),5.06,-z,3.8,3.5,4.4,0x436638)
-  }
-  for(let i=0;i<140;i++){
-   const x=j*(92+random()*23),z=(random()-.5)*66
-   if(Math.abs(z)>7)tree(x,z,1.8+random()*3)
-  }
-  for(let k=0;k<100;k++){
-   const x=j*(83+random()*220),z=(random()>.5?1:-1)*(1+random()*3)
-   slab(x,5.89,z,1.22,.47,.56,pick([white,road,0x293645,0xa44635]))
-  }
- }
- for(let i=0;i<52;i++){
-  let z=191+i*2.8,w=15*Math.sin(i*Math.PI/52)
-  slab(-72,1.65,z,w+8,3.3,3.1,0x536f43)
-  add('tree',-71,3.45,z,w+4,4,4,0x45673c)
- }
- // Distant coastal hotels and hillside silhouettes
- for(let i=-17;i<18;i++){
-  if(Math.abs(i)<2)continue
-  tower(316,i*18,6,13+random()*13,7,0xc5d6d7)
- }
- for(let i=-10;i<11;i++){
-  add('tree',i*36,0,-525,168,61+random()*50,158,0x668aa0)
-  add('tree',i*41,0,449,157,52+random()*54,142,0x648298)
- }
- // West approach: broadcast building, antenna and hotel slabs.
- tower(-97,-25,8,16,13,0xfff5dc)
- tower(-97,-33,6,9,3,0xfff8dc)
- for(let j of [-1,1])beam([-101+j*1.5,6,-29],[-101,29,-29],.21,0xb24132)
- for(let n=0;n<14;n++)beam([-101-1.48+n*.10,6+n*1.58,-29],[-101+1.48-n*.10,7.6+n*1.58,-29],.1,white)
- tower(-111,38,9,27,8,0x607989,true)
- tower(-105,48,8,18,6,white)
- tower(99,-39,7,23,7,0x599caa,true)
- tower(96,42,8,25,6,white)
- tower(106,14,8,12,5,0xe4d196)
- tower(-113,-205,10,44,11,0xf4e3ce)
- tower(-98,-233,9,28,11,0x759bb2,true)
- // Tapered glass civic centre with sloping roof and terraced podium
- for(let i=0;i<54;i++){
-  let w=11+2.6*Math.sin(i/54*Math.PI)-.027*i
-  round(-97+i*.028,6+i*.84,-210,w,.85,w*.75,0x215572)
-  round(-97+i*.028,6.37+i*.84,-210,w+.08,.075,w*.75+.1,0x87a4aa)
- }
- for(let i=0;i<5;i++)round(-98,6+i*.69,-211,22-i,.68,28-i,0xc7cccb)
- // Tran Thi Ly inclined mast, fan cables and parallel lower bridge
- slab(0,6,174,165,.75,6.9,0xabadb5)
- slab(0,5.19,181,163,.64,3.7,0x94583c)
- for(let i=-70;i<=70;i+=14)slab(i,2.52,181,1,5,3.8,stone)
- for(let x of [-69,-29,50,71])slab(x,3,174,2.3,6,7,stone)
- beam([-29,6,174],[-38,41,174],1.62,0x3a5369)
- for(let i=0;i<29;i++){
-  const p=[-38+i*.145,41-i*.57,174]
-  for(let j of [-1,1])beam(p,[47-i*2.43,6.35,174+j*3.2],.092,0x6f8d9e)
-  beam(p,[-74+i*1.36,6.45,174],.127,0xd38e62)
- }
- // Swing bridge north of Dragon Bridge
- slab(0,6,-160,162,.77,6,0xc1b9ad)
- for(let i=-70;i<=70;i+=14)slab(i,3,-160,1.22,6,4.3,stone)
- round(0,4,-160,6,8,6,0x8e978a)
- for(let j of [-1,1]){
-  beam([0,6,-160+j*2.4],[0,19,-160],.56,0x245677)
-  for(let i=1;i<=9;i++)beam([0,18,-160],[j*i*2.6,6.2,-160],.089,0x466987)
- }
- // Sea, distant mountain ridges and coastal strip
- slab(331,1,0,5,2,715,0xe6d5ab)
- for(let i=-11;i<12;i++){
-  add('tree',i*39,0,-471,133,38+random()*64,117,0x6386a4)
-  add('tree',i*39,0,443,142,27+random()*44,105,0x728da5)
- }
- for(const [kind,items] of Object.entries(groups)){
-  const shape=kind==='tree'?new T.IcosahedronGeometry(.5,1):kind==='round'?new T.CylinderGeometry(.5,.5,1,28):new T.BoxGeometry()
-  const material=new T.ShaderMaterial({uniforms:{day},defines:{FACADE:kind==='wall'?1:kind==='glass'?2:0},
-   vertexShader:`varying vec3 p,n,tint;varying float range;
+ for(const [kind,items] of [...Object.entries(groups),['ground',blocks[0]],...Object.values(blocks[1]).map(a=>['buildings',a])]){
+  const merged=!Array.isArray(items)
+  const shape=merged?new T.BufferGeometry():kind==='tree'?new T.IcosahedronGeometry(.5,1):kind==='round'?new T.CylinderGeometry(.5,.5,1,28):new T.BoxGeometry()
+  const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{day},defines:{FACADE:kind==='buildings'?1:0},
+   vertexShader:`attribute vec3 pigment;varying vec3 p,n,tint;varying float range;
    void main(){
+    #ifdef USE_INSTANCING
     vec4 world=instanceMatrix*vec4(position,1.);
-    p=world.xyz;n=normalize(mat3(instanceMatrix)*normal);tint=instanceColor;range=distance(cameraPosition,p);
+    n=normalize(mat3(instanceMatrix)*normal);tint=instanceColor;
+    #else
+    vec4 world=vec4(position,1.);n=normal;tint=pigment;
+    #endif
+    p=world.xyz;range=distance(cameraPosition,p);
     gl_Position=projectionMatrix*viewMatrix*world;
    }`,fragmentShader:`uniform float day;varying vec3 p,n,tint;varying float range;
    float hash(vec2 a){return fract(sin(dot(a,vec2(4.421,83.74)))*43758.54);}
@@ -183,6 +147,10 @@ export function district(scene,random,day){
     float haze=smoothstep(165.,860.,distance(cameraPosition,p));
     gl_FragColor=vec4(mix(mix(night,col,day),mix(vec3(.006,.012,.04),vec3(.61,.75,.89),day),haze*.72),1.);
    }`})
+  if(merged){
+   for(const [k,a] of [['position',items.v],['normal',items.n],['pigment',items.c]])shape.setAttribute(k,new T.Float32BufferAttribute(a,3))
+   scene.add(new T.Mesh(shape,material));continue
+  }
   const mesh=new T.InstancedMesh(shape,material,items.length)
   items.forEach(([m,col],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,col)})
   scene.add(mesh)

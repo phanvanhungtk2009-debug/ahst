@@ -1,4 +1,5 @@
-import {district} from './district.js'
+import {drone} from './fly.js'
+import {district,bank} from './district.js'
 import {street} from './street.js'
 import {finish} from './finish.js'
 import {city} from './city.js'
@@ -126,27 +127,21 @@ for(let j of [-1,1]){
  deck(j*2.65,1.35,-1,1.35,.7,5,0x205776)
  deck(j*3.26,1.95,-1,.17,.85,5,0x357f99)
 }
-const pavement=mat(0x5b5066),metal=mat(0x484565)
-block(80,5.58,53,7,.13,96,pavement)
-for(let i=6;i<=100;i+=4){
- block(76.65,5.96,i,.09,.68,.08,metal)
- block(80,5.65,i,7,.01,.035,metal)
- if(i%12===6){
- block(82,7.7,i,.15,4.2,.15,metal);block(82,9.9,i,.52,.76,.52,lights[0]);glow(82,10,i,4,0xffb554)
- block(81,6,i+3,1,.65,2.8,mat(0x95513a))
- }
+const fly=drone(c,r.domElement)
+for(let z=7;z<101;z+=10){
+ const x=bank(z)+3.5
+ block(x,7.4,z,.12,3.6,.12,mat(0x37434d));block(x,9.28,z,.5,.65,.5,lights[0]);glow(x,9.3,z,3,0xffc576)
 }
-for(let y of [5.87,6.08,6.29])block(76.65,y,53,.07,.06,96,y>6.25?lights[0]:metal)
-const hints=['Kéo để xoay · Cuộn hoặc chụm hai ngón để thu phóng','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Kéo để nhìn quanh · Thuyền tự di chuyển']
+const hints=['Kéo để xoay · Cuộn hoặc chụm hai ngón để thu phóng','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Kéo để nhìn quanh · Thuyền tự di chuyển','WASD di chuyển · Q xuống / E lên · Kéo để nhìn']
 function enter(i){
  clock(0);o.maxPolarAngle=1.558
- tour=i;hold=yaw=pitch=0;auto=false;dist=[0,45,36,0][i]
+ fly.toggle(i===4);tour=i;hold=yaw=pitch=0;auto=false;dist=[0,45,36,0,0][i]
  o.enabled=!tour;boat.visible=i===3
  c.fov=tour?(c.aspect<.8?85:65):44;c.updateProjectionMatrix()
  document.querySelectorAll('#routes button').forEach((b,n)=>b.classList.toggle('selected',i===n))
  $('hint').textContent=hints[i];$('angles').hidden=!!tour;$('walk').hidden=i!==1&&i!==2
  $('go').textContent='Tự đi';document.querySelector('main').hidden=!!tour
- if(!tour)reset()
+ if(i===4)clock(3);if(!tour)reset()
 }
 document.querySelectorAll('#routes button').forEach((b,i)=>b.onclick=()=>enter(i))
 $('go').onclick=()=>{auto=!auto;$('go').textContent=auto?'Dừng':'Tự đi'}
@@ -155,17 +150,18 @@ for(let k of ['back','forward']){
  let b=$(k);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(k==='back'?-1:1)}
  b.onlostpointercapture=()=>hold=0
 }
-onkeydown=e=>{if(!e.repeat&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code))move(['KeyW','ArrowUp'].includes(e.code)?1:-1)}
+onkeydown=e=>{if(tour!==4&&!e.repeat&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code))move(['KeyW','ArrowUp'].includes(e.code)?1:-1)}
 onkeyup=()=>hold=0;onblur=()=>{hold=0;drag=null}
-r.domElement.onpointerdown=e=>{if(tour){r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}}
-r.domElement.onpointermove=e=>{if(tour&&drag){yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.004,-1,1);drag=[e.clientX,e.clientY]}}
+r.domElement.onpointerdown=e=>{if(tour&&tour!==4){r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}}
+r.domElement.onpointermove=e=>{if(tour&&tour!==4&&drag){yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.004,-1,1);drag=[e.clientX,e.clientY]}}
 r.domElement.onlostpointercapture=()=>drag=null
 function travel(t){
  let dt=Math.min(.2,t-last);last=t
  if(!tour){o.update();return}
+ if(tour===4){fly.frame(dt);return}
  let v=auto?1:hold
  if(tour===3){
-  boat.position.set(46+17*Math.sin(t*.09),.11*Math.sin(t*1.3),38+5*Math.sin(t*.14))
+  boat.position.set(22+14*Math.sin(t*.09),.11*Math.sin(t*1.3),38+5*Math.sin(t*.14))
   boat.rotation.y=Math.atan2(boat.position.x-62,boat.position.z)
   c.position.copy(boat.position).y+=2.38
  }else{
@@ -174,28 +170,28 @@ function travel(t){
  if(auto&&dist>=hi)$('go').click()
  let bob=.048*Math.sin(dist*6)
  if(tour===1)c.position.set(dist,7.112+bob,4.46)
- else c.position.set(78.65,6.84+bob,dist)
+ else c.position.set(bank(dist)+1.85,6.84+bob,dist)
  }
  c.rotation.order='YXZ'
- c.lookAt(tour===2?42:64,tour===1?10:11,0)
+ c.lookAt(tour===2?25:64,tour===1?10:11,0)
  c.rotation.y+=yaw;c.rotation.x=T.MathUtils.clamp(c.rotation.x+pitch,-1.5,1.5)
 }
 function reset(){
  if(tour){enter(tour);return}
  const [x,y,z,u,v,fov,dusk,name,focusZ=0]=[
- [67,4.6,83,20,7,41,0,'Đêm sông Hàn'],
+ [28,5.9,106,10,7,46,0,'Đêm sông Hàn'],
  [97,46,-68,27,8,51,0,'Từ trên cao'],
  [76,8.5,10,56,12.8,50,2,'Nắng chiều'],
  [71,8,12.5,56,13.2,51,1,'Hoàng hôn'],
  [78,16,29,64,14,43,0,'Đầu rồng'],
  [221,76,-52,-12,7,28,3,'Từ bờ đông'],
  [-214,46,28,21,8,26,3,'Hướng biển'],
- [21,104,350,0,5,36,3,'Trần Thị Lý',26],
- [-178,123,-341,-24,5,47,3,'Cầu Sông Hàn',-132]
+ [21,126,462,0,5,36,3,'Trần Thị Lý',26],
+ [-178,144,-422,-24,5,47,3,'Cầu Sông Hàn',-132]
  ][view]
  const tall=c.aspect<.86
  c.fov=tall?(view>=5?54:68):fov;c.updateProjectionMatrix()
- o.maxPolarAngle=2.28;o.minDistance=8;o.maxDistance=510
+ o.maxPolarAngle=2.28;o.minDistance=8;o.maxDistance=590
  clock(dusk)
  o.target.set(u,v,focusZ)
  if(tall&&view<2){o.target.x=32;c.position.set(49,view?51:24,(view?-1:1)*Math.min(136,85/c.aspect))}
@@ -214,7 +210,7 @@ function clock(value){
 }
 hour.oninput=()=>clock(hour.value)
 clock(0)
-onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();reset()};onresize();enter(0)
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.35,1500/innerWidth));r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();reset()};onresize();enter(0)
 $('info').onclick=()=>$('dialog').showModal()
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('full').hidden=true

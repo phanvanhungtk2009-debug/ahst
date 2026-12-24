@@ -1,3 +1,4 @@
+import {bank as shore} from './district.js'
 import * as T from 'three'
 
 // Local axes: +X forward, +Y up. Batch moving parts by geometry, not by person.
@@ -86,6 +87,7 @@ export function street(scene,random){
    let x=a.x,z=a.z
    if(a.bank)z=8+(z-8+88+(delta>0?1:-1)*a.speed*t%88)%88
    else if(a.speed)x=((x+77+154+(delta>0?1:-1)*a.speed*t%154)%154)-77
+   if(a.bank)x=shore(z)+(a.x<79?.8:2.9)
    a.swing=a.speed ? .42*Math.sin(6*t+a.phase):0
    root.position.set(x,a.y+Math.abs(a.swing)*.023,z);root.rotation.y=a.rot;root.scale.setScalar(a.scale);root.updateMatrix();a.m.copy(root.matrix)
   }
