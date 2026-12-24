@@ -65,24 +65,7 @@ export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,b
    for(let k of [-1,1])put(p+k*.26,y,z+.232,.059,h+.14,.076,wood)
   }
  }
- // Branches follow the weight of clusters of papery bracts.
- function vine(x,y,z,size){
-  for(let k=0;k<16*size;k++){
-   let a=[x,y,z-.24]
-   const dx=(rand()-.5)*4.15*size,dy=(rand()-.61)*3.21*size,b=rand()*6
-   for(let i=1;i<=8;i++){
-    const t=i/8
-    const u=x+dx*t+.13*Math.sin(b+4*t),v=y+dy*t+1.44*t*(1-t)-.69*t*t,w=z+rand()*.3+.39*Math.sin(t*2+b)
-    beam(a,[u,v,w],.027,0x674227);a=[u,v,w]
-    for(let q=0;q<9;q++){
-     const f=q*2.4+b,rx=u+.29*Math.sin(f),ry=v+.35*rand()-.17,rz=w+.25*Math.cos(f)
-     put(rx,ry,rz,.16,.134,.268,choose([0x254d21,0x567522,0x3e5926,0x769136]),rand()*3,f,foliage,f)
-     if(q%2===0&&rand()>.17)for(let m=0;m<3;m++)
-      put(rx+.04*Math.sin(m*2.09),ry+.041*Math.cos(m*2.09),rz+.139,.122,.117,.158,choose([0xf80c8d,0xfd3ea1,0xff88c0,0xc41063,0xee25a1]),1.15+rand(),m*2.09,foliage,f)
-    }
-   }
-  }
- }
+ const vine=bougainvillea({put,beam,foliage},rand)
  for(const [n,[start,w,h,balcony,d]] of frontage.entries()){
   const x=start+w*.5,z=-d,paint=[0xe9a337,0xf4ad30,0xe6a03d,0xec9524,0xffbe47,0xcf8633][n%6]
   put(x,(h+1.2)/2,z-4.55,w-.015,h-1.2,9.1,paint)
@@ -220,4 +203,26 @@ export function sampan({frame,put,beam,light,pole,shade}){
  beam([x+3.06,.81,.091],[x+3.47,1.34,-.19],.024,rim)
  put(x+3.47,1.29,-.19,.163,.257,.163,dark,0,0,pole)
  put(x+3.47,1.43,-.19,.233,.059,.233,dark,0,0,pole)
+}
+
+export function bougainvillea({put,beam,foliage},rand){
+ const choose=a=>a[Math.floor(rand()*a.length)]
+ // Branches follow the weight of clusters of papery bracts.
+ return function vine(x,y,z,size){
+  for(let k=0;k<16*size;k++){
+   let a=[x,y,z-.24]
+   const dx=(rand()-.5)*4.15*size,dy=(rand()-.61)*3.21*size,b=rand()*6
+   for(let i=1;i<=8;i++){
+    const t=i/8
+    const u=x+dx*t+.13*Math.sin(b+4*t),v=y+dy*t+1.44*t*(1-t)-.69*t*t,w=z+rand()*.3+.39*Math.sin(t*2+b)
+    beam(a,[u,v,w],.027,0x674227);a=[u,v,w]
+    for(let q=0;q<9;q++){
+     const f=q*2.4+b,rx=u+.29*Math.sin(f),ry=v+.35*rand()-.17,rz=w+.25*Math.cos(f)
+     put(rx,ry,rz,.16,.134,.268,choose([0x254d21,0x567522,0x3e5926,0x769136]),rand()*3,f,foliage,f)
+     if(q%2===0&&rand()>.17)for(let m=0;m<3;m++)
+      put(rx+.04*Math.sin(m*2.09),ry+.041*Math.cos(m*2.09),rz+.139,.122,.117,.158,choose([0xf80c8d,0xfd3ea1,0xff88c0,0xc41063,0xee25a1]),1.15+rand(),m*2.09,foliage,f)
+    }
+   }
+  }
+ }
 }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
+import {market,at} from './sites'
 import {bank,along} from './waterfront'
 
 const noise=`
@@ -51,7 +52,7 @@ export function paving(scene,river,night){
    varying vec4 mirrorCoord;
    varying vec2 p;
    void main(){
-    p=position.xy;
+    p=position.xy*vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
     mirrorCoord=textureMatrix*vec4(position,1.);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
@@ -97,9 +98,15 @@ export function paving(scene,river,night){
  const mobile=innerWidth<700
  const floor=new Reflector(new T.PlaneGeometry(87.7,11.3),{shader,textureWidth:mobile?400:768,textureHeight:mobile?512:492,multisample:0})
  floor.material.uniforms.night=night
- const [x,z]=along(44,-5.86)
- floor.position.set(x,1.224,z)
- floor.rotation.set(-Math.PI/2,-bank[2],0,'YXZ')
+ // Only one of the distant quarters can be seen at street level. Move
+ // the same target between them instead of allocating four extra mirrors.
+ const areas=[
+  [...along(44,-5.86),bank[2],87.7,11.3,87,82],
+  [49,-10.164,.05594,62,5.06,33,9],
+  [129.38,-10.78,-.04956,80,4.91,46,10],
+  [...at(market,0,5.51),market[2],18.99,12.35,17,18]
+ ]
+ let active=-1
  scene.add(floor)
  const mirror=floor.onBeforeRender,water=river.onBeforeRender
  const lastView=new T.Matrix4(),projection=new T.Matrix4()
@@ -109,13 +116,25 @@ export function paving(scene,river,night){
   const t=performance.now()
   if(preset===night.value&&lastView.equals(eye.matrixWorld)&&projection.equals(eye.projectionMatrix)&&t-when<650)return
   when=t;preset=night.value;lastView.copy(eye.matrixWorld);projection.copy(eye.projectionMatrix)
+  const show=river.visible
   river.visible=false
-  try{mirror.call(this,renderer,world,eye,...args)}finally{river.visible=true}
+  try{mirror.call(this,renderer,world,eye,...args)}finally{river.visible=show}
  }
  river.onBeforeRender=function(renderer,world,eye,...args){
   const show=floor.visible
   floor.visible=false
   try{water.call(this,renderer,world,eye,...args)}finally{floor.visible=show}
  }
- return eye=>{floor.visible=Math.abs(eye.position.x-x)<87&&Math.abs(eye.position.z-z)<82}
+ return eye=>{
+  const i=areas.findIndex(([x,z,a,w,d,xr,zr])=>Math.abs(eye.position.x-x)<xr&&Math.abs(eye.position.z-z)<zr)
+  // Streets inside the block are fully occluded from the water below.
+  river.visible=!(i>=1&&eye.position.y<6.4)
+  floor.visible=i>=0
+  if(!floor.visible||active===i)return
+  const [x,z,a,w,d]=areas[i]
+  floor.position.set(x,1.224,z)
+  floor.rotation.set(-Math.PI/2,-a,0,'YXZ')
+  floor.scale.set(w/87.7,d/11.3,1)
+  active=i;when=-Infinity
+ }
 }

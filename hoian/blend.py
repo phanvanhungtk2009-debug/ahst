@@ -25,9 +25,6 @@ for n,g in enumerate(json.load(open('/tmp/hoian.json'))):
 b.ops.mesh.primitive_plane_add(size=800)
 b.context.object.data.materials.append(b.data.materials.new('Song Hoai'))
 b.context.object.active_material.diffuse_color=(.04,.17,.15,1)
-b.ops.object.camera_add(location=(1,-15,3.36))
-cam=b.context.object;cam.rotation_euler=(mu.Vector((2.4,13,3.45))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.lens=36;b.context.scene.camera=cam
 import math
 sc=b.context.scene
 sc.render.resolution_x=1536
@@ -36,7 +33,12 @@ sc.render.resolution_percentage=100
 sc.world=b.data.worlds.new('Daylight')
 sc.world.color=(.41,.48,.57)
 sc['notes']='Photographic studies with approximate locations. Camera 04 is framed vertically on the web.'
-for index,(name,x,y,z,u,v,w,fov,light) in enumerate(json.loads(Path(__file__).with_name('frames.json').read_text())):
+frames=json.loads(Path(__file__).with_name('frames.json').read_text())
+frames.extend([
+ ('Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13,46,2),
+ ('Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61,55,1)
+])
+for index,(name,x,y,z,u,v,w,fov,light) in enumerate(frames):
  b.ops.object.camera_add(location=(x,-z,y))
  camera=b.context.object
  camera.name=f'{index+1:02d} · {name}'
@@ -51,7 +53,7 @@ for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.p
  pos=(106+(u-4.1)*math.cos(a)-v*math.sin(a),-64-(u-4.1)*math.sin(a)-v*math.cos(a),h)
  b.ops.object.camera_add(location=pos)
  cam=b.context.object
- cam.name=f'{i+12:02d} · {name}'
+ cam.name=f'{i+len(frames)+1:02d} · {name}'
  cam.rotation_euler=mu.Vector((math.cos(a+yaw),-math.sin(a+yaw),math.tan(pitch))).to_track_quat('-Z','Y').to_euler()
  cam.data.lens=16.5
 b.ops.object.text_add(location=(196.134,-55.2,3.93),rotation=(math.pi/2,0,math.pi+.006))
@@ -64,6 +66,17 @@ obj.data.extrude=.004
 gold=b.data.materials.new('Gold leaf')
 gold.diffuse_color=(1,.68,.22,1)
 obj.data.materials.append(gold)
+# Market sign uses the local axis from sites.js.
+a=math.pi-.084
+b.ops.object.text_add(location=(566.9+.33*math.sin(a),36.94+.33*math.cos(a),5.7),rotation=(math.pi/2,0,-a))
+sign=b.context.object
+sign.data.font=obj.data.font
+sign.data.body='CHỢ HỘI AN'
+sign.data.align_x='CENTER'
+sign.data.align_y='CENTER'
+sign.data.size=.56
+sign.data.extrude=.012
+sign.data.materials.append(mats['502c1e'])
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.2.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.3.blend'),compress=True)

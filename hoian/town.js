@@ -1,3 +1,4 @@
+import {districts,areca} from './districts'
 import {waterfront,silkProfile,sampan} from './waterfront'
 import {bridgeDetail} from './carving'
 import {studies} from './heritage'
@@ -20,7 +21,7 @@ export function town(scene){
  const wood=0x602e20,red=0x99392a,black=0x372321,mortar=0xd3ba96,gold=0xe7ad4a
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
- const foliage=blade()
+ const foliage=blade(),shade=silkProfile()
  const leaf=new T.OctahedronGeometry(.5),crown=new T.IcosahedronGeometry(.5,0)
  const gable=new T.BufferGeometry()
  gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
@@ -39,10 +40,14 @@ export function town(scene){
   batches.get(box).push([tmp.matrix.clone().premultiply(root.matrix),c])
  }
  function lantern(x,y,z,c){
-  put(x,y,z,.39,.52,.39,c,0,0,silk)
+  const size=c===0xffdd96?.48:.39
+  put(x,y,z,size,.5,size,c,0,0,shade)
   light(x,y,z,c)
-  put(x,y,z,.14,.6,.14,gold,0,0,pole)
-  put(x,y-.39,z,.045,.19,.045,red)
+  for(const j of [-1,1])put(x,y+.247*j,z,.133,.049,.133,wood,0,0,pole)
+  put(x,y+.313,z,.016,.104,.016,black)
+  put(x,y-.318,z,.019,.126,.019,wood)
+  put(x,y-.416,z,.042,.159,.042,red,0,0,pole)
+  put(x,y-.34,z,.061,.031,.061,gold,0,0,pole)
  }
  function flowers(x,y,z){
   for(let i=0;i<38;i++){
@@ -209,20 +214,20 @@ export function town(scene){
   put(-.17,2.11,0,.25,.07,.14,wood)
   put(.66,2.05,0,.33,.23,.32,0xb58952)
  }
- // Mint bookshop and ochre restaurant inspired by the two street photographs
+ // Ochre bookshop and ochre restaurant inspired by the two street photographs
  for(const [cx,cz,sign] of [[30.55,-16.35,1],[44.2,-6.33,-1]]){
   frame(cx,cz,.058)
-  const mint=sign===1,plaster=mint?0x6caa93:0xca8c37
+  const books=sign===1,plaster=books?0xe2a034:0xca8c37
   put(0,2.89,0,6.77,3.36,.29,plaster)
   put(0,2.64,sign*.18,4.1,2.79,.1,0x291f1c)
   put(0,3.91,sign*.25,4.05,.27,.09,0xf9bb65,0,0,glass)
   put(0,4.45,sign*.58,7.08,.16,1.57,wood,sign*.33)
   for(let i=-18;i<=18;i++)put(i*.194,4.56,sign*.59,.155,.17,1.6,tile[(i+20)%4],sign*.33)
   for(let f of [-1,1]){
-   put(f*2.82,2.66,sign*.23,.88,1.97,.09,mint?0x244c46:wood)
-   for(let k=0;k<13;k++)put(f*2.82,1.79+k*.14,sign*.31,.81,.062,.1,mint?0x426959:0x774635,sign*.27)
+   put(f*2.82,2.66,sign*.23,.88,1.97,.09,books?0x244c46:wood)
+   for(let k=0;k<13;k++)put(f*2.82,1.79+k*.14,sign*.31,.81,.062,.1,books?0x426959:0x774635,sign*.27)
    put(f*2.12,2.81,sign*.4,.18,3.12,.22,wood)
-   lantern(f*1.96,3.69,sign*.91,mint?0xffdfa1:0xff492c)
+   lantern(f*1.96,3.69,sign*.91,books?0xffdfa1:0xff492c)
    put(f*1.45,2.36,sign*.34,.93,2.21,.26,wood)
    for(let k=0;k<4;k++){
     put(f*1.45,1.37+.5*k,sign*.56,1,.065,.48,black)
@@ -230,7 +235,7 @@ export function town(scene){
    }
    put(f*3,1.56,sign*.72,.57,.63,.57,0x865334,0,0,pole)
    flowers(f*3,2,sign*.72)
-   if(!mint)for(let k=0;k<4;k++)flowers(f*(2.71-.51*k),4.34-.26*k,sign*1.18)
+   if(!books)for(let k=0;k<4;k++)flowers(f*(2.71-.51*k),4.34-.26*k,sign*1.18)
   }
   put(0,3.93,sign*.87,2.75,.57,.12,black)
   for(const h of [3.7,4.16])put(0,h,sign*.94,2.65,.029,.03,gold)
@@ -451,13 +456,7 @@ export function town(scene){
  // Areca palms and masonry lining beside the canal
  for(let side of [-1,1])for(let k=0;k<4;k++){
   frame(2+side*6.94-.066*k*4,-6+k*4)
-  put(0,1.59,0,.84,.79,.84,0x9d6044,0,0,pole)
-  beam([0,1.76,0],[side*.22,4.86,0],.134,0x775535)
-  for(let q=0;q<13;q++){
-   const a=q*2.4
-   const point=t=>[side*.22+Math.cos(a)*1.42*t,4.86+2.15*t-(2.23+.46*Math.sin(q))*t*t,Math.sin(a)*1.42*t]
-   for(let n=0;n<6;n++)beam(point(n/6),point((n+1)/6),.065+.14*Math.sin(n*.6),q%2?0x537238:0x304e29)
-  }
+  areca({put,beam,pole,foliage},side,k)
  }
  // River quays follow the two OSM shorelines
  for(const ring of data.land)for(let i=1;i<ring.length;i++){
@@ -501,10 +500,14 @@ export function town(scene){
    for(let j=0;j<3;j++){
     const cx=u*(1.6+j*.52)+rand()-.5,cz=v*(1.6+j*.52)+rand()-.5,cy=top[1]+1.9-j*.54+rand()
     beam(fork,[cx,cy,cz],.068,trunk)
-    put(cx,cy,cz,2.18,1.38,2.06,pick([0x364624,0x465926,0x37532b]),0,0,crown)
+    put(cx,cy,cz,1.48,1.08,1.44,pick([0x364624,0x465926,0x37532b]),0,0,crown)
     for(let n=0;n<54;n++){
-     const h=rand()*2-1,t=n*2.4,r=Math.sqrt(1-h*h)*(1+rand()*.36)
-     put(cx+r*Math.cos(t),cy+h*.92,cz+r*Math.sin(t),.36+rand()*.34,.18,.34,pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d]),h*.56,t,foliage,t)
+     const h=rand()*2-1,t=n*2.4,r=Math.sqrt(1-h*h)*(.71+rand()*.64)
+     const leafSize=.148+rand()*.153,leafTint=pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d])
+     for(let l=0;l<3;l++){
+      const a=t+l*2.095
+      put(cx+r*Math.cos(t)+.136*Math.sin(a),cy+h*.92+.116*Math.cos(a),cz+r*Math.sin(t)+.136*Math.cos(a),leafSize,.117,.35,leafTint,h*.64,a,foliage,a)
+     }
     }
    }
   }
@@ -548,18 +551,38 @@ export function town(scene){
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
  oldtown({frame,put,beam,pole,ball,box,leaf:foliage,silk,glass,light,gable})
  studies({frame,put,beam,pole,ball,leaf:foliage,glass,lantern})
- const shade=silkProfile()
  const kit={frame,put,beam,light,foliage,glass,pole,ball,gable,box,shade}
  waterfront(kit)
  sampan(kit)
+ districts({...kit,lantern},data.axis,deck)
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   if(geo===foliage)material.side=T.DoubleSide
   material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
   const cells=new Map()
-  for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/65)+","+Math.floor(e[14]/65);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
+  const grid=geo===foliage?20:geo===box||geo===pole?37:62
+  for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/grid)+","+Math.floor(e[14]/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){
   const mesh=new T.InstancedMesh(geo,material,chunk.length)
+  if(geo===foliage){
+   // Interleave clusters so that distant vines thin out evenly.
+   for(let k=chunk.length-1;k>0;k--){
+    const j=Math.floor(rand()*(k+1))
+    const a=chunk[k];chunk[k]=chunk[j];chunk[j]=a
+   }
+  }else{
+   for(const entry of chunk){
+    const e=entry[0].elements
+    entry.area=Math.max(
+     Math.hypot(e[0],e[1],e[2])*Math.hypot(e[4],e[5],e[6]),
+     Math.hypot(e[0],e[1],e[2])*Math.hypot(e[8],e[9],e[10]),
+     Math.hypot(e[4],e[5],e[6])*Math.hypot(e[8],e[9],e[10]))
+   }
+   chunk.sort((a,b)=>b.area-a.area)
+   mesh.userData.skyline=chunk[0].area>6
+   mesh.userData.mid=chunk.filter(e=>e.area>.026).length
+   mesh.userData.far=chunk.filter(e=>e.area>.126).length
+  }
   chunk.forEach(([m,c],i)=>{if(!m.elements.every(Number.isFinite))throw Error("Invalid geometry");mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)}
  }

@@ -61,10 +61,10 @@ export function freeWalk(camera,orbit,canvas,trip,go){
   $('levels').hidden=true;$('house').textContent='Nhà cổ';on=false;clear();document.body.classList.remove('roam')
   orbit.enabled=true;$('free').setAttribute('aria-pressed',false)
  }
- function start(px=-10,pz=-13.95,yaw=.077,level=1.43,tilt=-.04){
+ function start(px=-10,pz=-13.95,yaw=.077,level=1.43,tilt=-.04,origin){
   const base=floorAt(px,pz,level)
   if(base==null)return
-  returnView=px===landing[0]&&pz===landing[1]?17:0
+  returnView=origin??(px===landing[0]&&pz===landing[1]?17:0)
   go(returnView);trip.exit();on=true;x=px;z=pz;height=base;angle=yaw;pitch=tilt;stride=0;prev=null
   orbit.enabled=false;camera.fov=69;camera.updateProjectionMatrix()
   $('free').textContent=returnView===17?'Dạo bến':'Tự do';document.body.classList.add('roam');$('free').setAttribute('aria-pressed',true)

@@ -97,7 +97,8 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      float rib=.82+.18*cos(atan(localP.x,localP.z)*14.);
      totalEmissiveRadiance+=rib*(.14+night*2.25)*(diffuseColor.rgb+vec3(.22,.076,.004))*(1.-2.7*localP.y*localP.y);
     `:mat.name==='glass'?`
-     totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
+     if(site.y<.33&&abs(site.x)<6.)totalEmissiveRadiance+=night*diffuseColor.rgb*2.18;
+     else totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
     `:`
      if(site.x>281.&&site.x<372.&&site.z>86.&&site.z<118.){
       float bx=dot(site.xz-vec2(280.14,108.99),vec2(.9964,.08469));
@@ -114,9 +115,53 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
       float porch=exp(-1.3*abs(site.y-6.71)-.42*abs(bz+10.));
       totalEmissiveRadiance+=min(.6,night)*(spill*pool*2.79+porch*1.2)*vec3(1.,.52,.15)*(diffuseColor.rgb+vec3(.044,.019,.002));
      }
-     float bridge=exp(-.011*pow(length(site.xz-vec2(2.4,-12.)),2.));
-     if(site.y<2.86)totalEmissiveRadiance+=night*bridge*vec3(.91,.76,.43)*diffuseColor.rgb*(.29+1.38*pow(abs(cos((site.x-2.46)*.97)),6.));
-     if(site.y>6.83)totalEmissiveRadiance+=night*bridge*diffuseColor.rgb*vec3(.37,.62,1.2);
+     // Work in bridge coordinates so that pools of light line up with the piers.
+     vec2 span=site.xz-vec2(2.465,-12.975);
+     vec2 br=vec2(dot(span,vec2(.997,.0773)),dot(span,vec2(-.0773,.997)));
+     float bridge=exp(-.009*dot(span,span));
+     if(abs(br.x)<10.4&&abs(br.y)<4.1){
+      float x=abs(br.x),z=abs(br.y);
+      float base=1.-smoothstep(2.42,2.85,site.y);
+      float pier=min(abs(x-1.65),abs(x-4.9));
+      float lamp=min(abs(x-1.83),abs(x-4.34));
+      float wet=1.-smoothstep(.13,1.+.21*patina,site.y);
+      float moss=wash(q*vec2(6.1,2.9))*.26+.54*patina+.2*wash(q*1.74);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.081,.022),base*.74*smoothstep(.54,.72,moss+wet*.154));
+      diffuseColor.rgb*=1.-wet*.49;
+      float foot=exp(-2.4*abs(z-2.5)-2.96*pier*pier-.52*abs(site.y-1.06));
+      float altar=exp(-.9*abs(z-1.98)-.88*lamp-.67*abs(site.y-4.97+.02*x*x));
+      float portal=exp(-.77*abs(x-6.82)-.74*abs(site.y-2.25)-1.9*abs(z-2.61));
+      float eaves=exp(-2.58*abs(site.y-5.92)-.63*abs(z-3.12));
+      float ridge=smoothstep(6.2,7.9,site.y);
+      float indoors=exp(-.48*z-1.4*abs(site.y-5.45));
+      vec3 bounce=vec3(1.,.806,.349)*base*(.46+4.65*foot)
+         +vec3(1.,.517,.202)*(3.98*altar+2.44*portal+2.1*indoors)
+         +vec3(1.,.84,.61)*eaves*(.35+.8*abs(cos(x)))+vec3(.74,1.28,2.31)*ridge;
+      totalEmissiveRadiance+=night*bounce*(diffuseColor.rgb+vec3(.035,.022,.009));
+     }
+     // Warm indirect light from the eaves, lantern strings and stall interiors.
+     float tp=site.z+12.18-.056*(site.x-13.);
+     if(site.x>16.&&site.x<81.&&abs(tp)<6.){
+      float edge=abs(tp),h=site.y;
+      float stall=exp(-.74*abs(h-3.54)-.71*abs(edge-3.98));
+      float spot=pow(.5+.5*cos((site.x-28.57)*1.59),2.);
+      float bounce=(2.97*spot+.84)*stall;
+      float grove=exp(-.32*abs(h-5.2)-.28*abs(edge-3.51));
+      vec3 indirect=vec3(1.,.534,.151)*(diffuseColor.rgb+vec3(.047,.023,.005));
+      totalEmissiveRadiance+=min(.64,night)*bounce*indirect;
+      diffuseColor.rgb*=1.-.32*grove*(.35+.65*wash(site.xz*2.83+site.y));
+     }
+     if(abs(site.x-567.)<12.&&abs(site.z+39.)<12.){
+      vec2 offset=site.xz-vec2(566.9,-36.94);
+      float u=abs(dot(offset,vec2(-.99647,.0839)));
+      float v=dot(offset,vec2(-.0839,-.99647));
+      float dz=min(abs(v-6.8),abs(v-2.59));
+      float stand=exp(-.78*dz-.69*abs(site.y-2.83)-.43*abs(u-3.54));
+      float shop=exp(-.68*abs(v+.44)-.49*abs(site.y-4.28));
+      float points=.66+.54*pow(.5+.5*cos(2.57*u),3.);
+      totalEmissiveRadiance+=min(.72,night)*(stand*3.8+shop*points*2.56)
+        *vec3(1.,.674,.31)*(diffuseColor.rgb+vec3(.062,.038,.014));
+     }
      float lamps=pow(.5+.5*cos((site.x+site.z)*1.71),3.)*exp(-.41*abs(site.y-3.2));
      totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));
     `}

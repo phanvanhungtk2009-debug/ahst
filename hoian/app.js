@@ -1,12 +1,11 @@
 import {sunset,paving} from './afterRain'
-import {landing} from './waterfront'
 import {chat} from './chat'
 import {guidedTour} from './guide'
 import {breeze} from './foliage'
 import {at,tanky,market,hall} from './sites'
 import frames from './frames.json'
 import {door} from './house'
-import {mapUI} from './map'
+import {mapUI,places} from './map'
 import {freeWalk} from './free'
 import {life} from './life'
 import {experience} from './experience'
@@ -41,8 +40,29 @@ void main(){
  dark+=step(.994,star)*smoothstep(.0,.38,a.y)*max(0.,1.-length(fract(st)-.5)*3.)*.54;
  gl_FragColor=vec4(mix(mix(day,dusk,min(1.,night/.45)),dark,max(0.,(night-.45)/.55)),1.);
 }`}))
+// The vertex shader puts the sky around the camera even east of its original sphere.
+sky.frustumCulled=false
 scene.add(sky)
 const bulbs=town(scene)
+const batches=scene.children.filter(mesh=>mesh.isInstancedMesh)
+for(const mesh of batches)mesh.computeBoundingSphere()
+function detailLevel(){
+ const eye=camera.position
+ for(const mesh of batches){
+  const range=Math.max(0,eye.distanceTo(mesh.boundingSphere.center)-mesh.boundingSphere.radius)
+  const max=mesh.instanceMatrix.count
+  // Smallest parts are last. At street level, skip detail behind distant blocks.
+  const high=eye.y>32
+  mesh.visible=high||range<235||mesh.userData.skyline
+  if(mesh.material.name==='foliage'){
+   const fraction=1-T.MathUtils.smoothstep(range,17,85)*.86
+   mesh.count=Math.ceil(max*fraction)
+   if(!high&&range>105)mesh.visible=false
+  }else{
+   mesh.count=range>85?mesh.userData.far:range>45?mesh.userData.mid:max
+  }
+ }
+}
 const sun=new T.DirectionalLight(0xffe6bb,2.35)
 sun.target.position.set(78,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
 Object.assign(sun.shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:.2,far:390})
@@ -122,7 +142,7 @@ const river=new Reflector(new T.PlaneGeometry(1550,1400),{shader,textureWidth:in
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const traffic={distance:5,eye:camera.position,cull:true}
+const traffic={night,distance:5,eye:camera.position,cull:true}
 const updateLife=life(scene,wakes,traffic)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
@@ -135,8 +155,8 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
 }
 const updatePaving=paving(scene,river,night)
 const views=[
- ['Chùa Cầu',5.01,2.12,4.85,2.4,4.35,-13],
- ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
+ ['Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13],
+ ['Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61],
  ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,3.75,95,106,3.24,64],['Mái ngói',22,12,-12,66,6,-9],['Gánh hàng',97.44,4.34,72.28,100.51,1.84,65.81]]
 // Warm, low sun over the trees. The glow falls off when looking away.
@@ -180,10 +200,14 @@ label('NHÀ CỔ',-2.67,2.79,.466,.83,.28,'#7b3819','#eeb976')
 label('TẤN KÝ',-2.67,2.42,.466,.84,.295,'#7b3819','#eeb976')
 labelStudy('HỘI QUÁN PHÚC KIẾN',hall,5.26,.975,2.06,.52)
 labelStudy('CHỢ HỘI AN',market,5.7,-.335,4.81,1.22)
-function labelStudy(text,site,y,z,w,h){
+for(const j of [-1,1])for(let i=-1;i<=1;i++){
+ const produce=j===1?['Cam','Dứa','Táo']:['Quýt','Ổi','Mận']
+ labelStudy(produce[i+1],market,1.77,6.69,.704,.229,j*3.53+i*1.12)
+}
+function labelStudy(text,site,y,z,w,h,x=0){
  label(text,0,0,0,w,h,'#8f231b','#ffe4a1')
  const o=scene.children.at(-1)
- const [u,v]=at(site,0,z)
+ const [u,v]=at(site,x,z)
  o.position.set(u,y,v);o.rotation.y=-site[2]
 }
 picker.onchange=()=>{
@@ -194,8 +218,13 @@ picker.onchange=()=>{
 }
 views.push(...frames)
 const bankView=views.length-1
-let current=bankView
-document.querySelectorAll('aside button')[1].click()
+const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
+const postcards=new Map([
+ ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
+])
+const [firstView,firstLight]=postcards.get(location.hash)??[bankView,1]
+let current=firstView
+document.querySelectorAll('aside button')[firstLight].click()
 
 let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
@@ -220,9 +249,10 @@ function go(i){
  orbit.maxDistance=study?Math.hypot(x-u,y-v,z-w)*1.07:i===bankView?74:185
  picker.value=i>=standard?String(i):''
  const framing=i>=standard
- orbit.maxPolarAngle=i===bankView?1.65:study?1.88:framing?2.12:1.54
+ orbit.maxPolarAngle=i===bankView?1.65:study?1.88:framing?2.12:i<2?1.81:1.54
  camera.fov=framing?Math.min(91,views[i][7]*Math.max(1,1.15/camera.aspect)):48
  if(i===bankView)camera.fov=2*Math.atan(Math.min(1.12,.81/Math.max(.6,Math.min(camera.aspect,1.78))))*180/Math.PI
+ if(i<2)camera.fov=i===0?Math.min(88,46*Math.max(1,1.25/camera.aspect)):camera.aspect<1?77:55
  camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(i===bankView&&camera.aspect<1.2){
@@ -234,23 +264,29 @@ function go(i){
  if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Nguyễn Thái Học':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
  if(i===bankView)document.getElementById('hint').textContent=''
- if(!framing&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
+ if(!framing&&i>1&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
- document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',(k===standard?bankView:k)===i))
+ document.querySelectorAll('#spots button').forEach((b,k)=>b.setAttribute('aria-pressed',shortcuts[k]===i))
 }
-views.slice(0,standard).forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
-const jetty=document.createElement('button')
-jetty.textContent='Bạch Đằng'
-jetty.onclick=()=>{go(bankView);document.querySelectorAll('aside button')[1].click()}
-document.getElementById('spots').append(jetty)
+shortcuts.forEach(i=>{
+ const b=document.createElement('button')
+ b.textContent=i===bankView?'Bạch Đằng':views[i][0]
+ b.onclick=()=>{
+  go(i)
+  if(i>=standard)document.querySelectorAll('aside button')[views[i][8]].click()
+ }
+ document.getElementById('spots').append(b)
+})
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
 const freeButton=document.getElementById('free')
 freeButton.addEventListener('click',e=>{
- if(!free.active()&&current===bankView){
+ if(free.active()||(!orbit.enabled&&current!==bankView))return
+ const site=places.find(([name])=>name===(current===bankView?'Bạch Đằng':views[current][0]))
+ if(site&&current!==0){
   e.stopImmediatePropagation()
-  free.start(...landing)
+  free.start(...site.slice(1,4),1.43,-.04,current)
  }
 },true)
 const updateMap=mapUI(camera,free)
@@ -269,7 +305,14 @@ chat({guided,go,getView:()=>{
 }})
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
 onresize()
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;updatePaving(camera);r.render(scene,camera)})
+addEventListener('hashchange',()=>{
+ const visit=postcards.get(location.hash)
+ if(!visit||document.querySelector('dialog[open]'))return
+ guided.close()
+ go(visit[0])
+ document.querySelectorAll('aside button')[visit[1]].click()
+})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return

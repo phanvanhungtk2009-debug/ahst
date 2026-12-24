@@ -1,3 +1,4 @@
+import {tailoring} from './fabric'
 import {bank as quayAxis,along as waterfrontAt} from './waterfront'
 import {headGeometry,stride} from './anatomy'
 import {market,at} from './sites'
@@ -12,7 +13,7 @@ export function riverPath(a){
  return [x,z,-Math.atan2(-13.68*Math.sin(a)+5.3*Math.cos(a),-38*Math.sin(a))]
 }
 export function life(scene,wakes,traffic={}){
- const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,16),rod=new T.CylinderGeometry(.5,.5,1,8)
+ const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,36),rod=new T.CylinderGeometry(.5,.5,1,8)
  // Profiles are drawn from the hem to the collar, scaled for each garment.
  const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12)
  const tunic=profile([[.001,.01],[.201,.01],[.198,.12],[.166,.248],[.202,.443],[.211,.51],[.178,.57],[.082,.615],[.078,.648],[.001,.65]])
@@ -36,16 +37,20 @@ export function life(scene,wakes,traffic={}){
  function link(a,x,y,z,fn){
   const node=actor();node.root=a.root||a;a.joints.push({node,x,y,z,fn});return node
  }
- function person(a,i,seated=false,row=false,cycling=false,guide=false){
+ function person(a,i,seated=false,row=false,cycling=false,guide=false,selling=false){
   // Torso, shoulders and head turn independently of the walking cycle.
   const root=a
   const torso=link(root,0,0,0,t=>seated||row?0:.021*Math.sin(t))
   torso.yaw=t=>seated||row?0:.094*Math.cos(t)
   a=torso
-  const tan=skin[i%3],shirt=guide?0x9a1740:cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=guide?0xfff8df:i%2?ink:0x344859
+  const tan=skin[(i+1)%3],shirt=guide?0x9a1740:cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=guide?0xfff8df:i%2?ink:0x344859
   const dress=!seated&&!row&&i%4===1
   piece(a,dress?coat:tunic,shirt,0,hip,0,.734,1,1)
   if(!dress&&!row){
+   for(const j of [-1,1]){
+    piece(a,ball,shirt,.079,hip+.574,j*.067,.069,.128,.091,.47)
+    if(!seated)piece(a,rod,0x493324,.11,hip+.311,j*.093,.017,.048,.015)
+   }
    piece(a,rod,0x39302b,0,hip+.02,0,.305,.043,.407)
    piece(a,box,0xb68759,.153,hip+.02,0,.015,.033,.068)
   }
@@ -56,9 +61,15 @@ export function life(scene,wakes,traffic={}){
   a=head
   piece(a,face,tan,.014,hip,0,1,1,1)
   piece(a,hair,0x201715,-.004,hip,0,1.103,1.01,1.047)
-  piece(a,ball,tan,.132,hip+.789,0,.03,.023,.026)
+  piece(a,ball,tan,.132,hip+.789,0,.023,.022,.026)
 
   piece(a,ball,0x211812,-.077,hip+.83,0,.142,.226,.22)
+  if(!dress&&i%3!==1){
+   for(let k=0;k<7;k++){
+    const a=(k-3)*.37
+    piece(head,ball,0x2b1c17,.073*Math.cos(a),hip+.902+.019*Math.sin(k),.077*Math.sin(a),.103,.086,.06,.11,-a)
+   }
+  }
   if(i%3===1)piece(a,ball,0x271b15,-.13,hip+.81,0,.155,.153,.19)
   for(const j of [-1,1]){
    const eye=link(a,.109,hip+.827,j*.042,()=>0)
@@ -69,7 +80,7 @@ export function life(scene,wakes,traffic={}){
    piece(eye,ball,0xfff9ec,.008,.003,-.002,.003,.004,.004)
    piece(a,ball,0x38241e,.106,hip+.846,j*.042,.01,.006,.045,0,j*.37)
    piece(a,ball,0x2b2119,.012,hip+.858,j*.104,.097,.092,.035)
-   if(!cycling&&(i%5===0||row))piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
+
   }
   const mouth=link(head,0,0,0,()=>0)
   if(guide)mouth.offset=t=>traffic.talking?-.009*(1+Math.sin(23*t)):0
@@ -124,11 +135,19 @@ export function life(scene,wakes,traffic={}){
   }
   if(i%5===0)for(let k=0;k<5;k++)piece(a,ball,0xf5b986,.145,hip+.31+.061*k,.012,.015,.016,.016)
   if(row||(!cycling&&i%5===0)||cycling&&i===10){
-   for(let k=0;k<4;k++)piece(a,rod,k?0xccaa6a:0x9e6e36,.014,hip+.903+.033*k,0,.73-.094*k,.009,.73-.094*k)
-   for(let j of [-1,1])piece(a,ball,0xb34b43,.027,hip+.753,j*.101,.018,.289,.018,.15)
+   piece(head,hat,0xd7b673,.014,hip+1.032,0,1,1,1,.032)
+   piece(head,rod,0xb38e59,.018,hip+.907,0,.726,.009,.726,.032)
+   piece(head,rod,0x866a41,.014,hip+1.151,0,.043,.018,.043,.032)
+   for(const j of [-1,1]){
+    const tie=link(head,.023,hip+.908,j*.205,()=>.236)
+    tie.roll=()=>j*.571
+    piece(tie,rod,0xb34249,0,-.136,0,.018,.275,.021)
+   }
+   piece(head,ball,0xb34249,.081,hip+.681,0,.024,.017,.151)
+  }else if(cycling){
+   piece(head,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34)
+   piece(head,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)
   }
-  if(cycling&&i===10)piece(a,hat,0xd6b77a,.014,hip+1.026,0,1,1,1)
-  else if(cycling){piece(a,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34);piece(a,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)}else if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
   for(const j of [-1,1]){
    if(cycling){
@@ -154,10 +173,10 @@ export function life(scene,wakes,traffic={}){
    piece(shin,trousers,pants,0,0,0,.805,.94,.842)
    const ankle=link(shin,0,-.407,0,t=>guide||seated?0:stride(t,j)[2])
    piece(ankle,ball,0x281b17,.047,-.002,0,.254,.125,.135)
-   const arm=link(a,0,hip+.55,j*.205,t=>guide?.16:row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
+   const arm=link(a,0,hip+.55,j*.205,t=>selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
    piece(arm,sleeve,shirt,0,0,0,1,1,.94)
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
-   const wrist=link(arm,0,-.27,0,t=>guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:.24)
+   const wrist=link(arm,0,-.27,0,t=>selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:.24)
    piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
    if(dress)piece(wrist,rod,0xe7ae61,0,-.25,0,.096,.016,.092)
    if(!seated&&!row){
@@ -172,11 +191,18 @@ export function life(scene,wakes,traffic={}){
  const shadow=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
  const host=actor()
  person(host,1,false,false,false,true)
- const stallholders=[2,5,10,15].map(i=>{const a=actor();person(a,i);return a})
+ const stallholders=[10,5,13,15].map(i=>{const a=actor();person(a,i,false,false,false,false,true);return a})
+ const shoppers=[1,2,16,20].map(i=>{
+  const a=actor()
+  person(a,i)
+  if(traffic.eye)piece(a,shadow,0x23150e,0,.024,0,.87,1,.62)
+  return a
+ })
  const walkers=[]
  for(let i=0;i<56;i++){
   const a=actor();person(a,i)
   if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
+  a.walker=true
   walkers.push(a)
  }
  const vendors=[]
@@ -264,8 +290,11 @@ export function life(scene,wakes,traffic={}){
   person(rider,2+i,true,false,true)
   return a
  })
+ const clock={value:0}
+ const outfits=new Map([[face,'face'],[tunic,'linen'],[coat,'coat'],[sleeve,'linen'],[trousers,'linen'],[hat,'hat']])
  for(const {items,g,lit} of shapes.values()){
   const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
+  if(outfits.has(g))tailoring(mat,outfits.get(g),clock,traffic.night||{value:0})
   const occlusion=g===shadow?new T.ShaderMaterial({
    transparent:true,depthWrite:false,
    vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
@@ -284,16 +313,25 @@ export function life(scene,wakes,traffic={}){
  }
  function place(a,x,y,z,yaw,scale,t,roll=0){
   // Do not submit every joint of the crowd to each mirror across town.
-  a.hidden=traffic.cull&&Math.hypot(x-traffic.eye.x,z-traffic.eye.z)>145
+  const distance=traffic.eye?Math.hypot(x-traffic.eye.x,z-traffic.eye.z):0
+  a.hidden=traffic.cull&&(distance>112||
+    (a.walker&&distance<1.69&&Math.abs(traffic.eye.y-y)<2.52))
   if(a.hidden)return
   step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
  }
  return t=>{
+  clock.value=t
   const pos=traffic.host
   place(host,pos?.x??0,pos?.y??-40,pos?.z??0,pos?.yaw??0,pos?.scale??1,t)
   stallholders.forEach((a,i)=>{
    const [x,z]=at(market,i%2?3.45:-3.45,i<2?4.61:.46)
-   place(a,x,1.23,z,-1.58-market[2],.92,.18*Math.sin(t+i))
+   place(a,x,1.23,z,-1.58-market[2],1.014,t*1.16+i)
+  })
+  shoppers.forEach((a,i)=>{
+   const dir=i%2?1:-1
+   const [px,pz]=at(market,dir*(i<2?.82:6.73),i<2?2.21+i*2.36:4.96+.12*Math.sin(i+t))
+   const near=traffic.eye&&Math.hypot(px-traffic.eye.x,pz-traffic.eye.z)<1.26
+   place(a,px,near?-10:1.23,pz,(i===0||i===3?Math.PI:0)-market[2]+.16*Math.sin(.57*t+i),.91+.02*i,.12*Math.cos(t+i))
   })
   fleet.forEach((a,i)=>{
    const travel=traffic.distance??t*2.45
@@ -317,8 +355,7 @@ export function life(scene,wakes,traffic={}){
    if(i>=42){
     const px=91+(i*8.12+side*t*.92+77000)%77
     const pz=axisZ(px)+side*(1.43+.24*(i%3))
-    const near=traffic.eye&&Math.hypot(traffic.eye.x-px,traffic.eye.z-pz)<1.36
-    place(a,px,near?-10:1.23,pz,side<0?Math.PI+.05:.05,.94,phase);return
+    place(a,px,1.23,pz,side<0?Math.PI+.05:.05,.94,phase);return
    }
    if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.41,1.23,64+u*.402+7.75+side*.26,(side<0?Math.PI:0)-.414,.94,phase);return}
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17

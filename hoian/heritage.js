@@ -141,8 +141,8 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
    put(x+k*1.74,2.57,z,.11,2.71,.13,ink)
    lantern(x+k*1.58,3.25,z+1.16,0xe34a19)
   }
-  for(let i=-6;i<=6;i++)put(x+i*.32,3.78,z,.327,.085,3.2,i%2?0x317765:0xe6d09c,.17)
-  put(x,1.64,z,3.53,.74,1.47,0x945324)
+  for(let i=-6;i<=6;i++)put(x+i*.32,3.78,z,.319,.085,3.2,i%2?(j===1?0x226353:0x894028):0xf2dba0,.17)
+  put(x,1.64,z,3.49,.74,1.47,0x945324)
   for(let k=-1;k<=1;k++){
    put(x+k*1.12,2.07,z,1.08,.18,1.46,0x69401c)
    for(let n=0;n<32;n++)put(x+k*1.12+rnd()*.79-.41,2.21+rnd()*.19,z+rnd()*1.18-.6,.174,.179,.165,[0xe46e14,0x97ae37,0xc13431][k+1],0,0,ball)
