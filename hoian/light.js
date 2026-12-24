@@ -1,0 +1,82 @@
+import * as T from 'three'
+
+export function lighting(scene,bulbs,sky,sun,hemi,night){
+ const seen=new Set()
+ scene.traverse(o=>{
+  if(!o.isMesh||!o.material.isMeshStandardMaterial||seen.has(o.material))return
+  const mat=o.material;seen.add(mat)
+  mat.customProgramCacheKey=()=>mat.name
+  mat.onBeforeCompile=s=>{
+   s.uniforms.night=night
+   s.vertexShader='varying vec3 site,localP;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    localP=position;
+    #ifdef USE_INSTANCING
+     site=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+    #else
+     site=(modelMatrix*vec4(position,1.)).xyz;
+    #endif`)
+   s.fragmentShader=`varying vec3 site,localP;
+    uniform float night;
+    float grain(vec2 q){vec3 a=fract(q.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+    float wash(vec2 q){
+     vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
+     return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y);
+    }
+   `+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 q=abs(normalize(cross(dFdx(site),dFdy(site))).y)>.65?site.xz:vec2(site.x+site.z,site.y);
+    float patina=wash(q*2.)*.55+wash(q*9.)*.33+.12*grain(floor(q*85.));
+    diffuseColor.rgb*=.68+.54*patina;
+    if(site.y<2.13)diffuseColor.rgb*=mix(vec3(.37,.47,.31),vec3(1.),smoothstep(.96,1.99,site.y+.83*patina));
+    if(site.y>1.18&&site.y<1.25){
+     vec2 tile=site.xz*vec2(1.22,2.3);
+     tile.x+=.5*mod(floor(tile.y),2.);
+     vec2 f=fract(tile);
+     diffuseColor.rgb*=(.73+.21*grain(floor(tile))+.12*wash(site.xz*31.))*(.72+.28*smoothstep(.0,.032,min(f.x,f.y)));
+    }
+   `).replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    ${mat.name==='silk'?`
+     float rib=.82+.18*cos(atan(localP.x,localP.z)*14.);
+     totalEmissiveRadiance+=rib*(.14+night*2.25)*(diffuseColor.rgb+vec3(.22,.076,.004))*(1.-2.7*localP.y*localP.y);
+    `:mat.name==='glass'?`
+     totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
+    `:`
+     float bridge=exp(-.011*pow(length(site.xz-vec2(2.4,-12.)),2.));
+     float lamps=pow(.5+.5*cos((site.x+site.z)*1.71),3.)*exp(-.41*abs(site.y-3.2));
+     totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.035+.46*lamps+bridge*(.26+.56*lamps));
+    `}
+   `)
+  }
+ })
+ const points=new T.BufferGeometry()
+ points.setAttribute('position',new T.Float32BufferAttribute(bulbs.flatMap(([p])=>p.toArray()),3))
+ points.setAttribute('color',new T.Float32BufferAttribute(bulbs.flatMap(([,c])=>c.toArray()),3))
+ const haze=new T.ShaderMaterial({uniforms:{night},transparent:true,depthWrite:false,vertexColors:true,blending:T.AdditiveBlending,
+ vertexShader:`varying vec3 tint;void main(){
+  tint=color;vec4 p=modelViewMatrix*vec4(position,1.);
+  p.xyz-=normalize(p.xyz)*.32;
+  gl_Position=projectionMatrix*p;gl_PointSize=clamp(1290./max(1.,-p.z),1.,220.);
+ }`,fragmentShader:`varying vec3 tint;uniform float night;void main(){
+  float d=length(gl_PointCoord-.5);
+  gl_FragColor=vec4(tint,night*pow(max(0.,1.-2.*d),3.)*.37);
+ }`})
+ scene.add(new T.Points(points,haze))
+ const key=new T.PointLight(0xff993d,0,17)
+ key.position.set(2,4,-6);scene.add(key)
+ const modes=document.querySelectorAll('aside button')
+ function change(i){
+  night.value=[0,.45,1][i]
+  sun.color.setHex([0xffebc8,0xff9d58,0x9ab9ff][i])
+  sun.intensity=[2.35,2.1,.62][i]
+  hemi.color.setHex([0xfffaff,0xffcad6,0x839cf9][i])
+  hemi.groundColor.setHex([0xe4b992,0xdb8369,0x6f4454][i])
+  hemi.intensity=[1.63,1.19,.44][i];key.intensity=night.value*53
+  scene.fog.color.setHex([0xffedce,0xef9877,0x101632][i])
+  scene.background.copy(scene.fog.color)
+  modes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+ }
+ modes.forEach((b,i)=>b.onclick=()=>change(i))
+ change(2)
+}
