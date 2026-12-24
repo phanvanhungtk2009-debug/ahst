@@ -52,6 +52,17 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      vec2 f=fract(tile);
      diffuseColor.rgb*=(.73+.21*grain(floor(tile))+.12*wash(site.xz*31.))*(.72+.28*smoothstep(.0,.032,min(f.x,f.y)));
     }
+   `).replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=clamp(.94-.22*patina-.18*(1.-smoothstep(1.2,1.48,site.y)),.43,.98);
+   `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    vec2 uvRelief=q*vec2(9.,13.);
+    float relief=wash(uvRelief)*.011+wash(q*3.)*.019;
+    vec3 vx=dFdx(vViewPosition),vy=dFdy(vViewPosition);
+    vec3 sx=cross(vy,normal),sy=cross(normal,vx);
+    float det=dot(vx,sx);
+    normal=normalize(normal-sign(det)*(sx*dFdx(relief)+sy*dFdy(relief))/max(abs(det),.00001));
    `).replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>
     ${mat.name==='silk'?`

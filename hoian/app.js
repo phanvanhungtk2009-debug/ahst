@@ -33,8 +33,8 @@ void main(){
 scene.add(sky)
 const bulbs=town(scene)
 const sun=new T.DirectionalLight(0xffe6bb,2.35)
-sun.position.set(-44,58,36)
-Object.assign(sun.shadow.camera,{left:-74,right:74,top:74,bottom:-74,near:.2,far:210})
+sun.target.position.set(43,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
+Object.assign(sun.shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:.2,far:390})
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.035;sun.castShadow=true
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
 const hemi=new T.HemisphereLight()
@@ -82,7 +82,8 @@ const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:1024,textur
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const updateLife=life(scene,wakes)
+const traffic={distance:5}
+const updateLife=life(scene,wakes,traffic)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
 const lastView=new T.Matrix4(),lastProjection=new T.Matrix4()
@@ -99,9 +100,9 @@ const views=[
  ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,3.75,95,106,3.24,64],['Mái ngói',22,12,-12,66,6,-9],['Gánh hàng',97.44,4.34,72.28,100.51,1.84,65.81]]
 let current=4
 let extras,free
-const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1)
+const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
- free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  orbit.update()

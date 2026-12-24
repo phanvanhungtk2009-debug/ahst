@@ -104,6 +104,48 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
    for(let k of [-1,1])put(m+.84*k,j?3.03:2.8,.22,.107,j?1.39:3.13,.19,teal)
    if(j)put(m,2.34,.23,1.95,.11,.44,stone)
   }
+  // Deep folding doors, carved transoms and shaded thresholds
+  const trim=x<0?0x452a1b:0x273d32
+  put(x,1.26,.71,2.53,.105,1.12,0xaa926e)
+  put(x,1.37,.53,2.17,.13,.86,0x856852)
+  put(x,2.85,.365,1.62,2.86,.084,0x251914)
+  for(let j of [-1,1]){
+   const a=j*(tall?.98:.56),u=x+j*.96
+   put(u,2.63,.65,.74,2.42,.091,trim,0,0,box,a)
+   for(let k=-2;k<=2;k++){
+    const dx=k*.128
+    put(u+dx*Math.cos(a)+.057*Math.sin(a),2.64,.65-dx*Math.sin(a)+.057*Math.cos(a),.099,2.17,.026,wood,0,0,box,a)
+   }
+   for(const v of [1.62,2.53,3.65])put(u,v,.65,.76,.075,.19,trim,0,0,box,a)
+   lantern(x+j*1.32,3.57,.95,x>5?0xfca027:0xed3514)
+  }
+  for(let k=-3;k<=3;k++){
+   put(x+k*.21,4,.44,.149,.146,.05,0xb77c35,0,.785)
+   put(x+k*.21,4,.48,.081,.081,.036,trim,0,.785)
+  }
+  if(tall){
+   for(let j of [-1,1])for(let k=0;k<4;k++){
+    const u=x+j*(1.43+k*.43)
+    put(u,5.65,1.5,.34,.24,.32,0x975434,0,0,pole)
+    for(let n=0;n<9;n++)put(u+.17*Math.cos(n),5.84+.13*Math.sin(n*4),1.55+.14*Math.sin(n),.13,.29,.15,n%4?0x527323:0xdc2464,n,n,leaf)
+   }
+  }
+  // Lantern stall, coffee counter and bowl stand
+  if(x===4.1||x===11.8||x===-12.5){
+   const u=x+1.97
+   put(u,1.71,1.33,2.24,.97,.77,wood)
+   for(let n=-6;n<=6;n++)put(u+n*.166,1.71,1.73,.136,.87,.045,trim)
+   put(u,2.23,1.33,2.38,.094,.89,black)
+   if(x===4.1){
+    for(let j of [-1,1])put(u+j*1.09,2.97,1.33,.072,1.53,.072,wood)
+    put(u,3.76,1.33,2.28,.09,.09,wood)
+    for(let k=0;k<5;k++)lantern(u-.84+k*.42,3.34-.27*(k%2),1.33,[0xf74128,0xffab27,0x38b4a3,0xef406b,0xffbe31][k])
+   }else for(let n=0;n<5;n++){
+    const p=u-.8+n*.4
+    put(p,2.36,1.49,x>0?.31:.154,.19,x>0?.31:.154,0xe8dcc3,0,0,pole)
+    put(p,2.46,1.49,x>0?.26:.12,.018,x>0?.26:.12,x>0?0xd68734:0x402318,0,0,pole)
+   }
+  }
   // Recessed timber shutters, layered cornices and weathered stone skirting.
   for(let i=0;i<14;i++)put(x+w*((i+.5)/14-.5),1.43,.157,w/14-.016,.32,.074,[0x70644f,0x796949,0x897752][i%3])
   for(let j of [-1,1]){

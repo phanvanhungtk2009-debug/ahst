@@ -1,8 +1,9 @@
+import {ridePose} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
 import data from './osm.json'
 
-export function journey(scene,camera,orbit,canvas,go,dirty){
+export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0}){
  const $=id=>document.getElementById(id)
  const clamp=T.MathUtils.clamp,keys=new Set()
  let mode='',x=-10,yaw=0,pitch=0,auto=false,held=0,drag=null,previous,elapsed=0,serial=0
@@ -33,8 +34,13 @@ export function journey(scene,camera,orbit,canvas,go,dirty){
   return b+(d-b)*(x-a)/(c-a||1)
  }
  function label(){
+  if(mode==='cyclo'){
+   $('auto').textContent=auto?'Tạm dừng':'Đi tiếp'
+   $('hint').textContent='Xích lô ven sông · Kéo để nhìn quanh'
+   return
+  }
   $('auto').textContent=auto?'Tạm dừng':mode==='walk'?'Tự đi':'Đi thuyền'
-  $('hint').textContent=mode?(mode==='walk'?'Qua Chùa Cầu · Giữ W / S hoặc − / +':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
+  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu đến Lê Lợi · Giữ W / S hoặc − / +':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
  }
  function enter(next){
   mode=next;auto=!!mode;held=0;keys.clear();drag=null;previous=undefined
@@ -42,16 +48,20 @@ export function journey(scene,camera,orbit,canvas,go,dirty){
   x=mode==='boat'?-13:-10
   orbit.enabled=!mode;boat.visible=mode==='boat';camera.fov=mode?68:48;camera.updateProjectionMatrix()
   $('controls').hidden=!mode;$('spots').hidden=!!mode
+  if(mode==='cyclo'){yaw=-.29;pitch=-.12;camera.fov=83;camera.updateProjectionMatrix()}
+  $('cyclo').setAttribute('aria-pressed',mode==='cyclo')
+  $('exit').textContent=mode==='cyclo'?'Xuống xe':'↩ Trở về'
   $('walk').setAttribute('aria-pressed',mode==='walk')
   $('boat').setAttribute('aria-pressed',mode==='boat')
   label();dirty()
   if(mode)tick(performance.now())
  }
+ $('cyclo').onclick=()=>mode==='cyclo'?go(4):enter('cyclo')
  $('walk').onclick=()=>enter('walk')
  $('boat').onclick=()=>enter('boat')
- $('exit').onclick=()=>go(mode==='walk'?0:2)
+ $('exit').onclick=()=>go(mode==='cyclo'?4:mode==='walk'?0:2)
  $('auto').onclick=()=>{if(x>=limit())x=mode==='boat'?-13:-10;auto=!auto;if(auto&&mode==='boat'){pitch=-.12;yaw=-.14}label()}
- const limit=()=>mode==='boat'?37:76
+ const limit=()=>mode==='boat'?37:280
  for(const [id,sign] of [['back',-1],['forward',1]]){
   const btn=$(id)
   btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,mode==='boat'?-50:-17,limit())}
@@ -104,8 +114,16 @@ export function journey(scene,camera,orbit,canvas,go,dirty){
    flower.position.set(start.x+Math.min(3,a*.17),.028+.02*Math.sin(3*a)+.61*Math.max(0,1-a*1.8)**2,start.z-4*(1-Math.exp(-a*.16)))
    flower.rotation.y=a*.41
   }
+  if(mode!=='cyclo')traffic.distance+=dt*2.45
   if(!mode)return
   const drive=held||Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))||Number(auto)
+  if(mode==='cyclo'){
+   traffic.distance+=drive*dt*2.45
+   const {x:cx,z,heading}=ridePose(traffic.distance)
+   camera.position.set(cx+Math.cos(heading),2.61+.012*Math.sin(traffic.distance*4),z+Math.sin(heading))
+   camera.lookAt(camera.position.x+Math.cos(heading+yaw),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(heading+yaw))
+   return
+  }
   x=clamp(x+drive*dt*(auto?1.46:3.25),mode==='boat'?-50:-17,limit())
   if(x===limit()&&auto){auto=false;label()}
   if(mode==='boat'){

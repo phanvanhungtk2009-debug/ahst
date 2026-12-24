@@ -1,3 +1,4 @@
+import {lap,ridePose} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
 
@@ -6,7 +7,7 @@ export function riverPath(a){
  const x=-5+38*Math.cos(a),z=47+.36*x+5.3*Math.sin(a)
  return [x,z,-Math.atan2(-13.68*Math.sin(a)+5.3*Math.cos(a),-38*Math.sin(a))]
 }
-export function life(scene,wakes){
+export function life(scene,wakes,traffic={}){
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,16),rod=new T.CylinderGeometry(.5,.5,1,8)
  const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
  const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xbe3864,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
@@ -22,14 +23,23 @@ export function life(scene,wakes){
  function link(a,x,y,z,fn){
   const node=actor();a.joints.push({node,x,y,z,fn});return node
  }
- function person(a,i,seated=false,row=false){
+ function person(a,i,seated=false,row=false,cycling=false){
   const tan=skin[i%3],shirt=shirts[i%7],hip=seated?.4:.88,pants=i%2?ink:0x344859
   piece(a,ball,shirt,0,hip+.31,0,.32,.72,.48)
   piece(a,ball,pants,0,hip+.02,0,.31,.24,.38)
   piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
   piece(a,ball,tan,.018,hip+.814,0,.227,.296,.228)
-  piece(a,ball,0x241912,-.015,hip+.88,0,.255,.213,.249)
+  piece(a,ball,0x241912,-.021,hip+.915,0,.255,.151,.249)
   piece(a,ball,tan,.129,hip+.79,0,.048,.057,.05)
+  piece(a,ball,tan,.074,hip+.742,0,.112,.119,.144)
+  piece(a,ball,0x211812,-.077,hip+.83,0,.142,.226,.22)
+  if(i%3===1)piece(a,ball,0x271b15,-.13,hip+.81,0,.155,.153,.19)
+  for(const j of [-1,1]){
+   piece(a,ball,0xffecda,.119,hip+.832,j*.044,.017,.019,.037)
+   piece(a,ball,0x22191b,.128,hip+.833,j*.044,.011,.016,.016)
+   piece(a,ball,0x2b2119,.012,hip+.858,j*.104,.097,.092,.035)
+   if(i%5===0||row)piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
+  }
   // Facial features, embroidered tunics, shoulder straps and bags
   const dress=!seated&&!row&&i%4===1
   for(const j of [-1,1]){
@@ -56,9 +66,26 @@ export function life(scene,wakes){
   if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
   for(const j of [-1,1]){
-   const leg=link(a,0,hip,j*.1,t=>seated?1.49:j*.46*Math.sin(t))
+   if(cycling){
+    // Two-link knees follow opposite ends of the rotating crank.
+    const angle=t=>-t/.56+(j<0?Math.PI:0)
+    const dx=t=>.19+.145*Math.cos(angle(t)),dy=t=>.56-.145*Math.sin(angle(t))
+    const flex=t=>Math.acos(Math.min(1,Math.hypot(dx(t),dy(t))/.8))
+    const leg=link(a,0,hip,j*.116,t=>Math.atan2(dx(t),dy(t))+flex(t))
+    piece(leg,ball,pants,0,-.19,0,.17,.51,.164)
+    const shin=link(leg,0,-.4,0,t=>-2*flex(t))
+    piece(shin,rod,pants,0,-.2,0,.122,.4,.12)
+    piece(shin,ball,ink,.048,-.4,0,.24,.12,.14)
+    const arm=link(a,0,hip+.53,j*.203,()=>.56)
+    piece(arm,ball,shirt,0,-.15,0,.14,.39,.14)
+    const wrist=link(arm,0,-.31,0,()=>.9)
+    piece(wrist,rod,tan,0,-.17,0,.095,.37,.095)
+    piece(wrist,ball,tan,0,-.36,0,.105,.129,.09)
+    continue
+   }
+   const leg=link(a,0,hip,j*.1,t=>seated?1.49:j*.43*Math.sin(t)+.045*Math.sin(2*t))
    piece(leg,ball,pants,0,-.185,0,.17,.51,.161)
-   const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.43*Math.max(0,j*Math.cos(t)))
+   const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.64*Math.max(0,j*Math.cos(t)))
    piece(shin,rod,pants,0,-.19,0,.112,.39,.119)
    piece(shin,ball,0x281b17,.047,-.413,0,.254,.125,.135)
    const arm=link(a,0,hip+.55,j*.221,t=>row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
@@ -118,6 +145,46 @@ export function life(scene,wakes){
   piece(paddle,rod,0xab7140,0,-.51,0,.062,2.47,.062)
   piece(paddle,box,wood,0,-1.63,0,.195,.61,.056)
  }
+ const tyre=new T.TorusGeometry(.32,.023,6,28)
+ const fleet=Array.from({length:6},(_,i)=>{
+  const a=actor(),cab=i%3===0,paint=cab?0xd39b42:[0x27656b,0xb13e2b][i%2]
+  const bar=(p,q,r=.037,c=paint)=>{
+   const v=new T.Vector3(...q).sub(new T.Vector3(...p))
+   const mid=new T.Vector3(...p).addScaledVector(v,.5)
+   piece(a,box,c,...mid.toArray(),v.length(),r,r,Math.atan2(v.y,Math.hypot(v.z,v.x)),Math.atan2(-v.z,v.x))
+  }
+  function wheel(x,z){
+   const w=link(a,x,.34,z,t=>-t/.32)
+   piece(w,tyre,ink,0,0,0,1,1,1)
+   for(let k=0;k<10;k++)piece(w,box,0xccc8b7,0,0,0,.6,.009,.009,k*Math.PI/10)
+   piece(w,ball,paint,0,0,0,.11,.11,.12)
+  }
+  wheel(-.59,0)
+  const points=[[-.59,.34,0],[-.24,.91,0],[-.1,.35,0],[.36,.88,0]]
+  for(const [j,k] of [[0,1],[1,2],[2,0],[2,3],[3,1]])bar(points[j],points[k])
+  bar(points[3],[.31,1.16,0]);bar([.31,1.16,-.28],[.31,1.16,.28],.035,ink)
+  piece(a,ball,ink,-.24,.92,0,.33,.1,.22)
+  if(cab){
+   for(const j of [-1,1]){
+    wheel(1.05,j*.49)
+    bar(points[2],[1.05,.34,j*.49],.06)
+    bar([.63,.36,j*.42],[.68,1.72,j*.42],.04,ink)
+    bar([.63,.82,j*.42],[1.25,.82,j*.42])
+    bar([1.25,.82,j*.42],[1.28,.23,j*.42])
+   }
+   piece(a,box,0x992619,.95,.56,0,.67,.14,.83)
+   piece(a,box,0xb53d24,.65,.94,0,.13,.79,.83,.11)
+   piece(a,box,wood,1.36,.21,0,.62,.087,.85)
+   for(let k=-5;k<=5;k++)piece(a,box,k%2?0x177569:0x135348,1.09,1.81-.004*k*k,k*.091,1.07,.05,.098,-.062)
+   if(i)person(link(a,.92,.63,0,()=>0),7,true)
+  }else{
+   wheel(.56,0);bar(points[3],[.56,.34,0])
+   piece(a,rod,0xae8041,.58,.91,0,.34,.26,.37)
+  }
+  const rider=link(a,-.24,.58,0,()=>-.11)
+  person(rider,2+i,true,false,true)
+  return a
+ })
  for(const {items,g,lit} of shapes.values()){
   const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
   const mesh=new T.InstancedMesh(g,mat,items.length)
@@ -135,9 +202,14 @@ export function life(scene,wakes){
   step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
  }
  return t=>{
+  fleet.forEach((a,i)=>{
+   const d=(traffic.distance??t*2.45)+i*lap/fleet.length
+   const {x,z,heading}=ridePose(d)
+   place(a,x,1.22,z,-heading,1,d)
+  })
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
-   if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.22,1.23,64+u*.402+7.32+side*.8,(side<0?Math.PI:0)-.414,.94,phase);return}
+   if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.41,1.23,64+u*.402+7.75+side*.26,(side<0?Math.PI:0)-.414,.94,phase);return}
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
    const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-1.6+side*.47:
     -12.27+(x-11.56)*(x<11.56?.077:.056)+side*(.7+.13*(i%3))

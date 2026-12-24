@@ -8,16 +8,16 @@ const camera=new T.PerspectiveCamera(),scene=new T.Scene(),orbit={}
 const trip=journey(scene,camera,orbit,window,()=>trip.exit(),()=>{})
 let time=performance.now(),height=0
 elements.walk.onclick()
-for(let i=0;i<1400;i++){
+for(let i=0;i<4200;i++){
  const prev=camera.position.clone()
  trip.tick(time+=50)
  assert(camera.position.distanceTo(prev)<.12)
  height=Math.max(height,camera.position.y)
 }
-assert(height>4.6&&camera.position.x===76)
+assert(height>4.6&&camera.position.x===280)
 events.keydown({code:'KeyS',preventDefault(){}})
 trip.tick(time+=200)
-assert(camera.position.x<76)
+assert(camera.position.x<280)
 elements.boat.onclick()
 for(let i=0;i<820;i++){
  trip.tick(time+=50)
@@ -35,3 +35,25 @@ assert.equal(scene.children.length,19)
 elements.exit.onclick()
 assert(orbit.enabled)
 console.log('Walk, reverse, boat, flower drift, pool and exit passed')
+elements.cyclo.onclick()
+time=performance.now()
+assert.equal(elements.exit.textContent,'Xuống xe')
+let distance=0
+for(let n=0;n<760;n++){
+ const prev=camera.position.clone()
+ trip.tick(time+=50)
+ const step=camera.position.distanceTo(prev)
+ assert(step>.1&&step<.16)
+ distance+=step
+}
+assert(distance>90)
+elements.auto.onclick()
+const stopped=camera.position.clone()
+trip.tick(time+=200)
+assert(camera.position.equals(stopped))
+elements.auto.onclick()
+trip.tick(time+=200)
+assert(camera.position.distanceTo(stopped)>.4)
+elements.exit.onclick()
+assert(orbit.enabled&&camera.fov===48)
+console.log('Cyclo lap, pause, resume and dismount passed')
