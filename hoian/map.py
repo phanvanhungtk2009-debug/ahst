@@ -7,7 +7,7 @@ ways={w.get('id'):(tags(w),[nodes[x.get('ref')] for x in w.findall('nd')]) for w
 from shapely.geometry import Polygon,box,LineString
 from shapely import get_parts
 from math import atan2,dist
-bounds=box(-215,-150,300,208)
+bounds=box(-215,-150,655,208)
 def coords(line):return [[round(x,2),round(z,2)] for x,z in line.coords]
 p=ways['428995001'][1]
 north=Polygon(p+[[p[-1][0],-2000],[p[0][0],-2000]]).buffer(0)

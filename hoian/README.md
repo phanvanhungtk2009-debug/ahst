@@ -1,6 +1,14 @@
-# Hội An 3D 1.0
+# Hội An 3D 1.1
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Hỏi An và khám phá phố cổ
+
+Chọn **Hỏi An** rồi gõ “Phúc Kiến ở đâu?” và hỏi tiếp “Ở đây thờ ai?”. Bấm **Đến Phúc Kiến** để xem cổng hội quán. Chọn **Bản đồ** để đến chợ hoặc **Đi theo tuyến** để đi dọc phố Trần Phú. Bản đồ có sáu điểm ghé thăm.
+
+An dùng mô hình phân loại tuyến tính học từ các mẫu câu tiếng Việt để chọn câu trả lời biên soạn sẵn trong 23 chủ đề. Các quy tắc bổ sung xử lý câu hỏi nối tiếp và một số câu cần thông tin mới. Phần hỏi đáp chạy trong trình duyệt, trả lời bằng chữ, có thể hiểu sai câu hỏi và không cung cấp dữ liệu trực tiếp. Câu hỏi không được gửi lên máy chủ. Các liên kết tài liệu tham khảo cần mạng. Tám đoạn thuyết minh tiếng Việt được giữ từ bản 1.0.
+
+Bản web 1.1 dùng ảnh vật liệu cho tường vôi, gỗ, gạch và ngói. Chùa Cầu có trang trí gốm và bờ nóc mới. Tấn Ký có biển gỗ và đèn ở mặt tiền. Nhân vật có thêm chuyển động chớp mắt, khớp gối và cổ chân. Màu sắc, trang phục, hoa văn và hình khối là diễn giải từ ảnh tham khảo.
 
 ## Dạo phố cùng An
 
@@ -12,11 +20,11 @@ Mỗi điểm có một thử thách tìm chi tiết và chụp ảnh. Dùng bi�
 
 ## Phạm vi minh họa
 
-Hành trình đi qua phố hoa giấy, Chùa Cầu, Trần Phú, mặt tiền Tấn Ký, sân trời, cổng Hội quán Phúc Kiến, chợ Hội An và sông Hoài. Ba góc sân trời, cổng hội quán và chợ là mô hình học tập độc lập, chỉ xoay và thu phóng trong phạm vi cảnh. Chúng không gắn tọa độ lên bản đồ và không có tuyến đi bộ liên thông. Có thể mở các cảnh riêng từ danh sách góc máy. Chọn **Nhà cổ** để đi lại trong căn nhà buôn hai tầng của bản 0.9.
+Hành trình đi qua phố hoa giấy, Chùa Cầu, Trần Phú, mặt tiền Tấn Ký, sân trời, cổng Hội quán Phúc Kiến, chợ Hội An và sông Hoài. Góc sân trời là mô hình độc lập. Cổng hội quán và khu chợ nối với tuyến Trần Phú. Mặt tiền Tấn Ký nằm trên phố Nguyễn Thái Học. Căn nhà hai tầng có thể vào thăm là mô hình riêng, không phải nội thất Tấn Ký. Có thể mở các cảnh riêng từ danh sách góc máy. Chọn **Nhà cổ** để đi lại trong căn nhà buôn hai tầng của bản 0.9.
 
 Bản 1.0 bổ sung bản đồ độ cao và độ nhám tạo tại chỗ cho vật liệu, chi tiết cột, phào, mắt cửa, cây chậu, chùm hoa giấy, chuyển động theo khớp của đầu, vai, tay và dáng người. Mô hình tĩnh trong Blender giữ hình học và màu vật liệu. Các hiệu ứng thời gian thực, hướng dẫn viên tương tác, album và âm thanh chạy trên trang web.
 
-Sau khi dựng, chạy `python -m http.server 8610 -d public` từ thư mục gốc. Dùng `node hoian/tour-test.cjs` với Chromium tại /usr/bin/chromium để thử tám điểm, âm thanh, điều khiển, album và khung hình dọc.
+Sau khi dựng, chạy `python -m http.server 8711 -d public` từ thư mục gốc. Dùng `node hoian/chat-test.cjs` để kiểm tra hỏi đáp, chuyển cảnh và bản đồ. Dùng `node hoian/tour-test.cjs` với Chromium tại /usr/bin/chromium để thử tám điểm, âm thanh, điều khiển, album và khung hình dọc.
 
 ## Bảy phối cảnh theo ảnh
 
@@ -29,20 +37,31 @@ Trong Blender có 13 camera đánh số 01–13 và camera Chùa Cầu. Camera 0
 ## Tham quan
 
 Chọn một trong bảy góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.0 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 1.1 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
 
 ## Dữ liệu
 
-[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 515 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 92 đoạn sau khi cắt theo ranh giới. 1.380 nhà lấy hình chữ nhật bao nhỏ nhất của mặt bằng OSM. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
+[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 870 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 122 đoạn sau khi cắt theo ranh giới. 2.225 nhà lấy hình chữ nhật bao nhỏ nhất của mặt bằng OSM. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
+
+Cổng Phúc Kiến dựa trên nút 11259291337, chợ dựa trên way 35952504 và Tấn Ký dựa trên way 595299310. Vị trí trong cảnh được điều chỉnh để nối với vỉa hè.
+
+Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license) được phát hành theo CC0. Mỗi bộ có ảnh màu, pháp tuyến OpenGL và các kênh che khuất, độ nhám, độ kim loại.
+
+- [Plastered Wall](https://polyhaven.com/a/plastered_wall) và [Clay Roof Tiles](https://polyhaven.com/a/clay_roof_tiles) của Amal Kumar.
+- [Dark Wood](https://polyhaven.com/a/dark_wood) của Dimitrios Savva, Dario Barresi và Rico Cilliers.
+- [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) của Dimitrios Savva và Rob Tuytel.
 
 ## Tạo lại từ thư mục gốc
 
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.1.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
+
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.0.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.1.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 

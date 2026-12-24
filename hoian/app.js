@@ -1,6 +1,7 @@
+import {chat} from './chat'
 import {guidedTour} from './guide'
 import {breeze} from './foliage'
-import {axisZ} from './oldtown'
+import {at,tanky,market,hall} from './sites'
 import frames from './frames.json'
 import {door} from './house'
 import {mapUI} from './map'
@@ -108,7 +109,7 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
 const views=[
- ['Chùa Cầu',3.84,2.04,5.78,2.4,4.54,-13],
+ ['Chùa Cầu',5.01,2.12,4.85,2.4,4.35,-13],
  ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
  ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,3.75,95,106,3.24,64],['Mái ngói',22,12,-12,66,6,-9],['Gánh hàng',97.44,4.34,72.28,100.51,1.84,65.81]]
@@ -142,19 +143,22 @@ const label=(txt,x,y,z,w,h,bg,fg)=>{
  ctx.fillStyle=fg;ctx.font='bold 143px Georgia';ctx.textAlign='center';ctx.fillText(txt,384,194,675)
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}))
- sign.rotation.y=.04956
- sign.position.set(108+x*.99877+z*.04954,y,axisZ(108)-4.42+z*.99877-x*.04954)
+ sign.rotation.y=-tanky[2]
+ const [u,v]=at(tanky,x,z)
+ sign.position.set(u,y,v)
  scene.add(sign)
 }
 label('TẤN KÝ',0,3.93,.58,1.09,.398,'#92491e','#ffe098')
+label('101',-1.089,3.14,.637,.232,.14,'#b08355','#2d1d11')
 label('NHÀ CỔ',-2.67,2.79,.466,.83,.28,'#7b3819','#eeb976')
 label('TẤN KÝ',-2.67,2.42,.466,.84,.295,'#7b3819','#eeb976')
-labelStudy('HỘI QUÁN PHÚC KIẾN',2100,5.26,.975,2.06,.52)
-labelStudy('CHỢ HỘI AN',3100,5.7,-.335,4.81,1.22)
-function labelStudy(text,x,y,z,w,h){
+labelStudy('HỘI QUÁN PHÚC KIẾN',hall,5.26,.975,2.06,.52)
+labelStudy('CHỢ HỘI AN',market,5.7,-.335,4.81,1.22)
+function labelStudy(text,site,y,z,w,h){
  label(text,0,0,0,w,h,'#8f231b','#ffe4a1')
  const o=scene.children.at(-1)
- o.position.set(x,y,z);o.rotation.y=0
+ const [u,v]=at(site,0,z)
+ o.position.set(u,y,v);o.rotation.y=-site[2]
 }
 picker.onchange=()=>{
  if(!picker.value)return
@@ -170,11 +174,11 @@ const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
  document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  const study=x>1000
- const focus=study?u:78
+ const focus=study?u:x>400?531:101
  if(sun.target.position.x!==focus){
-  sun.target.position.set(focus,0,study?0:24)
-  sun.position.set(focus-167,174,study?108:132)
-  const size=study?21:146
+  sun.target.position.set(focus,0,study?0:focus===531?-42:24)
+  sun.position.set(focus-167,174,sun.target.position.z+108)
+  const size=study?21:focus===531?89:166
   Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
   sun.shadow.camera.updateProjectionMatrix()
   r.shadowMap.needsUpdate=true
@@ -189,7 +193,7 @@ function go(i){
  camera.fov=framing?Math.min(91,views[i][7]*Math.max(1,1.15/camera.aspect)):48
  camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
- if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Phối cảnh theo ảnh, vị trí minh họa':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
+ if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Nguyễn Thái Học':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
  if(!framing&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
@@ -201,10 +205,20 @@ extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
 const updateMap=mapUI(camera,free)
 const guided=guidedTour(go,views,traffic,camera,orbit)
-for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current>=14)go(standard)},true)
+for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14)go(standard)},true)
+chat({guided,go,getView:()=>{
+ if(orbit.enabled)return current
+ const {x,z}=camera.position
+ if(!document.getElementById('levels').hidden)return 6
+ if(x>543&&z<0)return 16
+ if(x>459&&x<536&&z<0)return 15
+ if(Math.hypot(x-196,z-55)<17)return 8
+ if(z>20)return 2
+ return x<12?0:1
+}})
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
 onresize()
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.getElementById("atlas").open){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return

@@ -1,5 +1,5 @@
-// Three independent architectural studies, outside the cartographic model.
-// Their coordinates deliberately differ by more than the camera far plane.
+import {hall,market,at} from './sites'
+// Only the model courtyard is outside the street map.
 export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
  const jade=0x257061,red=0x9c2e1e,sand=0xeeb344,white=0xf1dfbb,ink=0x392318,gold=0xeaba62
  let seed=44
@@ -30,15 +30,16 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
    for(let k=0;k<7;k++)put(j*(w*.36+k*.14),y+.85+.011*k*k,z-1.9,.11,.5,.14,gold,0,-j*.63,pole)
   }
  }
- function base(x){
-  frame(x,0,0)
-  put(0,1,0,62,.42,56,0x918070)
+ function base(site){
+  frame(...site)
+  if(site[0]===1100)put(0,1,0,62,.42,56,0x918070)
+  else put(0,1,-5,site===hall?25:19,.418,30,0x998b77)
   for(const j of [-1,1]){
    put(12*j,4,-10,14,6,12,sand)
    for(let i=0;i<6;i++)put((6+2*i)*j,4,-3.95,1,3,.18,ink)
    garden(j*5,-3,1.22,2.6)
   }
-  if(x===2100){
+  if(site===hall){
    for(const j of [-1,1]){
     const u=7.68*j
     beam([u,1.21,-3],[u+.4,7.3,-3],.38,0x483421)
@@ -52,7 +53,7 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
   put(0,4,-16,16,6,5,0xd19a46)
   eaves(16,7,-13)
  }
- base(1100)
+ base([1100,0,0])
  for(let x=-9;x<=9;x++)for(let z=-9;z<11;z++)put(x*.49,1.21,z*.49,.478,.039,.478,[0xbd6a48,0xa75735,0xb75a38][Math.floor(3*rnd())])
  for(const j of [-1,1]){
   put(j*4.5,5,0,.42,7.6,14,0xdd9b33)
@@ -83,7 +84,7 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
  for(let i=0;i<17;i++)put(rnd()*2-1,1.67,rnd()-.5,.31,.024,.31,0x64882d,0,0,pole)
  for(let i=0;i<6;i++)put(.48+.09*Math.sin(i),1.814,.15+.09*Math.cos(i),.096,.259,.095,0xff91a1,.42,i,leaf,i)
  // Three portals and tiered glazed ridges.
- base(2100)
+ base(hall)
  for(let j of [-1,1]){
   put(j*10,2.7,0,8,3,.53,0xde7863)
   put(j*10,4.2,0,8,.21,.85,jade)
@@ -92,7 +93,7 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
  }
  for(let j of [-1,0,1]){
   const x=j*4.03,h=j?4.46:5.74
-  frame(2100+x,0)
+  frame(...at(hall,x,0),hall[2])
   for(let k of [-1,1]){
    const u=k*(j?1.5:1.99)
    put(u,(h+1.2)/2,0,.79,h-1.2,1.67,0xec8872)
@@ -123,7 +124,9 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
    put(0,h+2.54,-.88,.67,.67,.67,gold,0,0,ball)
   }
  }
- base(3100)
+ frame(...market)
+ put(0,4.13,-18,18,5.84,22,sand)
+ put(0,7.26,-18,18.6,.51,22.5,0x663927)
  put(0,4.26,-4,18,6.1,6,sand)
  for(let j=-3;j<=3;j++){
   put(j*2.42,3,-.94,2.1,3.5,.25,ink)
@@ -146,6 +149,7 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
   }
  }
  for(const k of [-1,1]){
+  frame(...at(market,2.18,1.45),market[2])
   const u=1.03*k
   for(let n=0;n<8;n++)put(u,1.29+n*.041,6,.57+.025*n,.035,.57+.025*n,0xb4813a,0,0,pole)
   for(let n=0;n<12;n++)put(u+rnd()*.41-.21,1.68,5.81+rnd()*.35,.14,.135,.14,0xf79a16,0,0,ball)

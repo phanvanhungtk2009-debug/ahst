@@ -80,7 +80,7 @@ export function guidedTour(go,views,traffic,camera,orbit){
   const [view,id]=stops[i]
   go(view)
   fold(false)
-  $('byline').textContent='An  ·  Hướng dẫn viên ảo'+(view>=14?'  ·  Cảnh minh họa':'')
+  $('byline').textContent='An  ·  Hướng dẫn viên ảo'+(view===14?'  ·  Cảnh minh họa':'')
   select.selectedIndex=i
   $('speech').textContent=words[id]
   $('previousStop').disabled=i===0
@@ -111,7 +111,7 @@ export function guidedTour(go,views,traffic,camera,orbit){
  audio.ontimeupdate=()=>{$('progress').value=audio.currentTime/(audio.duration||1)}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause()})
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!$('book').open)close()
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]'))close()
  })
- return {save,anchor}
+ return {save,anchor,close,pause:()=>audio.pause()}
 }

@@ -1,11 +1,13 @@
+import {merchantDetail} from './carving'
 import {facade} from './facade'
 // Photo studies. Dimensions in metres are inferred from doors and handrails.
 // Centres follow the direction of Trần Phú, not individual cadastral lots.
+import {retainSite,tanky} from './sites'
 export const axisZ=x=>-10.78-.0496*(x-129.38)
 export const riverZ=x=>87.51+.12242*(x-127.1)
 export const rows=[]
 for(const side of [-1,1]){
- for(const [x,w,type,h] of [[93,7,'awning',6.94],[100,7,'veranda',7.21],[108,9,'timber',6.49],[116.5,8,'terrace',6.9],[123.5,6,'lime',4.7],[137,9,'white',7.33],[145,7,'awning',5.17],[152,7,'veranda',7.1],[159,7,'lime',4.7],[166,7,'terrace',6.96]]){
+ for(const [x,w,type,h] of [[93,7,'awning',6.94],[100,7,'veranda',7.21],[108,9,'terrace',6.49],[116.5,8,'terrace',6.9],[123.5,6,'lime',4.7],[137,9,'white',7.33],[145,7,'awning',5.17],[152,7,'veranda',7.1],[159,7,'lime',4.7],[166,7,'terrace',6.96]]){
   const south=side===1
   rows.push({x,z:axisZ(x)+side*(south?4.58:4.42),a:-.04956+(south?Math.PI:0),w,h:south?h-.34:h,type:south?({timber:'veranda',awning:'lime',veranda:'white',white:'terrace',terrace:'awning',lime:'lime'})[type]:type})
  }
@@ -13,9 +15,11 @@ for(const side of [-1,1]){
 for(const [x,w,h,type] of [[157,9,6.42,'veranda'],[165,7,4.38,'lime'],[173,9,5.3,'old'],[181,7,7.16,'white'],[188,7,4.95,'terrace']]){
  rows.push({x,z:riverZ(x)-7.45,a:.12182,w:w*1.007,h,type,bank:true})
 }
+rows.push({x:tanky[0],z:tanky[1],a:tanky[2],w:9,h:6.49,type:'timber'})
 export const lots=rows.map(({x,z,w,a})=>[x+3.55*Math.sin(a),z-3.55*Math.cos(a),w,7.1,a])
-export function retain([,x,z,w,d,a]){
- return !lots.some(([u,v,b,l,r])=>{
+export function retain(entry){
+ const [,x,z,w,d,a]=entry
+ return retainSite(entry)&&!lots.some(([u,v,b,l,r])=>{
   const s=(x-u)*Math.cos(r)+(z-v)*Math.sin(r),t=(z-v)*Math.cos(r)-(x-u)*Math.sin(r)
   return Math.abs(s)<b*.5+Math.min(w,d)*.38&&Math.abs(t)<l*.5+Math.min(w,d)*.38
  })
@@ -149,6 +153,7 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   if(!white)for(let i=-1;i<=1;i++)flowers(i*w*.29,5.15,1.5,24,petals)
  }
  function timber(w,h){
+  merchantDetail({put,beam,ball,pole})
   for(const f of [-1,1]){
    const x=f*2.57
    for(let i=0;i<12;i++)put(x,1.73+i*.219,.24,3.12,.212,.21,pick([0x302623,0x41342e,0x372d28,0x42352e]))

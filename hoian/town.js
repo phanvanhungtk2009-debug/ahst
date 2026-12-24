@@ -1,3 +1,4 @@
+import {bridgeDetail} from './carving'
 import {studies} from './heritage'
 import {blade} from './foliage'
 import {oldtown,retain} from './oldtown'
@@ -433,6 +434,7 @@ export function town(scene){
    }
   }
  }
+ bridgeDetail({put,beam,ball,pole,H})
  // Stone seats and paired guardian figures at the portals
  for(let j of [-1,1])for(let f of [-1,1]){
   const x=j*8.53,z=f*1.49,c=0x897860

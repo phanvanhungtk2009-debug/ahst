@@ -1,3 +1,5 @@
+import {headGeometry,stride} from './anatomy'
+import {market,at} from './sites'
 import {axisZ,riverZ} from './oldtown'
 import {lap,ridePose} from './cycle'
 import * as T from 'three'
@@ -14,7 +16,9 @@ export function life(scene,wakes,traffic={}){
  const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12)
  const tunic=profile([[.001,.01],[.201,.01],[.198,.12],[.166,.248],[.202,.443],[.211,.51],[.178,.57],[.082,.615],[.078,.648],[.001,.65]])
  const coat=profile([[.001,-.436],[.258,-.433],[.226,-.26],[.192,.07],[.165,.248],[.198,.434],[.191,.53],[.143,.586],[.084,.616],[.08,.661],[.001,.662]])
- const face=profile([[.001,.673],[.056,.695],[.089,.737],[.106,.81],[.104,.883],[.075,.946],[.001,.973]])
+ const face=headGeometry()
+ const sleeve=profile([[.001,-.29],[.046,-.288],[.057,-.247],[.064,-.155],[.07,-.066],[.062,-.012],[.032,.024],[.001,.032]])
+ const forearm=profile([[.001,-.29],[.035,-.27],[.039,-.18],[.054,-.074],[.052,-.013],[.048,.005],[.001,.033]])
  const hair=profile([[.001,.855],[.113,.86],[.115,.893],[.085,.942],[.054,.963],[.001,.972]])
  const trousers=profile([[.001,-.415],[.06,-.407],[.066,-.35],[.082,-.14],[.091,0],[.001,.025]])
  const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
@@ -46,29 +50,36 @@ export function life(scene,wakes,traffic={}){
   }
   piece(a,ball,pants,0,hip+.02,0,dress?.217:.29,.225,dress?.3:.361)
   piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
-  const head=link(torso,0,0,0,()=>0)
+  const head=link(torso,0,0,0,t=>guide?.008*Math.sin(t*3.1):.009*Math.cos(t))
   head.yaw=t=>guide?.17*Math.sin(.73*t):.22*Math.sin(.27*t+i)
   a=head
-  piece(a,face,tan,.014,hip,0,1.056,1,.978)
+  piece(a,face,tan,.014,hip,0,1,1,1)
   piece(a,hair,0x201715,-.004,hip,0,1.103,1.01,1.047)
-  piece(a,ball,tan,.129,hip+.79,0,.034,.033,.034)
-  piece(a,ball,tan,.117,hip+.803,0,.039,.069,.034)
+  piece(a,ball,tan,.132,hip+.789,0,.03,.023,.026)
+
   piece(a,ball,0x211812,-.077,hip+.83,0,.142,.226,.22)
   if(i%3===1)piece(a,ball,0x271b15,-.13,hip+.81,0,.155,.153,.19)
   for(const j of [-1,1]){
-   piece(a,ball,0xffecda,.119,hip+.832,j*.044,.017,.019,.037)
-   piece(a,ball,0x22191b,.128,hip+.833,j*.044,.011,.016,.016)
+   const eye=link(a,.109,hip+.827,j*.042,()=>0)
+   eye.blink=t=>1-.96*Math.max(0,1-Math.abs(((t*.29+i*.17)%1)-.5)*35)
+   piece(eye,ball,0xecdacf,0,0,0,.01,.012,.036,0,j*.31)
+   piece(eye,ball,0x321e1a,.004,0,0,.009,.013,.013)
+   piece(eye,ball,0x171312,.001,.006,0,.011,.004,.038,0,j*.34)
+   piece(eye,ball,0xfff9ec,.008,.003,-.002,.003,.004,.004)
+   piece(a,ball,0x38241e,.106,hip+.846,j*.042,.01,.006,.045,0,j*.37)
    piece(a,ball,0x2b2119,.012,hip+.858,j*.104,.097,.092,.035)
    if(!cycling&&(i%5===0||row))piece(a,box,0x922c3c,.025,hip+.817,j*.14,.013,.32,.014,-.2)
   }
   const mouth=link(head,0,0,0,()=>0)
   if(guide)mouth.offset=t=>traffic.talking?-.009*(1+Math.sin(23*t)):0
-  piece(mouth,ball,0x923e38,.12,hip+.751,0,.019,.011,.057)
+  piece(mouth,ball,0xb15c50,.116,hip+.754,0,.012,.01,.046)
+  for(let j of [-1,1])piece(a,ball,0x984738,.116,hip+.76,j*.012,.012,.008,.034,.05,j*.19)
+  piece(a,ball,0x6d332f,.118,hip+.757,0,.01,.003,.043)
   // Facial features, embroidered tunics, shoulder straps and bags
   for(const j of [-1,1]){
-   piece(a,ball,tan,.009,hip+.811,j*.111,.054,.081,.035)
-   piece(a,ball,0xfff9ec,.134,hip+.837,j*.043,.008,.006,.006)
-   piece(a,box,0x38241e,.119,hip+.853,j*.044,.009,.009,.04)
+   piece(a,ball,tan,.003,hip+.805,j*.097,.038,.063,.023)
+
+
    piece(torso,ball,shirt,0,hip+.511,j*.148,.182,.173,.144)
    if(dress){
     piece(a,ball,0x211917,-.084,hip+.708,j*.064,.13,.34,.093,.17)
@@ -86,7 +97,7 @@ export function life(scene,wakes,traffic={}){
     for(let k=0;k<6;k++)piece(torso,ball,0xf8cc85,j*(.124+.017*Math.cos(k)),hip+.12+k*.068,.046*Math.sin(k),.02,.024,.019)
    }
   }
-  piece(a,ball,0x853932,.118,hip+.756,0,.019,.013,.071)
+
   if(guide||i%4===1){
    for(let j of [-1,1]){
     piece(a,ball,0xf2c076,.025,hip+.764,j*.114,.021,.041,.021)
@@ -111,6 +122,10 @@ export function life(scene,wakes,traffic={}){
    for(const j of [-1,1])piece(a,box,wood,.094,hip+.418,j*.143,.056,.371,.042,.11)
   }
   if(i%5===0)for(let k=0;k<5;k++)piece(a,ball,0xf5b986,.145,hip+.31+.061*k,.012,.015,.016,.016)
+  if(row||(!cycling&&i%5===0)||cycling&&i===10){
+   for(let k=0;k<4;k++)piece(a,rod,k?0xccaa6a:0x9e6e36,.014,hip+.903+.033*k,0,.73-.094*k,.009,.73-.094*k)
+   for(let j of [-1,1])piece(a,ball,0xb34b43,.027,hip+.753,j*.101,.018,.289,.018,.15)
+  }
   if(cycling&&i===10)piece(a,hat,0xd6b77a,.014,hip+1.026,0,1,1,1)
   else if(cycling){piece(a,ball,0xd4bf95,0,hip+.955,0,.34,.133,.34);piece(a,rod,0xcaae78,.05,hip+.917,0,.461,.021,.39)}else if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
@@ -132,29 +147,31 @@ export function life(scene,wakes,traffic={}){
     piece(wrist,ball,tan,0,-.36,0,.105,.129,.09)
     continue
    }
-   const leg=link(root,0,hip,j*.1,t=>guide?.02*j:seated?1.49:j*.385*Math.sin(t)+.086+.046*Math.sin(2*t))
+   const leg=link(root,0,hip,j*.1,t=>guide?.02*j:seated?1.49:stride(t,j)[0])
    piece(leg,trousers,pants,0,0,0,1,1,.94)
-   const shin=link(leg,0,-.39,0,t=>guide?-.03:seated?-1.55:-.086-.537*Math.max(0,j*Math.cos(t)))
+   const shin=link(leg,0,-.39,0,t=>guide?-.03:seated?-1.55:stride(t,j)[1])
    piece(shin,trousers,pants,0,0,0,.805,.94,.842)
-   piece(shin,ball,0x281b17,.047,-.413,0,.254,.125,.135)
+   const ankle=link(shin,0,-.407,0,t=>guide||seated?0:stride(t,j)[2])
+   piece(ankle,ball,0x281b17,.047,-.002,0,.254,.125,.135)
    const arm=link(a,0,hip+.55,j*.205,t=>guide?.16:row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
-   piece(arm,ball,shirt,0,-.116,0,.132,.367,.13)
+   piece(arm,sleeve,shirt,0,0,0,1,1,.94)
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
    const wrist=link(arm,0,-.27,0,t=>guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:.24)
-   piece(wrist,rod,dress?shirt:tan,0,-.132,0,.09,.264,.086)
+   piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
    if(dress)piece(wrist,rod,0xe7ae61,0,-.25,0,.096,.016,.092)
    if(!seated&&!row){
-    piece(shin,ball,0xe5dcc6,.047,-.455,0,.247,.026,.132)
-    piece(shin,ball,0x65594a,.102,-.403,0,.092,.075,.136)
+    piece(ankle,ball,0xe5dcc6,.047,-.047,0,.247,.026,.132)
+    piece(ankle,ball,0x65594a,.102,.004,0,.092,.075,.136)
    }
-   piece(wrist,ball,tan,0,-.287,0,.089,.131,.067)
+   piece(wrist,ball,tan,0,-.296,0,.078,.115,.047)
+   for(let k=0;k<4;k++)piece(wrist,ball,tan,-.026+.017*k,-.354,0,.019,.077-.007*Math.abs(k-1),.021,.078)
    piece(wrist,ball,tan,.043,-.276,j*.017,.035,.073,.034,.29)
   }
  }
  const shadow=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
  const host=actor()
  person(host,1,false,false,false,true)
- const market=[2,5,10,15].map(i=>{const a=actor();person(a,i);return a})
+ const stallholders=[2,5,10,15].map(i=>{const a=actor();person(a,i);return a})
  const walkers=[]
  for(let i=0;i<51;i++){
   const a=actor();person(a,i)
@@ -260,7 +277,7 @@ export function life(scene,wakes,traffic={}){
  }
  function update(a,t){
   for(const {node,x,y,z,fn} of a.joints){
-   step.position.set(x,y+(node.offset?.(t)||0),z);step.rotation.set(node.roll?.(t)||0,node.yaw?.(t)||0,fn(t));step.scale.setScalar(1);step.updateMatrix()
+   step.position.set(x,y+(node.offset?.(t)||0),z);step.rotation.set(node.roll?.(t)||0,node.yaw?.(t)||0,fn(t));step.scale.set(1,node.blink?.(t)??1,1);step.updateMatrix()
    node.m.multiplyMatrices(a.m,step.matrix);update(node,t)
   }
  }
@@ -270,7 +287,10 @@ export function life(scene,wakes,traffic={}){
  return t=>{
   const pos=traffic.host
   place(host,pos?.x??0,pos?.y??-40,pos?.z??0,pos?.yaw??0,pos?.scale??1,t)
-  market.forEach((a,i)=>place(a,3100+(i%2?3.45:-3.45),1.23,i<2?4.61:.46,-1.58,.92,.18*Math.sin(t+i)))
+  stallholders.forEach((a,i)=>{
+   const [x,z]=at(market,i%2?3.45:-3.45,i<2?4.61:.46)
+   place(a,x,1.23,z,-1.58-market[2],.92,.18*Math.sin(t+i))
+  })
   fleet.forEach((a,i)=>{
    const travel=traffic.distance??t*2.45
    if(i>=6){
@@ -283,7 +303,7 @@ export function life(scene,wakes,traffic={}){
    place(a,x,1.22,z,-heading,1,d)
   })
   walkers.forEach((a,i)=>{
-   const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
+   const side=i%2?1:-1,quay=i>=22,phase=i*2.13+t*(i>=30?4.87:quay?4.43:5.54)
    if(i>=42){
     const px=91+(i*8.12+side*t*.92+77000)%77
     const pz=axisZ(px)+side*(1.43+.24*(i%3))

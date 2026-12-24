@@ -1,3 +1,4 @@
+import {tranPhu} from './sites'
 import {ridePose} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
@@ -28,7 +29,7 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
  part(boat,box,wood,2.7,.87,.46,.04,.66,.04)
  part(boat,sphere,new T.MeshBasicMaterial({color:0xffaa45}),2.7,1.26,.46,.23,.32,.23)
  boat.rotation.y=-Math.atan(.36);boat.visible=false
- const axis=data.axis,walk=[[-18,-14.25],...axis,...data.roads.find(r=>r[0]==='35952560')[4].slice(1)]
+ const axis=data.axis,walk=[[-18,-14.25],...axis,...tranPhu.slice(1)]
  function roadZ(x){
   const i=walk.findIndex(p=>p[0]>=x),[a,b]=walk[Math.max(0,i-1)],[c,d]=walk[i]
   return b+(d-b)*(x-a)/(c-a||1)
@@ -40,7 +41,7 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
    return
   }
   $('auto').textContent=auto?'Tạm dừng':mode==='walk'?'Tự đi':'Đi thuyền'
-  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu đến Lê Lợi · Giữ W / S hoặc − / +':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
+  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu → Phúc Kiến → Chợ · Giữ W / S hoặc − / +':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
  }
  function enter(next){
   mode=next;auto=!!mode;held=0;keys.clear();drag=null;previous=undefined
@@ -61,7 +62,7 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
  $('boat').onclick=()=>enter('boat')
  $('exit').onclick=()=>go(mode==='cyclo'?4:mode==='walk'?0:2)
  $('auto').onclick=()=>{if(x>=limit())x=mode==='boat'?-13:-10;auto=!auto;if(auto&&mode==='boat'){pitch=-.12;yaw=-.14}label()}
- const limit=()=>mode==='boat'?37:280
+ const limit=()=>mode==='boat'?37:568.2
  for(const [id,sign] of [['back',-1],['forward',1]]){
   const btn=$(id)
   btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,mode==='boat'?-50:-17,limit())}
@@ -133,7 +134,15 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
   }else{
    camera.position.set(x,deck((x-2.465)*1.003)+1.55+.026*Math.sin(x*8),roadZ(x))
   }
-  camera.lookAt(camera.position.x+Math.cos(yaw),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(yaw))
+  let heading=yaw
+  if(mode==='walk'){
+   const toward=Math.min(568.2,x+3)
+   const tangent=Math.atan2(roadZ(toward)-roadZ(x-1),toward-x+1)
+   const gate=T.MathUtils.smoothstep(x,472,491)*(1-T.MathUtils.smoothstep(x,492,505))
+   const end=T.MathUtils.smoothstep(x,554,568)
+   heading+=tangent-.065-gate*1.18+end*1.64
+  }
+  camera.lookAt(camera.position.x+Math.cos(heading),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(heading))
  }
  return {tick,release,exit:()=>enter(''),active:()=>!!mode}
 }

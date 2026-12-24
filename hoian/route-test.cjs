@@ -8,16 +8,16 @@ const camera=new T.PerspectiveCamera(),scene=new T.Scene(),orbit={}
 const trip=journey(scene,camera,orbit,window,()=>trip.exit(),()=>{})
 let time=performance.now(),height=0
 elements.walk.onclick()
-for(let i=0;i<4200;i++){
+for(let i=0;i<8300;i++){
  const prev=camera.position.clone()
  trip.tick(time+=50)
  assert(camera.position.distanceTo(prev)<.12)
  height=Math.max(height,camera.position.y)
 }
-assert(height>4.6&&camera.position.x===280)
+assert(height>4.6&&camera.position.x===568.2)
 events.keydown({code:'KeyS',preventDefault(){}})
 trip.tick(time+=200)
-assert(camera.position.x<280)
+assert(camera.position.x<568.2)
 elements.boat.onclick()
 for(let i=0;i<820;i++){
  trip.tick(time+=50)

@@ -3,11 +3,15 @@ const js=require('esbuild').buildSync({stdin:{contents:"export * from './hoian/f
 const {floorAt,freeWalk,places,T}=Function('module',js+';return module.exports')({exports:{}})
 const data=require('./osm.json')
 for(const [,x,z] of places)assert(floorAt(x,z))
-for(const p of [[0,50],[27,61],[30.55,-16.35],[400,2],[2,-9]])assert.equal(floorAt(...p),null)
-for(const [id,,, ,line] of data.roads.filter(r=>['296134432','296134433','35952560','35952574','1281365649','1281365650'].includes(r[0]))){
+for(const p of [[0,50],[27,61],[30.55,-16.35],[670,2],[2,-9]])assert.equal(floorAt(...p),null)
+for(const [id,,, ,line] of data.roads.filter(r=>['296134432','296134433','35952560','35952581','485160142','35952574','1281365649','1281365650'].includes(r[0]))){
  for(let i=1;i<line.length;i++){
   const [x,z]=line[i-1],[u,v]=line[i]
-  for(let n=0;n<=100;n++)assert(floorAt(x+(u-x)*n/100,z+(v-z)*n/100),id+' blocked at '+n)
+  for(let n=0;n<=100;n++){
+   const px=x+(u-x)*n/100,pz=z+(v-z)*n/100
+   if(px>654.58)assert.equal(floorAt(px,pz),null) // last 42 cm at the study boundary
+   else assert(floorAt(px,pz),id+' blocked at '+n)
+  }
  }
 }
 const els={},events={}
@@ -80,3 +84,7 @@ assert(camera.position.y>6)
 els.house.onclick()
 assert(!walk.active())
 console.log('Both directions of stairs, upstairs, balcony and exit passed')
+for(const [[x,z],[u,v]] of [[[492.5,-42],[492.69,-45.59]],[[492.69,-45.59],[492,-52]],[[567.9,-49.45],[567.7,-45]],[[567.7,-45],[566.98,-37.1]],[[196.12,49.12],[196.1,55.1]]]){
+ for(let k=0;k<=100;k++)assert(floorAt(x+(u-x)*k/100,z+(v-z)*k/100),'entrance '+x+' '+z+' step '+k)
+}
+console.log('Fujian entrance, Tấn Ký frontage and market aisle passed')

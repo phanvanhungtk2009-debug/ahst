@@ -1,9 +1,11 @@
+import {photoMaps,photoFinish} from './photometry'
 import {limewash} from './materials'
 import {leaves} from './foliage'
 import * as T from 'three'
 
 export function lighting(scene,bulbs,sky,sun,hemi,night){
  const plaster=limewash()
+ const photos=photoMaps()
  const seen=new Set()
  scene.traverse(o=>{
   if(!o.isMesh||!o.material.isMeshStandardMaterial||seen.has(o.material))return
@@ -51,7 +53,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
       diffuseColor.rgb*=.66+.39*smoothstep(.22,.56,drip);
      }else if(diffuseColor.r>diffuseColor.g*1.37){
       float fibre=sin(111.*site.y+8.*wash(q*vec2(1.2,5.)));
-      if(abs(site.x-108.)>4.56||site.y>4.22||abs(streetZ+4.2)>.43)fibre=wash(q*vec2(68.,3.))*1.6-.8;
+      if(abs(site.x-196.13)>4.56||site.y>4.22||abs(site.z-55.55)>.43)fibre=wash(q*vec2(68.,3.))*1.6-.8;
       diffuseColor.rgb*=.93+.115*fibre+.22*stain;
      }
      if(site.x>88.&&site.x<196.&&site.z<100.&&site.y>1.3){
@@ -72,6 +74,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
    `).replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
     roughnessFactor=clamp(.78+.25*stucco.b-.22*patina-.18*(1.-smoothstep(1.2,1.48,site.y)),.43,.98);
+    // finish roughness
    `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     vec2 uvRelief=q*vec2(9.,13.);
@@ -96,6 +99,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     `}
    `)
    if(mat.name==="foliage")leaves(s)
+   if(mat.name==="surface")photoFinish(s,photos)
   }
  })
  const points=new T.BufferGeometry()
