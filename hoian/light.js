@@ -44,8 +44,10 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
     `:`
      float bridge=exp(-.011*pow(length(site.xz-vec2(2.4,-12.)),2.));
+     if(site.y<2.86)totalEmissiveRadiance+=night*bridge*vec3(.91,.76,.43)*diffuseColor.rgb*(.17+.75*pow(abs(cos((site.x-2.46)*.97)),6.));
+     if(site.y>6.83)totalEmissiveRadiance+=night*bridge*diffuseColor.rgb*vec3(.37,.62,1.2);
      float lamps=pow(.5+.5*cos((site.x+site.z)*1.71),3.)*exp(-.41*abs(site.y-3.2));
-     totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.035+.46*lamps+bridge*(.26+.56*lamps));
+     totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));
     `}
    `)
   }
@@ -63,16 +65,16 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
   gl_FragColor=vec4(tint,night*pow(max(0.,1.-2.*d),3.)*.37);
  }`})
  scene.add(new T.Points(points,haze))
- const key=new T.PointLight(0xff993d,0,17)
+ const key=new T.PointLight(0xffdeb0,0,17)
  key.position.set(2,4,-6);scene.add(key)
  const modes=document.querySelectorAll('aside button')
  function change(i){
   night.value=[0,.45,1][i]
   sun.color.setHex([0xffebc8,0xff9d58,0x9ab9ff][i])
-  sun.intensity=[2.35,2.1,.62][i]
+  sun.intensity=[2.35,2.1,.35][i]
   hemi.color.setHex([0xfffaff,0xffcad6,0x839cf9][i])
   hemi.groundColor.setHex([0xe4b992,0xdb8369,0x6f4454][i])
-  hemi.intensity=[1.63,1.19,.44][i];key.intensity=night.value*53
+  hemi.intensity=[1.63,1.19,.29][i];key.intensity=night.value*37
   scene.fog.color.setHex([0xffedce,0xef9877,0x101632][i])
   scene.background.copy(scene.fog.color)
   modes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))

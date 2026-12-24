@@ -1,3 +1,4 @@
+import {journey} from './journey'
 import {lighting} from './light'
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
@@ -15,7 +16,7 @@ void main(){
  float h=smoothstep(-.035,.44,a.y);
  vec3 day=mix(vec3(1.,.91,.77),vec3(.32,.69,.88),h);
  vec3 dusk=mix(vec3(1.,.56,.34),vec3(.36,.26,.5),h);
- vec3 dark=mix(vec3(.19,.18,.35),vec3(.018,.038,.14),h);
+ vec3 dark=mix(vec3(.115,.12,.21),vec3(.018,.038,.14),h);
  vec2 st=a.xz/(.3+max(0.,a.y))*112.;
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
  dark+=step(.994,star)*smoothstep(.0,.38,a.y)*max(0.,1.-length(fract(st)-.5)*3.)*.54;
@@ -37,20 +38,20 @@ const ink=sign.getContext('2d')
 ink.font='bold 74px serif';ink.fillStyle='#ffd37a';ink.textAlign='center'
 ink.fillText('橋  遠  來',256,74)
 const plaque=new T.Mesh(new T.PlaneGeometry(2.39,.46),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
-plaque.position.set(2.29,4.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
+plaque.position.set(2.29,5.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
 const shader=Reflector.ReflectorShader
 shader.fragmentShader='uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
 vec2 uv=vUv.xy/vUv.w;
 vec2 p=uv*vec2(66.,380.);
 float a=sin(p.y*2.+sin(p.x+tick)*2.+tick*1.5)+.53*sin(p.y*4.2+p.x*.52-tick*2.1)+.31*cos(p.y*8.+sin(p.x*2.)*4.+tick);
 uv+=vec2(.0016,.008)*a;
-vec2 blur=vec2(.00026,.004+.004*abs(a));
+vec2 blur=vec2(.0004,.007+.005*abs(a));
 vec4 base=texture2D(tDiffuse,uv)*.44;
 for(int j=1;j<=3;j++){
  vec2 offset=float(j)*blur;
  base+=(texture2D(tDiffuse,uv+offset)+texture2D(tDiffuse,uv-offset))*(.13-.01833*float(j));
 }
-`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.027,.123,.098),vec3(.002,.005,.019),night)*(1.+a*.09),base.rgb*vec3(.83,.86,.89),.58+.19*night)')
+`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.027,.123,.098),vec3(.0008,.0017,.005),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(.83,.65,.43),night),.58+.19*night)')
 const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:768,textureHeight:512})
 river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
@@ -64,19 +65,20 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
 const views=[
- ['Chùa Cầu',3,3.08,9,2.4,3.55,-13],
+ ['Chùa Cầu',3,2.01,8.25,2.4,3.94,-13],
  ['Trần Phú',21,2.91,-11.84,67,3.35,-8.95],
  ['Sông Hoài',15,3.7,59,52,3.35,54],
  ['Toàn cảnh',33,92,146,8,0,9]]
 let current=0
+const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1)
 function go(i){
- current=i;const [name,x,y,z,u,v,w]=views[i]
+ trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  orbit.update()
  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
 }
 views.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
-onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();go(current)}
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(!trip.active())go(current)}
 onresize()
-r.setAnimationLoop(t=>{river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{trip.tick(t);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
