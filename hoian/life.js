@@ -6,10 +6,10 @@ export function riverPath(a){
  const x=-5+38*Math.cos(a),z=47+.36*x+5.3*Math.sin(a)
  return [x,z,-Math.atan2(-13.68*Math.sin(a)+5.3*Math.cos(a),-38*Math.sin(a))]
 }
-export function life(scene){
+export function life(scene,wakes){
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,16),rod=new T.CylinderGeometry(.5,.5,1,8)
  const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
- const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xc35533,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
+ const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xbe3864,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
  function actor(){
   let a={m:new T.Matrix4(),joints:[]};actors.push(a);return a
  }
@@ -30,6 +30,29 @@ export function life(scene){
   piece(a,ball,tan,.018,hip+.814,0,.227,.296,.228)
   piece(a,ball,0x241912,-.015,hip+.88,0,.255,.213,.249)
   piece(a,ball,tan,.129,hip+.79,0,.048,.057,.05)
+  // Facial features, embroidered tunics, shoulder straps and bags
+  const dress=!seated&&!row&&i%4===1
+  for(const j of [-1,1]){
+   piece(a,ball,tan,.009,hip+.811,j*.111,.054,.081,.035)
+   piece(a,ball,ink,.121,hip+.836,j*.044,.014,.019,.022)
+   piece(a,box,0x38241e,.119,hip+.86,j*.044,.009,.009,.04)
+   piece(a,ball,shirt,0,hip+.511,j*.148,.271,.225,.165)
+   if(dress){
+    piece(a,ball,shirt,j*.113,hip-.075,0,.105,.75,.4,-j*.093)
+    for(let k=0;k<6;k++)piece(a,ball,0xf8cc85,j*.167,hip+.12+k*.068,.073*Math.sin(k),.023,.034,.028)
+   }
+  }
+  piece(a,ball,0x853932,.118,hip+.756,0,.019,.013,.071)
+  piece(a,rod,shirt,0,hip+.62,0,.191,.065,.19)
+  if(!seated&&!row&&i%4===2){
+   piece(a,ball,0x51362b,-.157,hip+.29,0,.208,.48,.368)
+   piece(a,box,0x9a6b47,-.246,hip+.236,0,.06,.174,.27)
+   for(const j of [-1,1])piece(a,box,wood,.094,hip+.418,j*.143,.056,.371,.042,.11)
+  }
+  if(i%5===0){
+   for(let k=0;k<5;k++)for(let f=-2;f<=2;f++)
+    piece(a,box,0xf5b986,.146,hip+.19+.071*k,f*.058,.012,.018,.025)
+  }
   if(row||i%5===0)piece(a,hat,0xd7b673,.015,hip+1.024,0,1,1,1)
   else if(i%3===0)piece(a,ball,0x271a16,-.12,hip+.74,0,.14,.25,.15)
   for(const j of [-1,1]){
@@ -114,14 +137,15 @@ export function life(scene){
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
-   const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-3.5+side*.73:
+   const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-1.6+side*.47:
     -12.27+(x-11.56)*(x<11.56?.077:.056)+side*(.7+.13*(i%3))
    const ground=quay?1.22:deck((x-2.465)*1.003)
    place(a,x,ground+.032*Math.abs(Math.sin(phase)),z,(side<0?Math.PI:0)-(quay?.37:.06),.91+.024*(i%5),phase)
   })
-  vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,24.28+i*3,-2.05,.93,.21*Math.sin(t+i)))
+  vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,27.78+i*3,-2.05,.93,.21*Math.sin(t+i)))
   boats.forEach((a,i)=>{
    const [x,z,yaw]=along(i/boats.length+t/158)
+   wakes?.[i].set(x,z,Math.cos(yaw),-Math.sin(yaw))
    place(a,x,.028*Math.sin(t*1.9+i),z,yaw,1,t*2+i,.027*Math.sin(t+i))
   })
   for(const {items,mesh} of shapes.values()){

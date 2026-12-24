@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict')
+const js=require('esbuild').buildSync({stdin:{contents:"export * from './hoian/free'; export {places} from './hoian/map';export * as T from 'three'",resolveDir:process.cwd()},bundle:true,write:false,format:'cjs'}).outputFiles[0].text
+const {floorAt,freeWalk,places,T}=Function('module',js+';return module.exports')({exports:{}})
+const data=require('./osm.json')
+for(const [,x,z] of places)assert(floorAt(x,z))
+for(const p of [[0,50],[27,61],[30.55,-16.35],[400,2],[2,-9]])assert.equal(floorAt(...p),null)
+for(const [id,,, ,line] of data.roads.filter(r=>['296134432','296134433','35952560','35952574','1281365649','1281365650'].includes(r[0]))){
+ for(let i=1;i<line.length;i++){
+  const [x,z]=line[i-1],[u,v]=line[i]
+  for(let n=0;n<=100;n++)assert(floorAt(x+(u-x)*n/100,z+(v-z)*n/100),id+' blocked at '+n)
+ }
+}
+const els={},events={}
+global.document={body:{classList:{add(){},remove(){}}},getElementById:id=>els[id]??={setAttribute(){},firstChild:{style:{}}},querySelector:()=>null,querySelectorAll:()=>[]}
+global.window={addEventListener:(k,v)=>events[k]=v}
+const camera=new T.PerspectiveCamera(),orbit={}
+const walk=freeWalk(camera,orbit,window,{exit(){}},()=>walk.stop())
+const press=code=>events.keydown({code,preventDefault(){}})
+walk.start()
+let now=performance.now(),highest=0
+press('KeyW')
+for(let i=0;i<180;i++){walk.tick(now+=50);highest=Math.max(highest,camera.position.y)}
+assert(highest>4.5&&camera.position.x>14)
+events.keyup({code:'KeyW'})
+walk.start(12,23,Math.PI/2)
+press('KeyW')
+for(let i=0;i<150;i++)walk.tick(now+=50)
+assert(camera.position.z>25&&camera.position.z<33)
+events.keyup({code:'KeyW'})
+els.stick.getBoundingClientRect=()=>({width:90,height:90,left:0,top:0})
+els.stick.setPointerCapture=()=>{}
+els.stick.onpointerdown({clientX:45,clientY:90})
+const prev=camera.position.z
+for(let i=0;i<10;i++)walk.tick(now+=50)
+assert(camera.position.z<prev-1)
+walk.stop();assert(orbit.enabled)
+console.log('Pass: map locations, bridges, quay, walking, bank collision and touch movement')

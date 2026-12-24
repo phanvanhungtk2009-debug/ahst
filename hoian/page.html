@@ -14,6 +14,26 @@ nav{margin:7px auto}#hint{font-size:13px;text-shadow:0 1px 5px black}
 dialog{max-width:min(360px,80vw);padding:22px;color:#ffedc6;background:#182e29;border:1px solid #e9c681;border-radius:20px}dialog::backdrop{background:#0e111888}dialog input{display:block;width:100%;box-sizing:border-box;margin:14px auto;padding:13px;border-radius:9px;border:0;font-size:16px}dialog p{font-size:13px}#send{background:#ffce80;color:#312513}
 @media(max-width:570px){.extras{top:54px}.extras button{font-size:12px;padding:6px 9px}header h1{font-size:29px}aside{top:96px}#hint{display:block;overflow-wrap:anywhere;margin:auto;max-width:90vw}}
 @media(max-height:510px){.extras{top:58px;right:3%}header{padding:10px 3%}}
-</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  0.4</small><h1>Hội An</h1><div class="extras"><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button></aside><footer><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
+#stick,#locate{display:none;position:fixed;z-index:2;touch-action:none;padding:0;border:1px solid #ffdb98;overflow:hidden;box-shadow:0 2px 10px #0004}
+.roam #stick,.roam #locate{display:grid;place-items:center}
+.roam #spots,.roam #walk,.roam #boat,.roam #float{display:none}
+.roam #free:after{content:" · Thoát"}
+#stick{left:4vw;bottom:8vh;width:92px;height:92px;border-radius:50%;background:#15322bb3}
+#stick span{width:38px;height:38px;border-radius:50%;background:#ffdb98}
+#locate{right:3vw;bottom:9vh;width:178px;height:134px;border-radius:15px}
+#atlas{width:min(540px,86vw);max-width:none;box-sizing:border-box;padding:16px;max-height:92dvh}
+#atlas canvas,#locate canvas{position:static;width:100%;height:auto}
+#atlas canvas{border-radius:10px;display:block}
+#atlas button{padding:9px 12px;font-size:13px}
+#atlas #closemap{float:right}#atlas h2{font:22px Georgia;margin:4px 0 12px}
+#places{display:flex;justify-content:space-between;margin:8px 0}
+#visit{background:#ffcf7a;color:#231a0e}#atlas small{letter-spacing:0;font-size:11px;font-weight:400;display:block;margin:9px 0}
+@media(max-width:600px){.extras{top:58px}.extras button{font-size:11px;padding:6px}header h1{font-size:24px}#locate{width:125px;height:94px;bottom:142px}#stick{bottom:142px}#trips button{padding:9px 2.2vw;font-size:12px}#atlas{width:95vw}#atlas button{font-size:12px;padding:8px}#hint{max-width:82vw}}
+@media(max-height:510px){#locate{width:116px;height:87px;bottom:72px}#stick{bottom:72px}.roam #spots{display:none!important}}
+#atlas #fullmap{width:min(100%,max(240px,calc((90dvh - 256px)*1.44)));margin:auto;cursor:pointer}
+#atlas p{font-size:13px;line-height:1.4;margin:7px 0}
+@media(max-width:460px){#trips{gap:3px}#trips button{padding:10px 1.55vw;font-size:3.12vw}#hint{max-width:86vw}.extras button{padding:6px;font-size:10px}}
+</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  0.5</small><h1>Hội An</h1><div class="extras"><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button></aside><footer><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
 <div id="controls" hidden><button id="exit">↩ Trở về</button><button id="back" aria-label="Lùi">−</button><button id="auto"></button><button id="forward" aria-label="Tiến">+</button></div>
-<div id="trips"><button id="walk">Đi bộ</button><button id="boat">Ngồi thuyền</button><button id="float">Thả hoa đăng</button></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer><dialog id="wish"><form method="dialog"><label for="message">Gửi điều ước theo dòng Hoài</label><input id="message" maxlength="80" placeholder="Viết điều ước (không bắt buộc)" autocomplete="off"><p>Điều ước chỉ hiển thị trên màn hình của bạn.</p><button type="button" id="send">Thả hoa đăng</button><button>Đóng</button></form></dialog><script>APP_HERE</script></body></html>
+<div id="trips"><button id="free">Tự do</button><button id="walk">Đi theo tuyến</button><button id="boat">Ngồi thuyền</button><button id="float">Thả hoa đăng</button></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer><dialog id="wish"><form method="dialog"><label for="message">Gửi điều ước theo dòng Hoài</label><input id="message" maxlength="80" placeholder="Viết điều ước (không bắt buộc)" autocomplete="off"><p>Điều ước chỉ hiển thị trên màn hình của bạn.</p><button type="button" id="send">Thả hoa đăng</button><button>Đóng</button></form></dialog><button id="stick" aria-label="Cần điều khiển"><span></span></button><button id="locate" aria-label="Mở bản đồ"><canvas id="mini" width="360" height="270"></canvas></button>
+<dialog id="atlas"><button id="closemap">Đóng ×</button><h2>Bản đồ phố cổ</h2><canvas id="fullmap" width="1030" height="716"></canvas><small>➤ Vị trí và hướng nhìn trong mô hình · © OpenStreetMap contributors</small><div id="places"></div><p id="note"></p><button id="visit"></button><button id="listen">Nghe thử</button><small>Giọng đọc thử nghiệm có thể phát âm chưa chuẩn.</small></dialog><script>APP_HERE</script></body></html>

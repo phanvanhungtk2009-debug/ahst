@@ -1,7 +1,7 @@
-# Hội An 3D 0.4
+# Hội An 3D 0.5
 
 [Tham quan](https://danang-dragon-3d.vercel.app/hoian/). Chọn một trong bốn góc máy rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 0.4 mở vào ban đêm. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 0.5 mở vào ban đêm. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -14,7 +14,7 @@ Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiề
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.4.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.5.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
@@ -35,3 +35,13 @@ Bật tiếng để nghe hai lớp âm thanh do Sound tạo cho mô hình, gồm
 Khi thả hoa đăng có thể nhập tối đa 80 ký tự. Trình duyệt chỉ hiện lời ước tạm thời trên máy của người xem. Ứng dụng không gửi nội dung này lên máy chủ.
 
 Chạy node hoian/life-test.cjs để kiểm tra tuyến thuyền, khoảng cách tới đường bờ và chuyển động. Chạy node hoian/test3.cjs với Chromium để thử giao diện, âm thanh, thả đèn và màn hình dọc.
+
+## Tự do và bản đồ 0.5
+
+Chọn Tự do để rời tuyến tự động. Dùng WASD, các phím mũi tên hoặc cần điều khiển. Kéo để nhìn quanh. Esc hoặc nút Thoát đưa bạn về góc Chùa Cầu. Nút Đi theo tuyến vẫn chạy hành trình cũ. Giới hạn di chuyển áp dụng cho khối nhà chính, quầy hàng, một số thân cây, mép nước và cầu. Đồ trang trí, người, xe và các vật nhỏ không có va chạm đầy đủ.
+
+Bản đồ nhỏ hướng bắc lên trên. Mũi tên xanh chỉ vị trí camera và hướng nhìn trong mô hình, không đọc GPS. Mở Bản đồ để xem toàn khu, chọn điểm đỏ hoặc tên điểm, đọc thông tin, nghe thử hoặc chuyển đến điểm đó trong chế độ tự do. Ba đoạn tiếng Việt do Sound tạo với cùng một giọng tổng hợp là bản thử, có chỗ phát âm chưa chuẩn.
+
+Hình ảnh tham chiếu bổ sung gồm Trần Phú, Nguyễn Thị Minh Khai, Nguyễn Thái Học và người bán hàng ở chợ. Các hiên, gian hàng quần áo, cửa chớp, trang phục, tán cây và hoa giấy được dựng cách điệu theo ảnh. Vật liệu và vệt sóng sau thuyền được tính trên web. Không dùng ảnh gốc làm tài nguyên công khai.
+
+Chạy node hoian/free-test.cjs để kiểm tra di chuyển, và node hoian/test5.cjs với máy chủ cổng 8098 để kiểm tra bản đồ, thuyết minh, chuyển điểm và màn hình dọc.

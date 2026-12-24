@@ -1,3 +1,5 @@
+import {mapUI} from './map'
+import {freeWalk} from './free'
 import {life} from './life'
 import {experience} from './experience'
 import {journey} from './journey'
@@ -42,23 +44,37 @@ ink.fillText('橋  遠  來',256,74)
 const plaque=new T.Mesh(new T.PlaneGeometry(2.39,.46),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
 plaque.position.set(2.29,5.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
 const shader=Reflector.ReflectorShader
-shader.fragmentShader='uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
+const wakes=Array.from({length:7},()=>new T.Vector4())
+shader.vertexShader='varying vec2 riverXZ;\n'+shader.vertexShader.replace('vUv = textureMatrix','riverXZ=(modelMatrix*vec4(position,1.)).xz; vUv = textureMatrix')
+shader.fragmentShader='varying vec2 riverXZ;uniform vec4 wakes[7];uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
 vec2 uv=vUv.xy/vUv.w;
 vec2 p=uv*vec2(66.,380.);
 float a=sin(p.y*2.+sin(p.x+tick)*2.+tick*1.5)+.53*sin(p.y*4.2+p.x*.52-tick*2.1)+.31*cos(p.y*8.+sin(p.x*2.)*4.+tick);
-uv+=vec2(.0016,.008)*a;
+float foam=0.;
+for(int k=0;k<7;k++){
+ vec2 delta=riverXZ-wakes[k].xy,dir=wakes[k].zw;
+ float behind=-dot(delta,dir);
+ if(behind>1.3&&behind<10.){
+  float lateral=abs(dot(delta,vec2(-dir.y,dir.x)));
+  float crest=lateral-.32-.23*behind;
+  float strength=(1.-smoothstep(3.,10.,behind))*smoothstep(1.3,3.,behind);
+  foam+=strength*exp(-abs(crest)*4.)*(.65+.35*sin(crest*19.+tick*4.+a));
+ }
+}
+uv+=vec2(.0016,.008)*(a+foam*2.);
 vec2 blur=vec2(.0004,.007+.005*abs(a));
 vec4 base=texture2D(tDiffuse,uv)*.44;
+base.rgb+=foam*mix(vec3(.21,.25,.19),vec3(.035,.059,.065),night);
 for(int j=1;j<=3;j++){
  vec2 offset=float(j)*blur;
  base+=(texture2D(tDiffuse,uv+offset)+texture2D(tDiffuse,uv-offset))*(.13-.01833*float(j));
 }
 `).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.233,.13,.046),vec3(.0008,.0017,.005),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(.83,.65,.43),night),.58+.19*night)')
 const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:768,textureHeight:512})
-river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
+river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const updateLife=life(scene)
+const updateLife=life(scene,wakes)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
 const lastView=new T.Matrix4(),lastProjection=new T.Matrix4()
@@ -74,10 +90,10 @@ const views=[
  ['Sông Hoài',16,3.44,64,42,2.68,51],
  ['Toàn cảnh',33,92,146,8,0,9]]
 let current=0
-let extras
+let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1)
 function go(i){
- extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  orbit.update()
@@ -85,6 +101,8 @@ function go(i){
 }
 views.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
 extras=experience(scene,camera,orbit,trip,go)
+free=freeWalk(camera,orbit,r.domElement,trip,go)
+const updateMap=mapUI(camera,free)
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled)go(current)}
 onresize()
-r.setAnimationLoop(t=>{trip.tick(t);extras.tick(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{if(!document.getElementById("atlas").open){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})

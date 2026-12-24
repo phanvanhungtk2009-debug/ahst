@@ -13,6 +13,7 @@ export function town(scene){
  const wood=0x602e20,red=0x99392a,black=0x372321,mortar=0xd3ba96,gold=0xe7ad4a
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
+ const leaf=new T.OctahedronGeometry(.5),crown=new T.IcosahedronGeometry(.5,0)
  const gable=new T.BufferGeometry()
  gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
  const batches=new Map(),root=new T.Object3D(),tmp=new T.Object3D()
@@ -29,15 +30,16 @@ export function town(scene){
   batches.get(box).push([tmp.matrix.clone().premultiply(root.matrix),c])
  }
  function lantern(x,y,z,c){
-  put(x,y,z,.47,.58,.47,c,0,0,silk)
+  put(x,y,z,.39,.52,.39,c,0,0,silk)
   light(x,y,z,c)
   put(x,y,z,.14,.6,.14,gold,0,0,pole)
   put(x,y-.39,z,.045,.19,.045,red)
  }
  function flowers(x,y,z){
-  for(let i=0;i<16;i++){
-   const v=Math.sin(i*8)
-   put(x+Math.cos(i*4)*.83,y+v*.25,z+Math.cos(i)*.28,.57,.39,.52,i%3?0x40582d:0xb83766,0,0,ball)
+  for(let i=0;i<38;i++){
+   const u=x+Math.cos(i*4)*.74,v=y+Math.sin(i*8)*.23,w=z+Math.cos(i)*.21
+   put(u,v,w,.44,.21,.27,i%2?0x325c29:0x5c7836,i,i*.51,leaf,i)
+   if(i%3===0)for(let f=0;f<3;f++)put(u+.068*Math.sin(f*2),v+.085*Math.cos(f*2),w+.13,.125,.129,.126,[0xd6206b,0xf2478b,0xff76a2][f],i,f,leaf)
   }
  }
  function festoon(a,b,n,sag){
@@ -226,7 +228,7 @@ export function town(scene){
  }
  // Stalls along the quay
  for(let n=0;n<4;n++){
-  frame(14+n*6,25+n*3,.48)
+  frame(14+n*6,28.5+n*3,.48)
   for(const j of [-1,1])put(j*1.39,2.55,0,.087,2.72,.087,wood)
   put(0,3.79,.17,3.42,.094,2.41,n%2?0x425860:0x9c6943,.19)
   put(0,1.92,.16,2.89,.11,1.18,wood)
@@ -235,6 +237,31 @@ export function town(scene){
    for(let k=0;k<14;k++)put(j+.33*Math.sin(k*2.3),2.16+.08*Math.sin(k*3),.18+.29*Math.cos(k*1.3),.17,.19,.17,[0xe18c23,0x789740,0xa53525][j+1],0,0,ball)
   }
   lantern(0,3.25,.72,0xffbd76)
+ }
+ // Low tiled porches, street-level textiles and shutters
+ for(const [x,z,ang,wall] of [[-18,-18.8,.057,0xa6b9b1],[-26,-19.1,.057,0xe8c36e],[40,-15.12,.055,0xd8b05a],[50,-13.5,.055,0x9eaaa1],[57,-5.96,3.2,0xe4b952]]){
+  frame(x,z,ang)
+  put(0,2.96,0,7.54,3.54,.24,wall)
+  put(0,2.67,.155,3.96,2.89,.09,0x291f1c)
+  put(0,4.46,.66,7.8,.21,1.84,wood,.42)
+  for(let q=-24;q<=24;q++)put(q*.16,4.61,.66,.132,.155,1.93,tile[(q+25)%5],.42,0,box)
+  for(const j of [-1,1]){
+   put(j*2.84,2.88,.18,1.07,1.73,.1,0x203c38)
+   for(let k=0;k<9;k++)put(j*2.84,2.14+k*.18,.27,1,.068,.08,0x42605a,.43)
+   put(j*2.14,2.7,1.25,.18,2.94,.18,black)
+   lantern(j*1.69,3.66,1.3,0xffd7a2)
+   put(j*2.85,1.53,1,.62,.64,.62,0x995233,0,0,pole)
+   flowers(j*2.85,2.06,1)
+   for(let k=0;k<5;k++)flowers(j*(3.42-.54*k),4.6+.26*Math.sin(k),1.56)
+   for(let k=0;k<3;k++){
+    const u=j*(.78+.44*k),c=[0xcf4232,0xeac555,0x388478,0xcf6381][(k+Math.abs(x))%4]
+    put(u,2.55,.68,.34,.72,.18,c)
+    put(u,2.84,.68,.52,.18,.16,c)
+    put(u,2.21,.68,.42,.35,.19,c)
+    for(let q=0;q<4;q++)put(u,2.16+.18*q,.782,.28,.03,.014,mortar)
+   }
+   put(j*1.26,2.98,.68,1.41,.05,.05,wood)
+  }
  }
  // Lantern garlands over the east-west pedestrian street
  for(let x of [26,35,47,66,77]){
@@ -408,10 +435,29 @@ export function town(scene){
   light(x,.18,z,0xff9227)
   for(let j of [-1,1])put(x,.13,z+j*.14,.28,.17,.048,0xe45132,j*.54)
  }
- for(let [x,z] of [[-8,17],[13,11],[18,20],[-6,3],[14,-20],[-14,21],[30,32],[39,40],[-27,20],[-55,10],[79,55]]){
+ // A separate seed keeps the canopy independent of the building generation.
+ const streetTrees=[[-8,17],[13,11],[18,20],[-8,3],[14,-20],[-14,21],[30,32],[39,40],[-27,20],[-55,10],[79,55],[19,-7.6],[37,-14.7],[53,-6.3],[68,-12.1],[-25,-18.2],[-45,-12],[87,-4.7],[8,15]]
+ for(const [x,z] of streetTrees){
   frame(x,z)
-  put(0,3.6,0,.37,5,.4,wood,0,0,pole)
-  for(let k=0;k<23;k++)put(rand()*6-3,5+rand()*2,rand()*5-2.5,2+rand()*2,2.5,3,pick([0x56632d,0x405627,0x82923e,0x315137]),0,0,ball)
+  const trunk=0x46382b
+  const top=[.22,4.81+rand()*1.25,-.09]
+  beam([0,1.2,0],[-.08,2.96,.09],.39,trunk)
+  beam([-.08,2.88,.09],top,.33,trunk)
+  for(let q=0;q<7;q++){
+   const a=q*2.4,u=Math.cos(a),v=Math.sin(a)
+   beam([0,1.95,0],[u*.68,1.21,v*.68],.16,trunk)
+   const fork=[u*1.37,top[1]+rand()*.7,v*1.37]
+   beam([.1,top[1]-1.32,0],fork,.154,trunk)
+   for(let j=0;j<3;j++){
+    const cx=u*(1.6+j*.52)+rand()-.5,cz=v*(1.6+j*.52)+rand()-.5,cy=top[1]+1.9-j*.54+rand()
+    beam(fork,[cx,cy,cz],.068,trunk)
+    put(cx,cy,cz,2.18,1.38,2.06,pick([0x364624,0x465926,0x37532b]),0,0,crown)
+    for(let n=0;n<54;n++){
+     const h=rand()*2-1,t=n*2.4,r=Math.sqrt(1-h*h)*(1+rand()*.36)
+     put(cx+r*Math.cos(t),cy+h*.92,cz+r*Math.sin(t),.36+rand()*.34,.18,.34,pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d]),h*.56,t,leaf,t)
+    }
+   }
+  }
  }
  for(let i=-3;i<=2;i++){
   frame(i*14,70+i*4,.31)

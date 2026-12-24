@@ -28,6 +28,20 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     vec2 q=abs(normalize(cross(dFdx(site),dFdy(site))).y)>.65?site.xz:vec2(site.x+site.z,site.y);
     float patina=wash(q*2.)*.55+wash(q*9.)*.33+.12*grain(floor(q*85.));
     diffuseColor.rgb*=.68+.54*patina;
+    if(site.y>1.25&&site.y<8.9){
+     float stain=wash(q*1.7+wash(q*6.1)*.52)*.73+patina*.27;
+     float lime=smoothstep(.64,.74,stain);
+     if(diffuseColor.r>.41&&diffuseColor.g>.21){
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.27),lime*.67);
+      diffuseColor.rgb*=.84+.19*smoothstep(.2,.56,stain);
+     }else if(diffuseColor.r>diffuseColor.g*1.37){
+      float fibre=sin(93.*q.x+8.*wash(q*vec2(3.,1.)));
+      diffuseColor.rgb*=.86+.17*fibre+.22*stain;
+     }
+     if(site.y>4.2&&abs(normalize(cross(dFdx(site),dFdy(site))).y)>.57){
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.091,.025),smoothstep(.55,.72,stain)*.68);
+     }
+    }
     if(site.y<2.13)diffuseColor.rgb*=mix(vec3(.37,.47,.31),vec3(1.),smoothstep(.96,1.99,site.y+.83*patina));
     if(site.y>1.18&&site.y<1.25){
      vec2 tile=site.xz*vec2(1.22,2.3);
