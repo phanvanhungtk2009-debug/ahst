@@ -77,5 +77,8 @@ export const stories=[
   'xin chào|An ơi|chào bạn|bạn là ai|hướng dẫn viên tên gì|có thể làm gì|cách nghe thuyết minh|bật tiếng việt|bạn tên gì'] ,
  ['Món ăn phố Hội',16,null,
  'Bạn có thể tìm hiểu cao lầu, cơm gà và bánh bao bánh vạc. Cao lầu thường có sợi mì dày, thịt xá xíu, rau sống và ít nước xốt. Ở chợ 3D hiện mới có dãy hàng trái cây.',
- 'ăn gì ở Hội An|đặc sản|nên ăn gì|cao lầu là gì|món gì nổi tiếng|món ăn|cơm gà|ẩm thực|đặc sản Hội An|chợ có gì ăn|bánh vạc']
+ 'ăn gì ở Hội An|đặc sản|nên ăn gì|cao lầu là gì|món gì nổi tiếng|món ăn|cơm gà|ẩm thực|đặc sản Hội An|chợ có gì ăn|bánh vạc'],
+ ['Bến Bạch Đằng',17,null,
+  'Đây là góc phố Bạch Đằng ven sông Hoài, được dựng theo phối cảnh hoàng hôn. Bạn có thể chọn Dạo bến để đi sát dãy nhà vàng, Ngồi thuyền để nhìn lên ban công hoặc So ảnh mẫu để đối chiếu với ảnh Firefly.',
+  'Bạch Đằng|Bến Bạch Đằng ở đâu|đường Bạch Đằng|so ảnh mẫu|ảnh Firefly|ngắm hoàng hôn ở đâu|cách dạo bến|dạo bến|bến thuyền mới|xem ảnh mẫu|hoàng hôn trên sông Hoài|dạo bờ sông']
 ]

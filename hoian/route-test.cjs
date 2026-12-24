@@ -57,3 +57,22 @@ assert(camera.position.distanceTo(stopped)>.4)
 elements.exit.onclick()
 assert(orbit.enabled&&camera.fov===48)
 console.log('Cyclo lap, pause, resume and dismount passed')
+
+const dockCamera=new T.PerspectiveCamera()
+const dockScene=new T.Scene()
+let exitView
+const dock=journey(dockScene,dockCamera,orbit,window,i=>{exitView=i;dock.exit()},()=>{},{distance:0,quay:true})
+elements.boat.onclick()
+time=performance.now()
+for(let i=0;i<1050;i++){
+ dock.tick(time+=50)
+ const {x,z}=dockCamera.position
+ assert(x>283&&x<359)
+ assert(Math.abs(z-108.99-(x-280.14)*7.49/88.13-10.79)<.05)
+}
+elements.float.onclick()
+dock.tick(time+=100)
+assert(dockScene.children.at(-1).position.z>116)
+elements.exit.onclick()
+assert.equal(exitView,17)
+console.log('Bạch Đằng evening ride, lantern and landing passed')

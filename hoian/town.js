@@ -1,3 +1,4 @@
+import {waterfront,silkProfile,sampan} from './waterfront'
 import {bridgeDetail} from './carving'
 import {studies} from './heritage'
 import {blade} from './foliage'
@@ -547,10 +548,14 @@ export function town(scene){
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
  oldtown({frame,put,beam,pole,ball,box,leaf:foliage,silk,glass,light,gable})
  studies({frame,put,beam,pole,ball,leaf:foliage,glass,lantern})
+ const shade=silkProfile()
+ const kit={frame,put,beam,light,foliage,glass,pole,ball,gable,box,shade}
+ waterfront(kit)
+ sampan(kit)
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   if(geo===foliage)material.side=T.DoubleSide
-  material.name=geo===foliage?"foliage":geo===silk?'silk':geo===glass?'glass':'surface'
+  material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
   const cells=new Map()
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/65)+","+Math.floor(e[14]/65);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){

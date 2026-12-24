@@ -1,3 +1,4 @@
+import {bank,along} from './waterfront'
 import {tranPhu} from './sites'
 import {ridePose} from './cycle'
 import * as T from 'three'
@@ -7,6 +8,7 @@ import data from './osm.json'
 export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0}){
  const $=id=>document.getElementById(id)
  const clamp=T.MathUtils.clamp,keys=new Set()
+ let quayBoat=false
  let mode='',x=-10,yaw=0,pitch=0,auto=false,held=0,drag=null,previous,elapsed=0,serial=0
  const boat=new T.Group(),floating=[]
  scene.add(boat)
@@ -41,12 +43,15 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
    return
   }
   $('auto').textContent=auto?'Tạm dừng':mode==='walk'?'Tự đi':'Đi thuyền'
-  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu → Phúc Kiến → Chợ · Giữ W / S hoặc − / +':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
+  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu → Phúc Kiến → Chợ · Giữ W / S hoặc − / +':quayBoat?'Bến Bạch Đằng · Kéo để ngắm phố ven sông':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
  }
  function enter(next){
+  quayBoat=next==='boat'&&traffic.quay===true
+  boat.rotation.y=quayBoat?-bank[2]:-Math.atan(.36)
   mode=next;auto=!!mode;held=0;keys.clear();drag=null;previous=undefined
   yaw=mode==='boat'?-.14:.06;pitch=mode==='boat'?-.12:-.025
-  x=mode==='boat'?-13:-10
+  x=mode==='boat'?(quayBoat?5:-13):-10
+  if(quayBoat){yaw=-.76;pitch=.07}
   orbit.enabled=!mode;boat.visible=mode==='boat';camera.fov=mode?68:48;camera.updateProjectionMatrix()
   $('controls').hidden=!mode;$('spots').hidden=!!mode
   if(mode==='cyclo'){yaw=-.29;pitch=-.12;camera.fov=83;camera.updateProjectionMatrix()}
@@ -60,12 +65,12 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
  $('cyclo').onclick=()=>mode==='cyclo'?go(4):enter('cyclo')
  $('walk').onclick=()=>enter('walk')
  $('boat').onclick=()=>enter('boat')
- $('exit').onclick=()=>go(mode==='cyclo'?4:mode==='walk'?0:2)
- $('auto').onclick=()=>{if(x>=limit())x=mode==='boat'?-13:-10;auto=!auto;if(auto&&mode==='boat'){pitch=-.12;yaw=-.14}label()}
- const limit=()=>mode==='boat'?37:568.2
+ $('exit').onclick=()=>go(mode==='cyclo'?4:mode==='walk'?0:quayBoat?17:2)
+ $('auto').onclick=()=>{if(x>=limit())x=quayBoat?5:mode==='boat'?-13:-10;auto=!auto;if(auto&&mode==='boat'){pitch=quayBoat?.07:-.12;yaw=quayBoat?-.76:-.14}label()}
+ const limit=()=>quayBoat?78:mode==='boat'?37:568.2
  for(const [id,sign] of [['back',-1],['forward',1]]){
   const btn=$(id)
-  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,mode==='boat'?-50:-17,limit())}
+  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,quayBoat?2:mode==='boat'?-50:-17,limit())}
   btn.onlostpointercapture=()=>held=0
  }
  window.addEventListener('keydown',e=>{
@@ -125,12 +130,13 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
    camera.lookAt(camera.position.x+Math.cos(heading+yaw),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(heading+yaw))
    return
   }
-  x=clamp(x+drive*dt*(auto?1.46:3.25),mode==='boat'?-50:-17,limit())
+  x=clamp(x+drive*dt*(auto?1.46:3.25),quayBoat?2:mode==='boat'?-50:-17,limit())
   if(x===limit()&&auto){auto=false;label()}
   if(mode==='boat'){
-   boat.position.set(x,.045*Math.sin(1.6*elapsed),59+.36*x)
+   const [u,v]=quayBoat?along(x,10.75):[x,59+.36*x]
+   boat.position.set(u,.045*Math.sin(1.6*elapsed),v)
    boat.rotation.x=.017*Math.sin(1.43*elapsed)
-   camera.position.set(x,1.49+boat.position.y,boat.position.z)
+   camera.position.set(boat.position.x,1.49+boat.position.y,boat.position.z)
   }else{
    camera.position.set(x,deck((x-2.465)*1.003)+1.55+.026*Math.sin(x*8),roadZ(x))
   }

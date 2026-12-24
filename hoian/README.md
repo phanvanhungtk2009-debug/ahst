@@ -1,12 +1,25 @@
-# Hội An 3D 1.1
+# Hội An 3D 1.2
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
 
+## Bến Bạch Đằng lúc hoàng hôn
+
+Trang mở ở bờ bắc sông Hoài. Dãy chín nhà, đèn lồng, hoa giấy và chiếc thuyền gỗ là các vật thể trong cảnh WebGL. Hai mặt phẳng phản chiếu riêng mô phỏng sóng nước và đá ướt. Đổi giữa **Ngày**, **Hoàng hôn** và **Đêm** để giữ nguyên góc nhìn. Nhấp đúp vào cảnh để ẩn hoặc hiện điều khiển.
+
+- Chọn **Dạo bến** và di chuyển bằng WASD hoặc cần điều khiển trên điện thoại. Kéo trên cảnh để nhìn quanh.
+- Chọn **Ngồi thuyền** khi ở Bạch Đằng để đi dọc dãy nhà. Dùng **Tạm dừng** hoặc **Thả hoa đăng**. Nút **Trở về** đưa bạn lại bến. Ở các góc khác, thuyền vẫn đi theo hành trình gần cầu An Hội.
+- **So ảnh mẫu** mở thanh trượt giữa ảnh tham khảo Adobe Firefly (bên trái) và cảnh 3D (bên phải). Kéo thanh hoặc dùng phím mũi tên. Nút này đưa góc máy và ánh sáng về phối cảnh ban đầu. Bản web chỉ tải ảnh bach-dang.png khi mở chức năng này. Bản HTML độc lập nhúng sẵn ảnh.
+- Để quay lại, chọn **Bạch Đằng** trên thanh địa điểm, trong danh sách góc máy hoặc trên bản đồ. Hỏi An “Cách dạo bến?” để nhận chỉ dẫn.
+
+Cảnh dựa vào hướng đoạn kè từ (280,14 m, 108,99 m) đến (368,27 m, 116,48 m) trong hệ tọa độ của dự án. Bố cục, kích thước nhà, phông phố xa và vị trí mặt trời được chọn theo ảnh Firefly. Đây là phối cảnh nghệ thuật. Vị trí mặt trời không dự đoán hướng hoàng hôn tại địa điểm thật. Không dùng ảnh chụp cá nhân làm phông nền.
+
+Chạy `node hoian/waterfront-test.cjs http://localhost:8711/hoian/ ../kiem-tra` khi đã có máy chủ để kiểm tra khung hình ngang, dọc, ảnh mẫu, lên thuyền, dạo bến và bản đồ.
+
 ## Hỏi An và khám phá phố cổ
 
-Chọn **Hỏi An** rồi gõ “Phúc Kiến ở đâu?” và hỏi tiếp “Ở đây thờ ai?”. Bấm **Đến Phúc Kiến** để xem cổng hội quán. Chọn **Bản đồ** để đến chợ hoặc **Đi theo tuyến** để đi dọc phố Trần Phú. Bản đồ có sáu điểm ghé thăm.
+Chọn **Hỏi An** rồi gõ “Phúc Kiến ở đâu?” và hỏi tiếp “Ở đây thờ ai?”. Bấm **Đến Phúc Kiến** để xem cổng hội quán. Chọn **Bản đồ** để đến chợ hoặc **Đi theo tuyến** để đi dọc phố Trần Phú. Bản đồ có bảy điểm ghé thăm.
 
-An dùng mô hình phân loại tuyến tính học từ các mẫu câu tiếng Việt để chọn câu trả lời biên soạn sẵn trong 23 chủ đề. Các quy tắc bổ sung xử lý câu hỏi nối tiếp và một số câu cần thông tin mới. Phần hỏi đáp chạy trong trình duyệt, trả lời bằng chữ, có thể hiểu sai câu hỏi và không cung cấp dữ liệu trực tiếp. Câu hỏi không được gửi lên máy chủ. Các liên kết tài liệu tham khảo cần mạng. Tám đoạn thuyết minh tiếng Việt được giữ từ bản 1.0.
+An dùng mô hình phân loại tuyến tính học từ các mẫu câu tiếng Việt để chọn câu trả lời biên soạn sẵn trong 24 chủ đề. Các quy tắc bổ sung xử lý câu hỏi nối tiếp và một số câu cần thông tin mới. Phần hỏi đáp chạy trong trình duyệt, trả lời bằng chữ, có thể hiểu sai câu hỏi và không cung cấp dữ liệu trực tiếp. Câu hỏi không được gửi lên máy chủ. Các liên kết tài liệu tham khảo cần mạng. Tám đoạn thuyết minh tiếng Việt được giữ từ bản 1.0.
 
 Bản web 1.1 dùng ảnh vật liệu cho tường vôi, gỗ, gạch và ngói. Chùa Cầu có trang trí gốm và bờ nóc mới. Tấn Ký có biển gỗ và đèn ở mặt tiền. Nhân vật có thêm chuyển động chớp mắt, khớp gối và cổ chân. Màu sắc, trang phục, hoa văn và hình khối là diễn giải từ ảnh tham khảo.
 
@@ -32,12 +45,12 @@ Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay tr�
 
 Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
 
-Trong Blender có 13 camera đánh số 01–13 và camera Chùa Cầu. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+Trong Blender có 14 camera đánh số 01–14 và camera Chùa Cầu. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
 
 ## Tham quan
 
-Chọn một trong bảy góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.1 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Chọn một trong tám góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
+Bản 1.2 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -56,12 +69,12 @@ Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license)
 
 ## Tạo lại từ thư mục gốc
 
-- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.1.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.2.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
 - Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.1.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.2.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 

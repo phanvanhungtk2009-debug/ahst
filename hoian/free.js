@@ -1,3 +1,4 @@
+import {landing} from './waterfront'
 import {walls} from './sites'
 import {lots,retain} from './oldtown'
 import {stair} from './upstairs'
@@ -52,7 +53,7 @@ export function floorAt(x,z,height){
 }
 export function freeWalk(camera,orbit,canvas,trip,go){
  const $=id=>document.getElementById(id),keys=new Set(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
- let height=1.43,on=false,x,z,angle,pitch,drag,prev,stride,stickX=0,stickY=0
+ let returnView=0,height=1.43,on=false,x,z,angle,pitch,drag,prev,stride,stickX=0,stickY=0
  const stick=$('stick')
  function clear(){keys.clear();drag=null;stickX=stickY=0;stick.firstChild.style.transform=''}
  function stop(){
@@ -63,9 +64,10 @@ export function freeWalk(camera,orbit,canvas,trip,go){
  function start(px=-10,pz=-13.95,yaw=.077,level=1.43,tilt=-.04){
   const base=floorAt(px,pz,level)
   if(base==null)return
-  go(0);trip.exit();on=true;x=px;z=pz;height=base;angle=yaw;pitch=tilt;stride=0;prev=null
+  returnView=px===landing[0]&&pz===landing[1]?17:0
+  go(returnView);trip.exit();on=true;x=px;z=pz;height=base;angle=yaw;pitch=tilt;stride=0;prev=null
   orbit.enabled=false;camera.fov=69;camera.updateProjectionMatrix()
-  document.body.classList.add('roam');$('free').setAttribute('aria-pressed',true)
+  $('free').textContent=returnView===17?'Dạo bến':'Tự do';document.body.classList.add('roam');$('free').setAttribute('aria-pressed',true)
   $('hint').textContent='WASD hoặc cần điều khiển · Kéo để nhìn · Esc để thoát'
   tick(performance.now())
  }
@@ -78,11 +80,11 @@ export function freeWalk(camera,orbit,canvas,trip,go){
  $('stairs').onclick=()=>start(...door(stair.x,-.87),inward,stair.low,.29)
  $('upper').onclick=()=>start(...door(.57,-6.42),outward+.095,stair.high,-.093)
  $('balcony').onclick=()=>start(...door(0,1.31),outward+.199,stair.high,-.257)
- $('free').onclick=()=>on?go(0):start()
+ $('free').onclick=()=>on?go(returnView):start()
  for(const el of document.querySelectorAll('#trips button:not(#free),#fly'))el.addEventListener('click',()=>{if(on)go(0)},true)
  window.addEventListener('keydown',e=>{
   if(!on||document.querySelector('dialog[open]'))return
-  if(e.key==='Escape')return go(0)
+  if(e.key==='Escape')return go(returnView)
   if(/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code)){keys.add(e.code);e.preventDefault()}
  })
  window.addEventListener('keyup',e=>keys.delete(e.code))

@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const js=require('esbuild').buildSync({entryPoints:['hoian/answer.js'],bundle:true,write:false,format:'cjs'}).outputFiles[0].text
 const {answer}=Function('module',js+';return module.exports')({exports:{}})
 const tests=[
+ ['Cách dạo bến?',17],['Đây là đâu?',17,17],['Bến Bạch Đằng ở đâu?',17],['so anh mau',17],
  ['Đường đến chợ?',1],['ăn gì ở Hội An',16],['Hội An ở đâu',3],['Từ Chùa Cầu tới Phúc Kiến bao xa?',15],['Chợ',16],['Cầu thờ ai?',0],['Tôi muốn tham quan bằng xích lô',1],
  ['Ai đã xây dựng Chùa Cầu?',0],['Lai Viễn Kiều là tên của đâu?',0],
  ['nhà cổ tấn ký ở đường nào?',8],['tan ky o dau',8],['mắt cửa có ý nghĩa gì?',8],

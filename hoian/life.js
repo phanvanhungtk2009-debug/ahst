@@ -1,3 +1,4 @@
+import {bank as quayAxis,along as waterfrontAt} from './waterfront'
 import {headGeometry,stride} from './anatomy'
 import {market,at} from './sites'
 import {axisZ,riverZ} from './oldtown'
@@ -21,7 +22,7 @@ export function life(scene,wakes,traffic={}){
  const forearm=profile([[.001,-.29],[.035,-.27],[.039,-.18],[.054,-.074],[.052,-.013],[.048,.005],[.001,.033]])
  const hair=profile([[.001,.855],[.113,.86],[.115,.893],[.085,.942],[.054,.963],[.001,.972]])
  const trousers=profile([[.001,-.415],[.06,-.407],[.066,-.35],[.082,-.14],[.091,0],[.001,.025]])
- const shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
+ const tint=new T.Color(),shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
  const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xbe3864,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
  function actor(){
   let a={m:new T.Matrix4(),joints:[]};actors.push(a);return a
@@ -33,7 +34,7 @@ export function life(scene,wakes,traffic={}){
   shapes.get(key).items.push({a,c,m:local.matrix.clone()})
  }
  function link(a,x,y,z,fn){
-  const node=actor();a.joints.push({node,x,y,z,fn});return node
+  const node=actor();node.root=a.root||a;a.joints.push({node,x,y,z,fn});return node
  }
  function person(a,i,seated=false,row=false,cycling=false,guide=false){
   // Torso, shoulders and head turn independently of the walking cycle.
@@ -173,7 +174,7 @@ export function life(scene,wakes,traffic={}){
  person(host,1,false,false,false,true)
  const stallholders=[2,5,10,15].map(i=>{const a=actor();person(a,i);return a})
  const walkers=[]
- for(let i=0;i<51;i++){
+ for(let i=0;i<56;i++){
   const a=actor();person(a,i)
   if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
   walkers.push(a)
@@ -282,6 +283,9 @@ export function life(scene,wakes,traffic={}){
   }
  }
  function place(a,x,y,z,yaw,scale,t,roll=0){
+  // Do not submit every joint of the crowd to each mirror across town.
+  a.hidden=traffic.cull&&Math.hypot(x-traffic.eye.x,z-traffic.eye.z)>145
+  if(a.hidden)return
   step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
  }
  return t=>{
@@ -304,6 +308,12 @@ export function life(scene,wakes,traffic={}){
   })
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,quay=i>=22,phase=i*2.13+t*(i>=30?4.87:quay?4.43:5.54)
+   if(i>=51){
+    const u=49+27*Math.cos(t*.031+i*1.3),v=-5.43+1.39*side+.31*Math.sin(i*12.4)
+    const [px,pz]=waterfrontAt(u,v)
+    const direction=Math.sin(t*.031+i*1.3)>0?Math.PI:0
+    place(a,px,1.244,pz,direction-quayAxis[2],.94,phase);return
+   }
    if(i>=42){
     const px=91+(i*8.12+side*t*.92+77000)%77
     const pz=axisZ(px)+side*(1.43+.24*(i%3))
@@ -326,7 +336,14 @@ export function life(scene,wakes,traffic={}){
    place(a,x,.028*Math.sin(t*1.9+i),z,yaw,1,t*2+i,.027*Math.sin(t+i))
   })
   for(const {items,mesh} of shapes.values()){
-   items.forEach(({a,m},i)=>mesh.setMatrixAt(i,world.multiplyMatrices(a.m,m)))
+   let visible=0
+   for(const {a,m,c} of items){
+    if((a.root||a).hidden)continue
+    if(traffic.cull)mesh.setColorAt(visible,tint.setHex(c))
+    mesh.setMatrixAt(visible++,world.multiplyMatrices(a.m,m))
+   }
+   mesh.count=visible
+   if(traffic.cull&&mesh.instanceColor)mesh.instanceColor.needsUpdate=true
    mesh.instanceMatrix.needsUpdate=true
   }
  }

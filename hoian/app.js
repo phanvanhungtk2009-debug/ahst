@@ -1,3 +1,5 @@
+import {sunset,paving} from './afterRain'
+import {landing} from './waterfront'
 import {chat} from './chat'
 import {guidedTour} from './guide'
 import {breeze} from './foliage'
@@ -21,18 +23,18 @@ orbit.maxPolarAngle=1.54;orbit.minDistance=3;orbit.maxDistance=185
 scene.background=new T.Color(0xffedc9);scene.fog=new T.FogExp2(0xffedce,.004)
 const night={value:1}
 const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({uniforms:{night},side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',fragmentShader:`uniform float night;varying vec3 p;
+${sunset}
 void main(){
  vec3 a=normalize(p);
  float h=smoothstep(-.035,.44,a.y);
  vec3 day=mix(vec3(1.,.955,.875),vec3(.395,.723,.986),h);
- vec3 dusk=mix(vec3(1.,.56,.34),vec3(.36,.26,.5),h);
+ vec3 dusk;
  vec2 cloud=a.xz/max(.06,a.y+.09);
  float f=sin(cloud.x*2.+sin(cloud.y*4.))+.5*cos(5.*cloud.x+cloud.y*3.)+.2*sin(cloud.y*13.+cloud.x*7.);
- dusk=mix(dusk,vec3(1.,.74,.42),smoothstep(.16,1.42,f)*.59);
  day=mix(day,vec3(.98,.98,1.),smoothstep(.26,1.52,f)*.52);
  float sunlit=pow(max(0.,dot(a,normalize(vec3(1.,.286,.023)))),21.);
  day=mix(day,vec3(1.,.972,.878),sunlit*.94);
- dusk=mix(dusk,vec3(1.,.74,.33),pow(max(0.,dot(a,normalize(vec3(-1.,.089,.12)))),56.));
+ dusk=evening(a);
  vec3 dark=mix(vec3(.115,.12,.21),vec3(.018,.038,.14),h);
  vec2 st=a.xz/(.3+max(0.,a.y))*112.;
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
@@ -44,7 +46,7 @@ const bulbs=town(scene)
 const sun=new T.DirectionalLight(0xffe6bb,2.35)
 sun.target.position.set(78,0,24);scene.add(sun.target);sun.position.set(-89,174,132)
 Object.assign(sun.shadow.camera,{left:-146,right:146,top:146,bottom:-146,near:.2,far:390})
-sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00031;sun.shadow.normalBias=.081;sun.castShadow=true
+sun.shadow.mapSize.setScalar(innerWidth<660?1024:2048);sun.shadow.bias=-.00031;sun.shadow.normalBias=.081;sun.castShadow=true
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
 const hemi=new T.HemisphereLight()
 scene.add(sun,hemi)
@@ -62,7 +64,7 @@ ink.font='bold 74px serif';ink.fillStyle='#ffd37a';ink.textAlign='center'
 ink.fillText('橋  遠  來',256,74)
 const plaque=new T.Mesh(new T.PlaneGeometry(2.39,.46),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
 plaque.position.set(2.29,5.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
-const shader=Reflector.ReflectorShader
+const shader={...Reflector.ReflectorShader}
 const wakes=Array.from({length:9},()=>new T.Vector4())
 shader.vertexShader='varying vec2 riverXZ;\n'+shader.vertexShader.replace('vUv = textureMatrix','riverXZ=(modelMatrix*vec4(position,1.)).xz; vUv = textureMatrix')
 shader.fragmentShader='varying vec2 riverXZ;uniform vec4 wakes[9];uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
@@ -73,6 +75,13 @@ float grazing=pow(1.-clamp(cameraPosition.y/dist,0.,1.),3.);
 float swell=sin(dot(p,vec2(.82,2.13))+tick*.89)+.51*sin(dot(p,vec2(-1.74,3.5))-tick*1.22);
 float a=.62*sin(p.y*10.+p.x*2.+swell*2.+tick*2.3)+.38*cos(p.x*5.-p.y*16.+swell-tick*3.2);
 a+=.26*sin(p.y*35.+p.x*8.+3.*a+tick*4.)*(1.-smoothstep(18.,65.,dist));
+float duskMix=1.-smoothstep(.0,.35,abs(night-.45));
+vec2 ray=normalize(p-cameraPosition.xz);
+float ahead=clamp(dot(ray,normalize(vec2(1.,.12))),.0,1.);
+float path=pow(ahead,270.);
+float ripple=sin(31.*p.x+4.*swell+p.y*2.1+sin(p.y*4.+tick)+2.*tick)*.41
+   +.22*cos(p.x*57.-p.y*2.3+tick*2.+5.*a);
+a+=ripple*(1.-smoothstep(14.,65.,dist));
 float foam=0.;
 for(int k=0;k<9;k++){
  vec2 delta=riverXZ-wakes[k].xy,dir=wakes[k].zw;
@@ -84,7 +93,7 @@ for(int k=0;k<9;k++){
   foam+=strength*exp(-abs(crest)*4.)*(.65+.35*sin(crest*19.+tick*4.+a));
  }
 }
-uv+=vec2(.0028*(a+swell*.34),(.003+.008*grazing)*(a+foam*1.7+swell*.31));
+uv+=vec2(.0015*(a+swell*.34),(.003+.009*grazing)*(a+foam*1.7+swell*.31));
 vec2 blur=vec2(.00055,.0018+.004*abs(a)+.002*night);
 vec4 base=texture2D(tDiffuse,uv)*.44;
 base.rgb+=foam*mix(vec3(.21,.25,.19),vec3(.035,.059,.065),night);
@@ -92,12 +101,28 @@ for(int j=1;j<=3;j++){
  vec2 offset=float(j)*blur;
  base+=(texture2D(tDiffuse,uv+offset)+texture2D(tDiffuse,uv-offset))*(.13-.01833*float(j));
 }
-`).replace('blendOverlay( base.rgb, color )','mix(mix(vec3(.096,.103,.039),vec3(.002,.009,.028),night)*(1.+a*.09),base.rgb*mix(vec3(.83,.86,.89),vec3(1.15,.96,.81),night),.36+.37*grazing+.17*night)')
-const river=new Reflector(new T.PlaneGeometry(850,850),{textureWidth:1024,textureHeight:768})
+`).replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );',`
+
+ vec3 lake=mix(vec3(.055,.088,.044),vec3(.003,.01,.027),night)*(1.+a*.088);
+ vec3 reflected=base.rgb*mix(vec3(.73,.86,.89),vec3(1.12,.96,.85),night);
+ vec3 rgb=mix(lake,reflected,.32+.4*grazing+.19*night);
+ vec3 cool=vec3(.018,.042,.092)*(.91+.09*a)+reflected*vec3(.28,.33,.52)*(.53+.42*grazing);
+ float shine=smoothstep(.44,1.22,a+swell*.21);
+ cool+=vec3(1.,.472,.23)*path*(.15+.86*shine);
+ cool+=vec3(.51,.326,.21)*pow(ahead,42.)*grazing*.36;
+ cool+=max(vec3(0.),base.rgb-.67)*.57;
+ // At grazing angles, reflect the warm lanterns along the distant bank.
+ float quay=max(0.,1.-smoothstep(20.,102.,length(cameraPosition.xz-vec2(304.,110.))));
+ float sparkle=pow(.5+.5*sin(ray.y*122. + a*.94 + sin(28.*ray.y)),16.)*smoothstep(.22,.53,ray.y);
+ float reach=smoothstep(8.,47.,dist)*smoothstep(.12,.84,a*.68+.52);
+ vec3 streaks=vec3(1.,.43,.11)*quay*night*sparkle*reach*.84;
+ gl_FragColor=vec4(mix(rgb,cool,duskMix)+streaks,1.);
+`)
+const river=new Reflector(new T.PlaneGeometry(1550,1400),{shader,textureWidth:innerWidth<700?576:1024,textureHeight:innerWidth<700?640:768,multisample:0})
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const traffic={distance:5,eye:camera.position}
+const traffic={distance:5,eye:camera.position,cull:true}
 const updateLife=life(scene,wakes,traffic)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
@@ -108,6 +133,7 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
  mirror.call(this,renderer,world,eye,...rest)
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
+const updatePaving=paving(scene,river,night)
 const views=[
  ['Chùa Cầu',5.01,2.12,4.85,2.4,4.35,-13],
  ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
@@ -167,18 +193,23 @@ picker.onchange=()=>{
  document.querySelectorAll('aside button')[frames[i-standard][8]].click()
 }
 views.push(...frames)
-let current=standard
+const bankView=views.length-1
+let current=bankView
+document.querySelectorAll('aside button')[1].click()
 
 let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
  document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  const study=x>1000
- const focus=study?u:x>400?531:101
+ const focus=study?u:x>400?531:i===bankView?320:101
+ traffic.quay=i===bankView
+ document.body.classList.toggle('atQuay',traffic.quay)
+ document.getElementById('free').textContent=traffic.quay?'Dạo bến':'Tự do'
  if(sun.target.position.x!==focus){
-  sun.target.position.set(focus,0,study?0:focus===531?-42:24)
+  sun.target.position.set(focus,0,study?0:focus===531?-42:focus===320?104:24)
   sun.position.set(focus-167,174,sun.target.position.z+108)
-  const size=study?21:focus===531?89:166
+  const size=study?21:focus===531?89:focus===320?68:166
   Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
   sun.shadow.camera.updateProjectionMatrix()
   r.shadowMap.needsUpdate=true
@@ -186,23 +217,42 @@ function go(i){
  orbit.enablePan=!study
  orbit.minAzimuthAngle=study?-.41:-Infinity;orbit.maxAzimuthAngle=study?.41:Infinity
  orbit.minPolarAngle=study?1.18:0
- orbit.maxDistance=study?Math.hypot(x-u,y-v,z-w)*1.07:185
+ orbit.maxDistance=study?Math.hypot(x-u,y-v,z-w)*1.07:i===bankView?74:185
  picker.value=i>=standard?String(i):''
  const framing=i>=standard
- orbit.maxPolarAngle=study?1.88:framing?2.12:1.54
+ orbit.maxPolarAngle=i===bankView?1.65:study?1.88:framing?2.12:1.54
  camera.fov=framing?Math.min(91,views[i][7]*Math.max(1,1.15/camera.aspect)):48
+ if(i===bankView)camera.fov=2*Math.atan(Math.min(1.12,.81/Math.max(.6,Math.min(camera.aspect,1.78))))*180/Math.PI
  camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
+ if(i===bankView&&camera.aspect<1.2){
+  const portrait=T.MathUtils.smoothstep(1.2-camera.aspect,.0,.78)
+  orbit.target.z+=2.53*portrait
+  camera.position.x-=1.33*portrait
+  camera.position.z-=.114*portrait
+ }
  if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Nguyễn Thái Học':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
+ if(i===bankView)document.getElementById('hint').textContent=''
  if(!framing&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
- document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+ document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',(k===standard?bankView:k)===i))
 }
 views.slice(0,standard).forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);document.querySelector('nav').append(b)})
+const jetty=document.createElement('button')
+jetty.textContent='Bạch Đằng'
+jetty.onclick=()=>{go(bankView);document.querySelectorAll('aside button')[1].click()}
+document.getElementById('spots').append(jetty)
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
+const freeButton=document.getElementById('free')
+freeButton.addEventListener('click',e=>{
+ if(!free.active()&&current===bankView){
+  e.stopImmediatePropagation()
+  free.start(...landing)
+ }
+},true)
 const updateMap=mapUI(camera,free)
 const guided=guidedTour(go,views,traffic,camera,orbit)
 for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14)go(standard)},true)
@@ -213,12 +263,13 @@ chat({guided,go,getView:()=>{
  if(x>543&&z<0)return 16
  if(x>459&&x<536&&z<0)return 15
  if(Math.hypot(x-196,z-55)<17)return 8
+ if(x>274&&x<370&&z>83)return 17
  if(z>20)return 2
  return x<12?0:1
 }})
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
 onresize()
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;updatePaving(camera);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return
@@ -249,3 +300,26 @@ snapshot.onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  },'image/jpeg',.95)
 }
+
+// The optional Firefly reference is loaded only on request. The right half is
+// the same live WebGL scene, so the river keeps moving behind the divider.
+const compare=document.getElementById('comparison')
+const divider=compare.querySelector('input')
+const source=document.getElementById('reference')
+const loadStatus=document.getElementById('imageState')
+divider.oninput=()=>compare.style.setProperty('--divider',divider.value+'%')
+document.getElementById('sourceBtn').onclick=()=>{
+ go(bankView)
+ document.querySelectorAll('aside button')[1].click()
+ divider.value='50';divider.oninput()
+ compare.showModal()
+ divider.focus()
+ if(!source.naturalWidth){
+  loadStatus.hidden=false
+  loadStatus.textContent='Đang tải ảnh mẫu…'
+  source.onload=()=>loadStatus.hidden=true
+  source.onerror=()=>loadStatus.textContent='Không tải được ảnh. Hãy thử lại.'
+  source.src=source.dataset.source
+ }
+}
+document.getElementById('backToTown').onclick=()=>compare.close()

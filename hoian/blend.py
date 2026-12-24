@@ -31,7 +31,7 @@ cam.data.lens=36;b.context.scene.camera=cam
 import math
 sc=b.context.scene
 sc.render.resolution_x=1536
-sc.render.resolution_y=975
+sc.render.resolution_y=864
 sc.render.resolution_percentage=100
 sc.world=b.data.worlds.new('Daylight')
 sc.world.color=(.41,.48,.57)
@@ -43,7 +43,7 @@ for index,(name,x,y,z,u,v,w,fov,light) in enumerate(json.loads(Path(__file__).wi
  camera.data.sensor_fit='VERTICAL'
  camera.data.lens=camera.data.sensor_height/(2*math.tan(math.radians(fov)/2))
  camera.rotation_euler=(mu.Vector((u,-w,v))-camera.location).to_track_quat('-Z','Y').to_euler()
- if not index:sc.camera=camera
+ if name=='Bến Bạch Đằng':sc.camera=camera
 # Match the timber front sign in the web edition.
 # Three interior viewpoints use the same local axes as the web tour.
 for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.pi/2,.29),('Tầng 2',.57,-6.42,6.12,math.pi/2+.095,-.093),('Ban công',0,1.31,6.12,math.pi/2+.199,-.257)]):
@@ -51,7 +51,7 @@ for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.p
  pos=(106+(u-4.1)*math.cos(a)-v*math.sin(a),-64-(u-4.1)*math.sin(a)-v*math.cos(a),h)
  b.ops.object.camera_add(location=pos)
  cam=b.context.object
- cam.name=f'{i+11:02d} · {name}'
+ cam.name=f'{i+12:02d} · {name}'
  cam.rotation_euler=mu.Vector((math.cos(a+yaw),-math.sin(a+yaw),math.tan(pitch))).to_track_quat('-Z','Y').to_euler()
  cam.data.lens=16.5
 b.ops.object.text_add(location=(196.134,-55.2,3.93),rotation=(math.pi/2,0,math.pi+.006))
@@ -66,4 +66,4 @@ gold.diffuse_color=(1,.68,.22,1)
 obj.data.materials.append(gold)
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.1.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.2.blend'),compress=True)

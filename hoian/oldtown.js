@@ -1,3 +1,4 @@
+import {shopLots} from './waterfront'
 import {merchantDetail} from './carving'
 import {facade} from './facade'
 // Photo studies. Dimensions in metres are inferred from doors and handrails.
@@ -17,6 +18,7 @@ for(const [x,w,h,type] of [[157,9,6.42,'veranda'],[165,7,4.38,'lime'],[173,9,5.3
 }
 rows.push({x:tanky[0],z:tanky[1],a:tanky[2],w:9,h:6.49,type:'timber'})
 export const lots=rows.map(({x,z,w,a})=>[x+3.55*Math.sin(a),z-3.55*Math.cos(a),w,7.1,a])
+lots.push(...shopLots)
 export function retain(entry){
  const [,x,z,w,d,a]=entry
  return retainSite(entry)&&!lots.some(([u,v,b,l,r])=>{

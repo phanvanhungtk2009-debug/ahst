@@ -7,3 +7,4 @@ const ha=require('esbuild').buildSync({entryPoints:['hoian/app.js'],bundle:true,
 fs.mkdirSync('public/hoian',{recursive:true})
 fs.writeFileSync('public/hoian/index.html',fs.readFileSync('hoian/page.html','utf8').replace('APP_HERE',()=>ha.replace(/HA_GUIDE_([0-7])/g,(_,i)=>'data:audio/mpeg;base64,'+fs.readFileSync('hoian/guide'+i+'.mp3').toString('base64')).replace('HA_TOWN_AUDIO',()=> 'data:audio/mpeg;base64,'+fs.readFileSync('hoian/town.mp3').toString('base64')).replace('HA_ROW_AUDIO',()=> 'data:audio/mpeg;base64,'+fs.readFileSync('hoian/rowing.mp3').toString('base64'))))
 fs.cpSync('hoian/textures','public/hoian/textures',{recursive:true})
+fs.copyFileSync('hoian/bach-dang.png','public/hoian/bach-dang.png')

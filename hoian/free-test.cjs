@@ -88,3 +88,12 @@ for(const [[x,z],[u,v]] of [[[492.5,-42],[492.69,-45.59]],[[492.69,-45.59],[492,
  for(let k=0;k<=100;k++)assert(floorAt(x+(u-x)*k/100,z+(v-z)*k/100),'entrance '+x+' '+z+' step '+k)
 }
 console.log('Fujian entrance, Tấn Ký frontage and market aisle passed')
+
+const a=Math.atan2(7.49,88.13)
+for(let u=1;u<88;u+=.25){
+ for(const v of [-1,-4,-7]){
+  const x=280.14+u*Math.cos(a)-v*Math.sin(a),z=108.99+u*Math.sin(a)+v*Math.cos(a)
+  assert(floorAt(x,z),'Bạch Đằng blocked at '+[x,z])
+ }
+}
+console.log('Bạch Đằng promenade open at 3 offsets')

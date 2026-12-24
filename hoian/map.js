@@ -1,3 +1,4 @@
+import {landing} from './waterfront'
 import {tranPhu,walls} from './sites'
 import {retain,lots} from './oldtown'
 import * as T from 'three'
@@ -9,7 +10,8 @@ export const places=[
  ['Sông Hoài',12,23,.86,'Từ bờ sông Hoài, hãy hình dung Hội An khi còn là thương cảng sầm uất, nơi thuyền buôn từ nhiều vùng đến trao đổi hàng hóa.'],
  ['Tấn Ký',196.12,49.12,1.57,'Nhà cổ trên đường Nguyễn Thái Học. Tìm đôi mắt cửa phía dưới biển hiệu.',4],
  ['Phúc Kiến',492.5,-42,-1.48,'Lối vào Hội quán Phúc Kiến trên đường Trần Phú. Qua cổng giữa để ngắm sân.',6],
- ['Chợ Hội An',567.9,-49.45,1.66,'Mặt chợ phía Trần Phú. Đi giữa hai dãy sạp, qua đôi quang gánh bên tay phải.',7]
+ ['Chợ Hội An',567.9,-49.45,1.66,'Mặt chợ phía Trần Phú. Đi giữa hai dãy sạp, qua đôi quang gánh bên tay phải.',7],
+ ['Bạch Đằng',...landing,'Dọc bờ sông Hoài có dãy nhà vàng và thuyền gỗ. Chọn Hoàng hôn để xem ánh đèn phản chiếu trên nền đá ướt.',2]
 ]
 export function mapUI(camera,free){
  const $=id=>document.getElementById(id)
@@ -39,7 +41,7 @@ export function mapUI(camera,free){
   for(const [i,[name,u,y]] of places.entries()){
    c.fillStyle='#ae4523';c.beginPath();c.arc(px(u),py(y),large?10:7,0,7);c.fill()
    c.lineWidth=5;c.strokeStyle='#fff1cc';c.fillStyle='#372820'
-   const tx=px(u)+(large?[-75,70,-76,0,-54,55][i]:0),ty=py(y)+([2,3,5].includes(i)?37:-24)
+   const tx=px(u)+(large?[-75,70,-76,0,-54,55,0][i]:0),ty=py(y)+([2,3,5,6].includes(i)?37:-24)
    c.strokeText(name,tx,ty);c.fillText(name,tx,ty)
   }
   camera.getWorldDirection(v);c.save();c.translate(px(x),py(z));c.rotate(Math.atan2(v.z,v.x))

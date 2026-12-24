@@ -85,12 +85,35 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     normal=normalize(normal-sign(det)*(sx*dFdx(relief)+sy*dFdy(relief))/max(abs(det),.00001));
    `).replace('#include <emissivemap_fragment>',`
     #include <emissivemap_fragment>
-    ${mat.name==='silk'?`
+    ${mat.name==='lantern'?`
+     float seam=abs(sin(atan(localP.x,localP.z)*8.));
+     float rib=mix(.53,1.,smoothstep(.0,.21,seam))*(.83+.17*seam);
+     float belly=1.-smoothstep(.05,.56,abs(localP.y-.07));
+     vec3 cloth=diffuseColor.rgb;
+     diffuseColor.rgb*=rib;
+     totalEmissiveRadiance+=rib*(.095+min(night,.61)*3.52)*(cloth+vec3(.094,.039,.004))*(.27+belly);
+     totalEmissiveRadiance+=rib*vec3(.95,.43,.096)*night*.56*pow(belly,5.);
+    `:mat.name==='silk'?`
      float rib=.82+.18*cos(atan(localP.x,localP.z)*14.);
      totalEmissiveRadiance+=rib*(.14+night*2.25)*(diffuseColor.rgb+vec3(.22,.076,.004))*(1.-2.7*localP.y*localP.y);
     `:mat.name==='glass'?`
      totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
     `:`
+     if(site.x>281.&&site.x<372.&&site.z>86.&&site.z<118.){
+      float bx=dot(site.xz-vec2(280.14,108.99),vec2(.9964,.08469));
+      float bz=dot(site.xz-vec2(280.14,108.99),vec2(-.08469,.9964));
+      if(diffuseColor.r>.34&&diffuseColor.g>.10&&bz< -9.6){
+       float flake=.32*wash(q*4.91)+.18*wash(q*18.71)+.5*wash(q*1.18);
+       float wetEdge=1.-smoothstep(1.63,2.79,site.y);
+       float wear=smoothstep(.69,.82,flake+.185*wetEdge);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.414,.35)*(.74+.51*stucco.r),wear*.92);
+       diffuseColor.rgb*=1.-.28*wetEdge;
+      }
+      float spill=exp(-.82*abs(site.y-4.12)-.36*abs(bz+11.62-.013*bx));
+      float pool=.72+.53*pow(.5+.5*cos((bx-.86)*3.72),2.);
+      float porch=exp(-1.3*abs(site.y-6.71)-.42*abs(bz+10.));
+      totalEmissiveRadiance+=min(.6,night)*(spill*pool*2.79+porch*1.2)*vec3(1.,.52,.15)*(diffuseColor.rgb+vec3(.044,.019,.002));
+     }
      float bridge=exp(-.011*pow(length(site.xz-vec2(2.4,-12.)),2.));
      if(site.y<2.86)totalEmissiveRadiance+=night*bridge*vec3(.91,.76,.43)*diffuseColor.rgb*(.29+1.38*pow(abs(cos((site.x-2.46)*.97)),6.));
      if(site.y>6.83)totalEmissiveRadiance+=night*bridge*diffuseColor.rgb*vec3(.37,.62,1.2);
