@@ -1,0 +1,153 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
+import {createIcons,Flame,Waves,Play,Info,Maximize,Camera,RotateCcw,MapPin,ChevronLeft,ChevronRight,X,Pause} from 'lucide'
+createIcons({icons:{Flame,Waves,Play,Info,Maximize,Camera,RotateCcw,MapPin,ChevronLeft,ChevronRight,X,Pause}})
+const $=id=>document.getElementById(id),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),s=new T.Scene(),c=new T.PerspectiveCamera(44,1,.1,1000),o=new OrbitControls(c,r.domElement)
+document.body.prepend(r.domElement)
+o.enableDamping=true;o.enablePan=false;o.maxPolarAngle=1.558;o.minDistance=14;o.maxDistance=170
+let seed=72
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const sky=new T.Mesh(new T.SphereGeometry(490,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;void main(){vec3 d=normalize(pos-cameraPosition);float y=max(0.,d.y);vec3 col=mix(vec3(.98,.42,.39),vec3(.32,.22,.56),smoothstep(-.04,.16,y));col=mix(col,vec3(.018,.04,.15),smoothstep(.08,.5,y));float a=length(d-normalize(vec3(-.40,.18,-1.)));col+=vec3(1.,.87,.62)*(.14*exp(-13.*a)+.23*exp(-42.*a)+1.-smoothstep(.029,.030,a));gl_FragColor=vec4(col,1.);}`}))
+s.add(sky)
+let stars=[]
+for(let i=0;i<5500;i++)stars.push(rand()*620-310,rand()*210+25,rand()*620-310)
+s.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:.45,opacity:.6,transparent:true})))
+let shader=Reflector.ReflectorShader
+shader.fragmentShader='uniform float time;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec2 uv=vUv.xy/vUv.w;vec2 p=uv*vec2(160.,650.);float a=sin(p.x+sin(p.y*.3)+time)+sin(p.y+sin(p.x*.21)+time*2.)+sin(p.y*2.7+time*1.7+p.x*.3);float n=fract(sin(dot(floor(p*vec2(.25,2.)),vec2(12.9898,78.233)))*43758.5453);uv+=vec2(.002,.017)*(a+n-.5);vec4 base=texture2D(tDiffuse,uv);`).replace('blendOverlay( base.rgb, color )','base.rgb*vec3(.46,.55,.8)+vec3(.002,.009,.036)*(1.+a*.25)')
+const water=new Reflector(new T.PlaneGeometry(650,650),{textureWidth:1024,textureHeight:512})
+water.material.uniforms.time={value:0};water.rotation.x=-Math.PI/2;s.add(water)
+const cube=new T.BoxGeometry(),mat=color=>new T.MeshBasicMaterial({color})
+function block(x,y,z,w,h,d,m){let b=new T.Mesh(cube,m);b.scale.set(w,h,d);b.position.set(x,y,z);s.add(b);return b}
+let lights=['#ffc16c','#52deff','#e656ff','#ff587f','#a196ff'].map(mat)
+for(let j=0;j<8;j++){
+ let el=document.createElement('canvas');el.width=96;el.height=256;let g=el.getContext('2d')
+ g.fillStyle=['#171636','#242251','#12142d','#282047'][j%4];g.fillRect(0,0,96,256)
+ for(let x=4;x<96;x+=9)for(let y=6;y<256;y+=9)if(rand()<.53){g.fillStyle=rand()<.2?'#ffe7a5':['#717acc','#67c5ed','#c985c3','#f7ac67'][j%4];g.globalAlpha=rand()*.85+.15;g.fillRect(x,y,5,4)}
+ let t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;let m=new T.MeshBasicMaterial({map:t})
+ for(let i=0;i<24;i++){
+ let a=rand()*6.28,R=135+rand()*65,x=R*Math.cos(a),z=R*Math.sin(a),h=6+rand()**3*33,w=5+rand()*7
+ block(x,h/2,z,w,h,w,m)
+ if(h>17){block(x,h,z,w+.1,.36,w+.1,lights[i%5]);block(x+w*.5,h/2,z+w*.5,.24,h,.24,lights[i%5])}
+ }}
+for(let j of [-1,1]){
+ block(j*119,2.76,0,85,5.52,230,mat(0x14132c))
+ for(let i=-110;i<111;i+=3)block(j*76.5,5.6,i,.5,.35,1.7,lights[Math.abs(i)%5])
+}
+s.add(new T.HemisphereLight(0xffeee2,0xb77afe,1.65))
+let sun=new T.DirectionalLight(0xffecbc,2.4);sun.position.set(40,70,40);s.add(sun)
+new GLTFLoader().load('MODEL',g=>{g.scene.traverse(b=>{if(b.isMesh){let m=b.material;if(m.name==='gold'){m.emissive.set(0xff8200);m.emissiveIntensity=.44}else if(!['steel','dark'].includes(m.name))b.material=mat(m.color)}});s.add(g.scene)})
+const cars=Array.from({length:24},(_,i)=>block(i*6,6.75,(i%2?1:-1)*[1.87,2.67,3.48][i%3],1.28,.39,.56,mat(i%2?0xff5734:0xfff5cb)))
+let cv=document.createElement('canvas');cv.width=cv.height=64
+let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32)
+grad.addColorStop(0,'white');grad.addColorStop(.36,'#ffffff80');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
+const tex=new T.CanvasTexture(cv)
+function glow(x,y,z,size,color){let b=new T.Sprite(new T.SpriteMaterial({map:tex,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));b.scale.setScalar(size);b.position.set(x,y,z);s.add(b)}
+for(let i=-75;i<=75;i+=10)for(let j of [-1,1])glow(i,10.5,j*3.3,3,0xffbe66)
+for(let i=-70;i<56;i+=2)glow(i,8.35+5.6*Math.cos((i-55)*Math.PI/22),0,7,0x4d2100)
+let geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(3600),3),rgb=pos.clone();geo.setAttribute('position',pos);geo.setAttribute('color',rgb)
+let fx=new T.Points(geo,new T.PointsMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fx.frustumCulled=false;s.add(fx)
+let mode='',start=0,view=0
+function show(id){mode=id;start=performance.now();for(let k of ['fire','water','play'])$(k).classList.toggle('on',id===k);$('label').textContent=id==='play'?'Dừng diễn':'Trình diễn';$('play').firstElementChild.innerHTML=$(id==='play'?'stopIcon':'playIcon').innerHTML}
+for(let k of ['fire','water','play'])$(k).onclick=()=>show(mode===k?'':k)
+let tour=0,dist=0,yaw=0,pitch=0,hold=0,last=0,drag=null,auto=false
+const boat=new T.Group()
+s.add(boat)
+function deck(x,y,z,w,h,d,color){
+ const mesh=new T.Mesh(cube,mat(color))
+ mesh.position.set(x,y,z);mesh.scale.set(w,h,d);boat.add(mesh)
+}
+deck(0,.38,0,8,1,13,0x19395b)
+deck(0,.94,0,8,.12,13,0x965936)
+for(let j=-7;j<=7;j++)deck(j*.5,1,0,.024,.01,13,0x513026)
+for(let j=-4;j<=4;j++)deck(j,1.46,-6.3,.055,.92,.055,0xd6b78c)
+for(let j of [1.35,1.65,1.94])deck(0,j,-6.3,8,.052,.065,j>1.9?0xffc371:0xb2c7d2)
+for(let j of [-1,1]){
+ deck(j*3.94,1.46,0,.09,1,13,0x465872)
+ deck(j*3.94,2,0,.11,.08,13,0xffbd77)
+ deck(j*2.65,1.35,-1,1.35,.7,5,0x205776)
+ deck(j*3.26,1.95,-1,.17,.85,5,0x357f99)
+}
+const pavement=mat(0x5b5066),metal=mat(0x484565)
+block(80,5.58,53,7,.13,96,pavement)
+for(let i=6;i<=100;i+=4){
+ block(76.65,6.08,i,.09,.95,.08,metal)
+ block(80,5.65,i,7,.01,.035,metal)
+ if(i%12===6){
+ block(82,7.7,i,.15,4.2,.15,metal);block(82,9.9,i,.52,.76,.52,lights[0]);glow(82,10,i,4,0xffb554)
+ block(81,6,i+3,1,.65,2.8,mat(0x95513a))
+ }
+}
+for(let y of [5.96,6.24,6.55])block(76.65,y,53,.07,.06,96,y>6.5?lights[0]:metal)
+const hints=['Kéo để xoay · Cuộn hoặc chụm hai ngón để thu phóng','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Giữ − / + hoặc S / W để đi · Kéo để nhìn','Kéo để nhìn quanh · Thuyền tự di chuyển']
+function enter(i){
+ tour=i;hold=yaw=pitch=0;auto=false;dist=[0,36,36,0][i]
+ o.enabled=!tour;boat.visible=i===3
+ c.fov=tour?(c.aspect<.8?85:65):44;c.updateProjectionMatrix()
+ document.querySelectorAll('#routes button').forEach((b,n)=>b.classList.toggle('selected',i===n))
+ $('hint').textContent=hints[i];$('angles').hidden=!!tour;$('walk').hidden=i!==1&&i!==2
+ $('go').textContent='Tự đi';document.querySelector('main').hidden=!!tour
+ if(!tour)reset()
+}
+document.querySelectorAll('#routes button').forEach((b,i)=>b.onclick=()=>enter(i))
+$('go').onclick=()=>{auto=!auto;$('go').textContent=auto?'Dừng':'Tự đi'}
+function move(n){auto=false;$('go').textContent='Tự đi';hold=n}
+for(let k of ['back','forward']){
+ let b=$(k);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(k==='back'?-1:1)}
+ b.onlostpointercapture=()=>hold=0
+}
+onkeydown=e=>{if(!e.repeat&&['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code))move(['KeyW','ArrowUp'].includes(e.code)?1:-1)}
+onkeyup=()=>hold=0;onblur=()=>{hold=0;drag=null}
+r.domElement.onpointerdown=e=>{if(tour){r.domElement.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}}
+r.domElement.onpointermove=e=>{if(tour&&drag){yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.004,-1,1);drag=[e.clientX,e.clientY]}}
+r.domElement.onlostpointercapture=()=>drag=null
+function travel(t){
+ let dt=Math.min(.2,t-last);last=t
+ if(!tour){o.update();return}
+ let v=auto?1:hold
+ if(tour===3){
+  boat.position.set(46+17*Math.sin(t*.09),.11*Math.sin(t*1.3),38+5*Math.sin(t*.14))
+  boat.rotation.y=Math.atan2(boat.position.x-62,boat.position.z)
+  c.position.copy(boat.position).y+=2.38
+ }else{
+ let lo=tour===1?-75:8,hi=tour===1?75:94
+ dist=T.MathUtils.clamp(dist+dt*v*2.8,lo,hi)
+ if(auto&&dist>=hi)$('go').click()
+ let bob=.048*Math.sin(dist*6)
+ if(tour===1)c.position.set(dist,7.39+bob,4.46)
+ else c.position.set(78.65,7.04+bob,dist)
+ }
+ c.rotation.order='YXZ'
+ c.lookAt(tour===2?42:64,tour===1?10:11,0)
+ c.rotation.y+=yaw;c.rotation.x=T.MathUtils.clamp(c.rotation.x+pitch,-1.5,1.5)
+}
+function reset(){
+ if(tour){enter(tour);return}
+ let q=Math.max(1,(view===1?.87:1.24)/c.aspect),[x,y,z,u,v]=[[97,23,89,27,10],[83,15,32,67,14],[6,10,113,5,9]][view]
+ c.position.set(u+(x-u)*q,v+(y-v)*q,z*q);o.maxDistance=Math.max(170,130*q);o.target.set(u,v,0);o.update()
+ $('view').textContent=['Toàn cảnh','Đầu rồng','Từ sông Hàn'][view]
+}
+$('prev').onclick=()=>{view=(view+2)%3;reset()};$('next').onclick=()=>{view=(view+1)%3;reset()};$('reset').onclick=reset
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();reset()};onresize();enter(0)
+$('info').onclick=()=>$('dialog').showModal()
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+if(!document.fullscreenEnabled)$('full').hidden=true
+$('photo').onclick=()=>{let a=document.createElement('a');a.href=r.domElement.toDataURL();a.download='Cau-Rong.png';a.click()}
+r.setAnimationLoop(ms=>{
+ let t=ms*.001,d=(ms-start)*.001
+ water.material.uniforms.time.value=t
+ cars.forEach((b,i)=>b.position.x=((i*23+t*6)%154-77)*(i%2?1:-1))
+ if(mode&&d>(mode==='play'?14:7))show('')
+ let f=mode==='fire'||mode==='play'&&d<7
+ fx.visible=!!mode
+ if(mode){
+ let age=d%7;fx.material.size=f?2.9:1.05
+ for(let i=0;i<1200;i++){
+ let a=(i/1200+t*(f?1.15:.65))%1,b=i*43.7+t*3,w=a*(f?3:2.3)*Math.sin(i*17.1),x=a*(19+3*Math.sin(i*3.1))
+ if(a>age*(f?1.15:.65)||a<(age-(f?6:5.4))*(f?1.15:.65))x=-999
+ pos.setXYZ(i,65+x,14+(f?4*a*a+Math.sin(a*7-t*5)*a:14*a-23*a*a)+w*Math.sin(b),w*Math.cos(b))
+ let l=(1-a)*.63;rgb.setXYZ(i,f?l:l*.045,f?.065*l*l:l*.45,f?.0003:l*1.7)
+ }pos.needsUpdate=rgb.needsUpdate=true}
+ travel(t);r.render(s,c)
+})
