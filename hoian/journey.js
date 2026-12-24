@@ -1,9 +1,7 @@
 import {bank,along} from './waterfront'
-import {tranPhu} from './sites'
+import {metres,walkPose,stages} from './itinerary'
 import {ridePose} from './cycle'
 import * as T from 'three'
-import {deck} from './town'
-import data from './osm.json'
 
 export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0}){
  const $=id=>document.getElementById(id)
@@ -31,26 +29,56 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
  part(boat,box,wood,2.7,.87,.46,.04,.66,.04)
  part(boat,sphere,new T.MeshBasicMaterial({color:0xffaa45}),2.7,1.26,.46,.23,.32,.23)
  boat.rotation.y=-Math.atan(.36);boat.visible=false
- const axis=data.axis,walk=[[-18,-14.25],...axis,...tranPhu.slice(1)]
- function roadZ(x){
-  const i=walk.findIndex(p=>p[0]>=x),[a,b]=walk[Math.max(0,i-1)],[c,d]=walk[i]
-  return b+(d-b)*(x-a)/(c-a||1)
+ const picker=$('stage'),ruler=$('position'),pace=$('speed')
+ const walking=()=>mode==='walk'
+ const min=()=>quayBoat?2:mode==='boat'?-50:0
+ const limit=()=>quayBoat?78:mode==='boat'?37:metres
+ ruler.max=metres
+ let lastMetre=-1,stage=0
+ function seek(d,play=false){
+  if(!walking())enter('walk')
+  x=clamp(d,0,metres);auto=play&&x<metres;held=0;keys.clear()
+  yaw=0;pitch=-.022;previous=undefined
+  label();tick(performance.now())
+ }
+ picker.onchange=()=>seek(stages[Number(picker.value)].begin,auto)
+ ruler.oninput=()=>seek(Number(ruler.value)>=metres-.1?metres:Number(ruler.value))
+ $('earlier').onclick=()=>seek(stages[Math.max(0,stage-1)].begin,auto)
+ $('later').onclick=()=>seek(stages[Math.min(7,stage+1)].begin,auto)
+ function mileage(p){
+  if(lastMetre===x&&stage===p.stage)return
+  lastMetre=x;stage=p.stage
+  picker.value=String(stage)
+  ruler.value=x
+  $('earlier').disabled=stage===0;$('later').disabled=stage===7
+  $('street').textContent=x===metres?'Đã đến chợ đêm':p.name
+  $('covered').textContent=Math.round(x).toLocaleString('vi-VN')+' / 1.511 m'
+  if(ruler.style)ruler.style.setProperty('--done',100*x/metres+'%')
  }
  function label(){
+  if(walking()){
+   $('auto').textContent=auto?'Tạm dừng':x===metres?'Đi lại từ đầu':'Đi tiếp'
+   $('hint').textContent=''
+   return
+  }
   if(mode==='cyclo'){
    $('auto').textContent=auto?'Tạm dừng':'Đi tiếp'
    $('hint').textContent='Xích lô ven sông · Kéo để nhìn quanh'
    return
   }
-  $('auto').textContent=auto?'Tạm dừng':mode==='walk'?'Tự đi':'Đi thuyền'
-  $('hint').textContent=mode?(mode==='walk'?'Chùa Cầu → Phúc Kiến → Chợ · Giữ W / S hoặc − / +':quayBoat?'Bến Bạch Đằng · Kéo để ngắm phố ven sông':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
+  $('auto').textContent=auto?'Tạm dừng':'Đi thuyền'
+  $('hint').textContent=mode?(quayBoat?'Bến Bạch Đằng · Kéo để ngắm phố ven sông':'Sông Hoài · Kéo để nhìn quanh'):'Kéo để xoay · Cuộn hoặc chụm để thu phóng'
  }
  function enter(next){
   quayBoat=next==='boat'&&traffic.quay===true
   boat.rotation.y=quayBoat?-bank[2]:-Math.atan(.36)
   mode=next;auto=!!mode;held=0;keys.clear();drag=null;previous=undefined
   yaw=mode==='boat'?-.14:.06;pitch=mode==='boat'?-.12:-.025
-  x=mode==='boat'?(quayBoat?5:-13):-10
+  x=mode==='boat'?(quayBoat?5:-13):0
+  if(walking())yaw=0
+  lastMetre=-1
+  document.body?.classList.toggle('onRoute',walking())
+  $('progressWalk').hidden=!walking()
   if(quayBoat){yaw=-.76;pitch=.07}
   orbit.enabled=!mode;boat.visible=mode==='boat';camera.fov=mode?68:48;camera.updateProjectionMatrix()
   $('controls').hidden=!mode;$('spots').hidden=!!mode
@@ -66,15 +94,15 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
  $('walk').onclick=()=>enter('walk')
  $('boat').onclick=()=>enter('boat')
  $('exit').onclick=()=>go(mode==='cyclo'?4:mode==='walk'?0:quayBoat?17:2)
- $('auto').onclick=()=>{if(x>=limit())x=quayBoat?5:mode==='boat'?-13:-10;auto=!auto;if(auto&&mode==='boat'){pitch=quayBoat?.07:-.12;yaw=quayBoat?-.76:-.14}label()}
- const limit=()=>quayBoat?78:mode==='boat'?37:568.2
+ $('auto').onclick=()=>{if(walking()&&x>=metres)return seek(0,true);if(x>=limit())x=quayBoat?5:-13;auto=!auto;if(auto&&mode==='boat'){pitch=quayBoat?.07:-.12;yaw=quayBoat?-.76:-.14}label()}
  for(const [id,sign] of [['back',-1],['forward',1]]){
   const btn=$(id)
-  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,quayBoat?2:mode==='boat'?-50:-17,limit())}
+  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held=sign;auto=false;label();x=clamp(x+sign*.35,min(),limit())}
   btn.onlostpointercapture=()=>held=0
  }
  window.addEventListener('keydown',e=>{
-  if(!mode)return
+  if(!mode||document.querySelector?.('dialog[open]'))return
+  if(e.target?.matches?.('select,input,textarea')&&e.key!=='Escape')return
   if(e.key==='Escape')return $('exit').click()
   if(['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code)){keys.add(e.code);auto=false;label();e.preventDefault()}
  })
@@ -130,25 +158,24 @@ export function journey(scene,camera,orbit,canvas,go,dirty,traffic={distance:0})
    camera.lookAt(camera.position.x+Math.cos(heading+yaw),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(heading+yaw))
    return
   }
-  x=clamp(x+drive*dt*(auto?1.46:3.25),quayBoat?2:mode==='boat'?-50:-17,limit())
+  const speed=walking()?(auto?1.46*Number(pace.value||1):3.25):(auto?1.46:3.25)
+  const atEnd=x===limit()
+  x=clamp(x+drive*dt*speed,min(),limit())
+  if(walking()&&atEnd!==(x===metres))label()
   if(x===limit()&&auto){auto=false;label()}
+  let heading=yaw
   if(mode==='boat'){
    const [u,v]=quayBoat?along(x,10.75):[x,59+.36*x]
    boat.position.set(u,.045*Math.sin(1.6*elapsed),v)
    boat.rotation.x=.017*Math.sin(1.43*elapsed)
    camera.position.set(boat.position.x,1.49+boat.position.y,boat.position.z)
   }else{
-   camera.position.set(x,deck((x-2.465)*1.003)+1.55+.026*Math.sin(x*8),roadZ(x))
-  }
-  let heading=yaw
-  if(mode==='walk'){
-   const toward=Math.min(568.2,x+3)
-   const tangent=Math.atan2(roadZ(toward)-roadZ(x-1),toward-x+1)
-   const gate=T.MathUtils.smoothstep(x,472,491)*(1-T.MathUtils.smoothstep(x,492,505))
-   const end=T.MathUtils.smoothstep(x,554,568)
-   heading+=tangent-.065-gate*1.18+end*1.64
+   const p=walkPose(x)
+   camera.position.set(p.x,p.height+1.56+.018*Math.sin(x*7.4),p.z)
+   heading+=p.heading
+   mileage(p)
   }
   camera.lookAt(camera.position.x+Math.cos(heading),camera.position.y+Math.tan(pitch),camera.position.z+Math.sin(heading))
  }
- return {tick,release,exit:()=>enter(''),active:()=>!!mode}
+ return {tick,release,seek,walking,position:()=>x,atStreet:()=>({...walkPose(x),yaw:yaw+walkPose(x).heading,pitch}),exit:()=>enter(''),active:()=>!!mode}
 }

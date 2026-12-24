@@ -1,3 +1,4 @@
+import {stages} from './itinerary'
 import {sunset,paving} from './afterRain'
 import {chat} from './chat'
 import {guidedTour} from './guide'
@@ -227,22 +228,26 @@ let current=firstView
 document.querySelectorAll('aside button')[firstLight].click()
 
 let extras,free
+stages.forEach((s,i)=>document.getElementById('stage').add(new Option((i+1)+' / 8   '+s.name,i)))
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
+function lightRegion(focus){
+ const study=focus>1000
+ if(sun.target.position.x===focus)return
+ sun.target.position.set(focus,0,study?0:focus===531?-18:focus===320?52:24)
+ sun.position.set(focus-167,174,sun.target.position.z+108)
+ const size=study?21:focus===531?169:focus===320?152:172
+ Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
+ sun.shadow.camera.updateProjectionMatrix()
+ r.shadowMap.needsUpdate=true
+}
 function go(i){
- document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ document.body.classList.remove("photo","leftRoute");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  const study=x>1000
  const focus=study?u:x>400?531:i===bankView?320:101
  traffic.quay=i===bankView
  document.body.classList.toggle('atQuay',traffic.quay)
  document.getElementById('free').textContent=traffic.quay?'Dạo bến':'Tự do'
- if(sun.target.position.x!==focus){
-  sun.target.position.set(focus,0,study?0:focus===531?-42:focus===320?104:24)
-  sun.position.set(focus-167,174,sun.target.position.z+108)
-  const size=study?21:focus===531?89:focus===320?68:166
-  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
-  sun.shadow.camera.updateProjectionMatrix()
-  r.shadowMap.needsUpdate=true
- }
+ lightRegion(focus)
  orbit.enablePan=!study
  orbit.minAzimuthAngle=study?-.41:-Infinity;orbit.maxAzimuthAngle=study?.41:Infinity
  orbit.minPolarAngle=study?1.18:0
@@ -289,7 +294,21 @@ freeButton.addEventListener('click',e=>{
   free.start(...site.slice(1,4),1.43,-.04,current)
  }
 },true)
-const updateMap=mapUI(camera,free)
+function follow(d=0,auto=false){
+ guided.close();go(0);trip.seek(d,auto)
+}
+let resumeDistance=null
+document.getElementById('leaveRoute').onclick=()=>{
+ const p=trip.atStreet()
+ resumeDistance=trip.position()
+ free.start(p.x,p.z,p.yaw,p.height,p.pitch,0)
+ if(free.active())document.body.classList.add('leftRoute')
+}
+document.getElementById('resumeWalk').onclick=()=>follow(resumeDistance??0)
+const updateMap=mapUI(camera,free,trip,follow)
+for(const id of ['walk','cyclo'])document.getElementById(id).addEventListener('click',()=>{
+ if(id==='walk'||!trip.active())go(0)
+},true)
 const guided=guidedTour(go,views,traffic,camera,orbit)
 for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14)go(standard)},true)
 chat({guided,go,getView:()=>{
@@ -304,19 +323,35 @@ chat({guided,go,getView:()=>{
  return x<12?0:1
 }})
 onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
+function openRoute(){
+ if(location.hash==='#cho-dem'){
+  follow(stages[7].end-33.17)
+  document.querySelectorAll('aside button')[2].click()
+  return true
+ }
+ const found=location.hash.match(/^#chang-([1-8])$/)
+ if(!found&&location.hash!=='#tuyen-pho-co')return false
+ follow(found?stages[Number(found[1])-1].begin:0,!found)
+ return true
+}
 onresize()
+openRoute()
 addEventListener('hashchange',()=>{
+ if(!document.querySelector('dialog[open]')&&openRoute())return
  const visit=postcards.get(location.hash)
  if(!visit||document.querySelector('dialog[open]'))return
  guided.close()
  go(visit[0])
  document.querySelectorAll('aside button')[visit[1]].click()
 })
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera);r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}if(!orbit.enabled&&camera.position.x<900){
+  const x=camera.position.x
+  lightRegion(x<201?101:x>435?531:320)
+ }updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return
- if(orbit.enabled)document.body.classList.toggle('photo')
+ if(orbit.enabled||trip.walking())document.body.classList.toggle('photo')
 })
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('photo')})
 

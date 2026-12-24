@@ -1,9 +1,10 @@
+import {merchants,marketPaths} from './lanes'
 import {tailoring} from './fabric'
 import {bank as quayAxis,along as waterfrontAt} from './waterfront'
 import {headGeometry,stride} from './anatomy'
 import {market,at} from './sites'
 import {axisZ,riverZ} from './oldtown'
-import {lap,ridePose} from './cycle'
+import {lap,ridePose,bicycle} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
 
@@ -198,8 +199,9 @@ export function life(scene,wakes,traffic={}){
   if(traffic.eye)piece(a,shadow,0x23150e,0,.024,0,.87,1,.62)
   return a
  })
+ const sellers=merchants.map((_,i)=>{const a=actor();person(a,i%15,false,false,false,false,true);return a})
  const walkers=[]
- for(let i=0;i<56;i++){
+ for(let i=0;i<76;i++){
   const a=actor();person(a,i)
   if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
   a.walker=true
@@ -323,6 +325,10 @@ export function life(scene,wakes,traffic={}){
   clock.value=t
   const pos=traffic.host
   place(host,pos?.x??0,pos?.y??-40,pos?.z??0,pos?.yaw??0,pos?.scale??1,t)
+  sellers.forEach((a,i)=>{
+   const [x,z,yaw]=merchants[i]
+   place(a,x,1.23,z,yaw,.96,t*.94+i)
+  })
   stallholders.forEach((a,i)=>{
    const [x,z]=at(market,i%2?3.45:-3.45,i<2?4.61:.46)
    place(a,x,1.23,z,-1.58-market[2],1.014,t*1.16+i)
@@ -336,8 +342,8 @@ export function life(scene,wakes,traffic={}){
   fleet.forEach((a,i)=>{
    const travel=traffic.distance??t*2.45
    if(i>=6){
-    const bank=i===8,x=bank?151+(travel+11.2)%39:90+(travel+31*i)%79
-    place(a,x,1.22,bank?riverZ(x)-3.42:axisZ(x)+(i===6?.36:-.55),bank?-.12182:.04956,1,travel)
+    const {x,z,heading}=bicycle.pose(travel+(i-6)*bicycle.lap/3+35)
+    place(a,x,1.22,z,-heading,1,travel)
     return
    }
    const d=travel+i*lap/6
@@ -346,6 +352,14 @@ export function life(scene,wakes,traffic={}){
   })
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,quay=i>=22,phase=i*2.13+t*(i>=30?4.87:quay?4.43:5.54)
+   if(i>=56){
+    const path=i<66?0:i<72?1:2
+    const site=marketPaths[path],len=[43,60,35][path]
+    const u=4+((i-56)*5.21+side*t*.82+len*1000)%len
+    const [px,pz]=at(site,u,side*(1.12+.48*Math.sin(i*1.8)))
+    place(a,px,1.23,pz,(side<0?Math.PI:0)-site[2],.9+(i%4)*.025,phase)
+    return
+   }
    if(i>=51){
     const u=49+27*Math.cos(t*.031+i*1.3),v=-5.43+1.39*side+.31*Math.sin(i*12.4)
     const [px,pz]=waterfrontAt(u,v)

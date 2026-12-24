@@ -6,23 +6,26 @@ for n,g in enumerate(json.load(open('/tmp/hoian.json'))):
  v=g['points'];idx=g['indices']
  points=[mu.Vector(v[i:i+3]) for i in range(0,len(v),3)]
  vs=[];fs=[];colors=[];palette={}
- for a,c in g['items']:
+ def assign(c):
   if c not in mats:
    mat=b.data.materials.new(c)
    mat.diffuse_color=[(int(c[i:i+2],16)/255)**2.2 for i in [0,2,4]]+[1]
    mats[c]=mat
-  col=palette.setdefault(c,len(palette))
+  return palette.setdefault(c,len(palette))
+ fc=[assign(c) for c in g.get('faceColors',[])]
+ for a,c in g['items']:
+  col=assign(c)
   m=mu.Matrix([a[i:i+4] for i in range(0,16,4)]).transposed()
   start=len(vs)
   for p in points:
    x,y,z=m@p;vs.append((x,-z,y))
   for i in range(0,len(idx),3):
-   fs.append(tuple(start+j for j in idx[i:i+3]));colors.append(col)
+   fs.append(tuple(start+j for j in idx[i:i+3]));colors.append(fc[i//3] if fc else col)
  mesh=b.data.meshes.new('Hoi An '+str(n));mesh.from_pydata(vs,[],fs)
  for c in palette:mesh.materials.append(mats[c])
  mesh.polygons.foreach_set('material_index',colors)
  b.context.collection.objects.link(b.data.objects.new(mesh.name,mesh))
-b.ops.mesh.primitive_plane_add(size=800)
+b.ops.mesh.primitive_plane_add(size=1000,location=(220,-29,0))
 b.context.object.data.materials.append(b.data.materials.new('Song Hoai'))
 b.context.object.active_material.diffuse_color=(.04,.17,.15,1)
 import math
@@ -36,7 +39,9 @@ sc['notes']='Photographic studies with approximate locations. Camera 04 is frame
 frames=json.loads(Path(__file__).with_name('frames.json').read_text())
 frames.extend([
  ('Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13,46,2),
- ('Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61,55,1)
+ ('Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61,55,1),
+ ('Chợ đêm Nguyễn Hoàng',-4.67,2.86,107.8,-7.08,2.79,131.3,59,2),
+ ('Trên cầu An Hội',48.46,2.83,64.31,44.3,2.94,96.4,54,2)
 ])
 for index,(name,x,y,z,u,v,w,fov,light) in enumerate(frames):
  b.ops.object.camera_add(location=(x,-z,y))
@@ -79,4 +84,4 @@ sign.data.extrude=.012
 sign.data.materials.append(mats['502c1e'])
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.3.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.4.blend'),compress=True)

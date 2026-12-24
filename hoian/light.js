@@ -1,3 +1,4 @@
+import {patinaFinish,pavingFinish} from './patina'
 import {photoMaps,photoFinish} from './photometry'
 import {limewash} from './materials'
 import {leaves} from './foliage'
@@ -110,9 +111,9 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.414,.35)*(.74+.51*stucco.r),wear*.92);
        diffuseColor.rgb*=1.-.28*wetEdge;
       }
-      float spill=exp(-.82*abs(site.y-4.12)-.36*abs(bz+11.62-.013*bx));
+      float spill=exp(-.82*abs(site.y-4.12)-.36*abs(bz+14.42-.013*bx));
       float pool=.72+.53*pow(.5+.5*cos((bx-.86)*3.72),2.);
-      float porch=exp(-1.3*abs(site.y-6.71)-.42*abs(bz+10.));
+      float porch=exp(-1.3*abs(site.y-6.71)-.42*abs(bz+12.8));
       totalEmissiveRadiance+=min(.6,night)*(spill*pool*2.79+porch*1.2)*vec3(1.,.52,.15)*(diffuseColor.rgb+vec3(.044,.019,.002));
      }
      // Work in bridge coordinates so that pools of light line up with the piers.
@@ -162,12 +163,19 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
       totalEmissiveRadiance+=min(.72,night)*(stand*3.8+shop*points*2.56)
         *vec3(1.,.674,.31)*(diffuseColor.rgb+vec3(.062,.038,.014));
      }
+     if(site.z>104.&&site.z<161.&&abs(site.x+6.)<14.){
+      float crossStreet=abs(site.x+4.09+.1064*(site.z-102.79));
+      float lightPool=exp(-.47*abs(site.y-3.2)-.39*abs(crossStreet-3.13));
+      float flicker=.66+.38*cos((site.z-109.5)*1.047);
+      totalEmissiveRadiance+=night*vec3(1.,.487,.128)*(diffuseColor.rgb+vec3(.046,.017,.01))*lightPool*flicker*2.36;
+     }
      float lamps=pow(.5+.5*cos((site.x+site.z)*1.71),3.)*exp(-.41*abs(site.y-3.2));
      totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));
     `}
    `)
    if(mat.name==="foliage")leaves(s)
-   if(mat.name==="surface")photoFinish(s,photos)
+   if(mat.name==="surface"){photoFinish(s,photos);patinaFinish(s)}
+   if(mat.name.startsWith('street-'))pavingFinish(s,mat.name.slice(7))
   }
  })
  const points=new T.BufferGeometry()

@@ -60,18 +60,18 @@ export function paving(scene,river,night){
    varying vec4 mirrorCoord;
    varying vec2 p;
    uniform sampler2D tDiffuse;
-   uniform float night;
+   uniform float night, asphalt;
    ${noise}
    void main(){
     vec2 tiles=p*vec2(1.12,1.87);
     tiles.x+=.5*mod(floor(tiles.y),2.);
-    float block=hash21(floor(tiles));
+    float block=mix(hash21(floor(tiles)),.46,asphalt);
     vec2 edge=.5-abs(fract(tiles)-.5);
     float dist=min(edge.x,edge.y*.63);
     float aa=min(.025,max(.002,fwidth(dist)));
     float grit=hazeNoise(p*34.)*.63+hazeNoise(p*94.)*.37;
     float wet=hazeNoise(p*.51)*.48+.33*hazeNoise(p*1.31)+.19*grit;
-    float bevel=smoothstep(.001,.024+aa,dist+grit*.012);
+    float bevel=mix(smoothstep(.001,.024+aa,dist+grit*.012),1.,asphalt);
     float puddle=smoothstep(.27,.63,wet);
     float relief=grit*.013+block*.012+bevel*.042;
     vec2 delta=vec2(dFdx(relief),dFdy(relief));
@@ -87,6 +87,8 @@ export function paving(scene,river,night){
     float fresnel=.105+.56*pow(grazing,3.);
     vec3 stone=mix(vec3(.256,.219,.171),vec3(.022,.023,.04),min(1.,night*1.84));
     stone*=.46+block*.39+.41*grit;
+    stone*=mix(1.,.62+.13*grit,asphalt);
+    fresnel*=mix(1.,.54+.37*puddle,asphalt);
     float seam=mix(.39,1.,bevel);
     vec3 lit=mix(stone,ref,fresnel*(.42+.57*puddle)*(.38+.62*bevel));
     lit+=vec3(1.,.59,.265)*max(0.,-delta.y)*.54;
@@ -98,12 +100,13 @@ export function paving(scene,river,night){
  const mobile=innerWidth<700
  const floor=new Reflector(new T.PlaneGeometry(87.7,11.3),{shader,textureWidth:mobile?400:768,textureHeight:mobile?512:492,multisample:0})
  floor.material.uniforms.night=night
+ floor.material.uniforms.asphalt={value:0}
  // Only one of the distant quarters can be seen at street level. Move
  // the same target between them instead of allocating four extra mirrors.
  const areas=[
-  [...along(44,-5.86),bank[2],87.7,11.3,87,82],
-  [49,-10.164,.05594,62,5.06,33,9],
-  [129.38,-10.78,-.04956,80,4.91,46,10],
+  [...along(44,-3.53),bank[2],87.7,6.81,87,82],
+  [49,-10.164,.05594,62,4.58,33,9],
+  [129.38,-10.78,-.04956,80,4.58,46,10],
   [...at(market,0,5.51),market[2],18.99,12.35,17,18]
  ]
  let active=-1
@@ -135,6 +138,7 @@ export function paving(scene,river,night){
   floor.position.set(x,1.224,z)
   floor.rotation.set(-Math.PI/2,-a,0,'YXZ')
   floor.scale.set(w/87.7,d/11.3,1)
+  floor.material.uniforms.asphalt.value=i===1||i===2?1:0
   active=i;when=-Infinity
  }
 }

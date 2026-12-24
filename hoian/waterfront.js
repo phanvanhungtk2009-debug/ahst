@@ -12,7 +12,7 @@ export const frontage=[
  [24.6,9.8,5.28,false,11.92],[34.4,7.7,7.51,true,11.83],
  [42.1,7.62,5.19,false,11.66],[49.72,9,7.32,true,11.54],
  [58.72,9.24,5.68,false,11.43],[75.1,6.71,6.95,true,11.23],[81.81,6.1,5.1,false,11.22]
-]
+].map(([u,w,h,b,d])=>[u,w,h,b,d+2.8])
 export const shopLots=frontage.map(([start,w,,,d])=>[...along(start+w/2,-d-4.55),w,9.1,bank[2]])
 export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,box,shade}){
  frame(...bank)
@@ -160,7 +160,6 @@ export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,b
  horizon(391,172,Math.PI+.72,2,.81)
  horizon(625,221,Math.PI,22,1.45)
  horizon(656,204,Math.PI*.54,9,.94)
- horizon(398,110,-.058,8,.74)
 }
 
 // Turned silk panels. The same outline is used in the mirror and shadow passes.

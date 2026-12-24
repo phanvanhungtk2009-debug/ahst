@@ -1,3 +1,5 @@
+import {lanes} from './lanes'
+import {streetscape,shopHouses} from './streets'
 import {districts,areca} from './districts'
 import {waterfront,silkProfile,sampan} from './waterfront'
 import {bridgeDetail} from './carving'
@@ -77,113 +79,8 @@ export function town(scene){
    for(let k=0;k<l;k+=1.55)put(k-l/2+.76,1.13,0,1.52,.23,.45,pick([0xa09884,0x968978,0xafa08c]))
   }
  }
- for(let [id,name,w,bridge,line] of data.roads)for(let i=1;i<line.length;i++){
-  let [x,z]=line[i-1],[u,v]=line[i],l=Math.hypot(u-x,v-z)
-  frame((x+u)/2,(z+v)/2,Math.atan2(v-z,u-x))
-  put(0,bridge?1.06:1.183,0,l+.14,bridge?.37:.06,w,bridge?0x907154:0xa49783)
-  if(bridge)for(let j of [-1,1]){
-   put(0,2.14,j*w*.48,l,.13,.12,wood)
-   for(let k=.35;k<l;k+=1.45)put(k-l/2,1.67,j*w*.48,.13,1,.13,wood)
-   if(l>10)put(0,.52,j*w*.36,.45,1.26,.45,0x655c50)
-  }
- }
- for(let [id,x,z,w,d,a,levels] of houses){
-  frame(x,z,a)
-  const floors=Number(levels)>=2||(!levels&&rand()<.52)?2:1
-  const y=1.22+3.05*floors,near=Math.hypot(x,z)<90
-  const paint=pick([0xe6ab47,0xf2cd76,0xdda042,0xf1d9a7,0xb7ac85,0xe9b44d])
-  put(0,(y+1.2)/2,0,w,y-1.2,d,paint)
-  const count=Math.max(1,Math.round(d/8)),span=d/count,slope=.48
-  for(let k=0;k<count;k++){
-   let mid=-d/2+span*(k+.5),clay=pick(tile)
-   for(const j of [-1,1])put(j*w*.5,y-.015,mid,1,.16+span*.26,span,paint,0,0,gable)
-   for(let j of [-1,1]){
-    put(0,y+.13+span*.13,mid+j*span*.25,w+.21,.23,span*.59+.42,clay,j*slope)
-    if(near)for(let q=-w/2;q<w/2;q+=.26)put(q,y+.255+span*.13,mid+j*span*.25,.082,.08,span*.59+.42,clay,j*slope)
-   }
-   put(0,y+.23+span*.26,mid,w+.41,.25,.21,0x48392f)
-  }
-  const bays=Math.max(1,Math.round(w/2.25)),bw=w/bays
-  for(let j of [-1,1]){
-   let face=j*d/2
-   for(let k=0;k<bays;k++){
-    let u=-w/2+bw*(k+.5)
-    put(u,2.58,face,bw*.81,2.69,.14,wood)
-    if(near){
-     for(let f of [-1,1])put(u+f*bw*.18,2.51,face+j*.09,bw*.32,2.14,.07,black)
-     put(u,3.76,face+j*.1,bw*.7,.23,.08,0xb87b3e)
-    }
-    if(floors>1)put(u,5.78,face,bw*.65,1.91,.18,pick([wood,0x284944,black]))
-   }
-   if(near){
-    for(let k=0;k<bays;k++){
-     const u=-w/2+bw*(k+.5)
-     for(let f of [-1,1]){
-      const px=u+f*bw*.18
-      put(px,2.97,face+j*.14,bw*.28,1.01,.04,0xffb758,0,0,glass)
-      for(let q of [-.32,0,.32])put(px,2.97+q,face+j*.17,bw*.29,.041,.04,wood)
-      put(px,2.97,face+j*.18,.04,1.08,.04,wood)
-      put(px,1.88,face+j*.14,bw*.26,.76,.04,wood)
-     }
-     put(u-bw*.46,2.63,face+j*.29,.14,2.91,.16,black)
-     if(floors>1){
-      put(u,5.91,face+j*.12,bw*.51,1.22,.05,0xf6ad53,0,0,glass)
-      for(let f=-2;f<=2;f++)put(u+f*bw*.099,5.91,face+j*.17,.072,1.25,.08,wood)
-      put(u,6.62,face+j*.08,bw*.85,.12,.44,wood)
-     }
-    }
-    put(0,1.28,face+j*.34,w,.14,.67,0x897764)
-    put(0,3.83,face+j*.76,Math.min(2.15,w*.53),.41,.1,0x45241a)
-    for(let h of [3.68,3.98])put(0,h,face+j*.82,Math.min(2.02,w*.48),.025,.024,gold)
-    for(let q=-2;q<=2;q++)put(q*.21,3.83,face+j*.82,.11,.11,.04,gold,0,.785)
-    if(id%3===0)flowers(w*.22,4.43,face+j*.98)
-    for(let f of [-1,1])put(f*w*.47,2.67,face+j*.63,.13,2.95,.13,wood)
-    put(0,4.08,face+j*.46,w,.15,1.05,wood)
-    if(floors>1){
-     put(0,5,face+j*.88,w,.09,.09,wood)
-     for(let q=-w/2;q<w/2;q+=.26)put(q,4.53,face+j*.88,.052,.97,.06,wood)
-    }
-    for(let f of [-1,1])lantern(f*w*.36,3.68,face+j*.67,pick([0xff4522,0xffbb30,0xff7131]))
-   }
-  }
- }
- // Recessed upper galleries and ochre pilasters
- for(const [id,x,z,w,d,a] of houses){
-  if(Math.hypot(x,z)>98||w<4.6||id%4===0)continue
-  frame(x,z,a)
-  // Match the actual top wall height from this building's box
-  const body=batches.get(box).find(([m])=>Math.abs(m.elements[12]-x)<.0001&&Math.abs(m.elements[14]-z)<.0001&&m.elements[5]>5.8)
-  if(!body)continue
-  for(const j of [-1,1]){
-   const face=j*(d/2+1),n=Math.round(w/2.65),span=w/n
-   put(0,7.17,face,w,.29,1.85,0xba944f)
-   put(0,7.34,face,w+.17,.09,2,0x776047)
-   put(0,4.25,face,w,.28,.46,0xc6a760)
-   for(let k=0;k<=n;k++){
-    const x=k*span-w/2
-    put(x,5.73,face,.255,2.95,.36,0xe7bc62)
-    for(const h of [4.46,6.54,6.68])put(x,h,face,.38,.104,.45,0xdac088)
-    if(k<n)for(let q=0;q<12;q++){
-     const pt=i=>[x+span*(.5-.5*Math.cos(Math.PI*i/12)),6.48+.52*Math.sin(Math.PI*i/12),face]
-     beam(pt(q),pt(q+1),.2,0xdeb969)
-    }
-   }
-   if(id%2)for(let q=0;q<4;q++)flowers(w*.31-q*.16,4.72-q*.33,face+j*.19)
-  }
- }
- // Street-facing shutters on the long elevations of narrow shop houses
- for(const [,x,z,w,d,a] of houses){
-  if(Math.hypot(x,z)>102)continue
-  frame(x,z,a)
-  for(const f of [-1,1])for(let k=1.75;k<d-.95;k+=3.35){
-   const px=f*w/2,pz=k-d/2
-   put(px,2.89,pz,.1,1.68,1.63,wood)
-   put(px+f*.062,2.9,pz,.045,1.32,1.27,0xf5b955,0,0,glass)
-   for(let q=-3;q<=3;q++)put(px+f*.1,2.9,pz+q*.193,.07,1.36,.058,black)
-   put(px+f*.16,3.8,pz,.53,.11,1.98,wood,0,-f*.28)
-   put(px+f*.11,2.12,pz,.32,.13,1.82,wood)
-  }
- }
+ streetscape(scene,{frame,put,beam,pole,lantern})
+ shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers})
  for(const [x,z] of [[29,-8.25],[34,-7.85],[45,-15.8],[19,26],[23,28]]){
   frame(x,z,.13)
   put(0,1.99,0,.89,.088,.89,wood,0,0,pole)
@@ -253,7 +150,7 @@ export function town(scene){
   lantern(0,3.25,.72,0xffbd76)
  }
  // Low tiled porches, street-level textiles and shutters
- for(const [x,z,ang,wall] of [[-18,-18.8,.057,0xa6b9b1],[-26,-19.1,.057,0xe8c36e],[40,-15.12,.055,0xd8b05a],[50,-13.5,.055,0x9eaaa1],[57,-5.96,3.2,0xe4b952]]){
+ for(const [x,z,ang,wall] of [[-18,-18.8,.057,0xa6b9b1],[-26,-19.1,.057,0xe8c36e],[40,-15.12,.055,0xd8b05a],[50,-13.5,.055,0x9eaaa1],[63.55,-5.59,3.2,0xe4b952]]){
   frame(x,z,ang)
   put(0,2.96,0,7.54,3.54,.24,wall)
   put(0,2.67,.155,3.96,2.89,.09,0x291f1c)
@@ -555,6 +452,7 @@ export function town(scene){
  waterfront(kit)
  sampan(kit)
  districts({...kit,lantern},data.axis,deck)
+ lanes({...kit,festoon,lantern,flowers})
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   if(geo===foliage)material.side=T.DoubleSide

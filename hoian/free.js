@@ -1,4 +1,6 @@
+import {kiosks} from './lanes'
 import {landing} from './waterfront'
+import {blocks} from './itinerary'
 import {walls} from './sites'
 import {lots,retain} from './oldtown'
 import {stair} from './upstairs'
@@ -8,8 +10,8 @@ import {deck} from './town'
 const {sin,cos,abs,hypot}=Math
 const obstacles=new Map()
 const cell=(x,z)=>Math.floor(x/10)*1000+Math.floor(z/10)
-function block(x,z,w,d,a=0){
- const r=hypot(w,d)*.5+.5,rect={x,z,w:w/2+.26,d:d/2+.26,c:cos(a),s:sin(a)}
+function block(x,z,w,d,a=0,polygon){
+ const r=hypot(w,d)*.5+.5,rect={polygon,x,z,w:w/2+.26,d:d/2+.26,c:cos(a),s:sin(a)}
  for(let i=Math.floor((x-r)/10);i<=Math.floor((x+r)/10);i++)
  for(let j=Math.floor((z-r)/10);j<=Math.floor((z+r)/10);j++){
   const id=i*1000+j
@@ -17,10 +19,10 @@ function block(x,z,w,d,a=0){
   obstacles.get(id).push(rect)
  }
 }
-for(const [,x,z,w,d,a] of data.houses.filter(retain))block(x,z,w,d+.55,a)
-for(const lot of [...lots,...walls])block(...lot)
+for(const [id,x,z,w,d,a] of data.houses.filter(retain))if(id!=='632362940')block(x,z,w*1.06,d*1.06,a,blocks[id][0])
+for(const lot of [...lots,...walls,...kiosks])block(...lot)
 block(107.61,60.34,47.7,8.6,.414)
-for(const [x,z] of [[-18,-18.8],[-26,-19.1],[40,-15.12],[50,-13.5],[57,-5.96],[30.55,-16.35],[44.2,-6.33]])block(x,z,7.6,2.35,.057)
+for(const [x,z] of [[-18,-18.8],[-26,-19.1],[40,-15.12],[50,-13.5],[63.55,-5.59],[30.55,-16.35],[44.2,-6.33]])block(x,z,7.6,2.35,.057)
 for(let k=0;k<4;k++)block(14+k*6,28.5+3*k,3,1.86,.48)
 for(const [x,z] of [[19,-7.6],[37,-14.7],[53,-6.3],[68,-12.1],[8,15],[18,20],[30,32],[39,40],[-25,-18.2],[-45,-12],[87,-4.7],[13,11],[-8,17],[-8,3],[-14,21]])block(x,z,.45,.45)
 function gap(x,z,[a,b],[c,d]){
@@ -47,7 +49,15 @@ export function floorAt(x,z,height){
  if(!data.land.some(r=>land(x,z,r)))return null
  for(const r of obstacles.get(cell(x,z))||[]){
   const dx=x-r.x,dz=z-r.z
-  if(abs(dx*r.c+dz*r.s)<r.w&&abs(dz*r.c-dx*r.s)<r.d)return null
+  if(abs(dx*r.c+dz*r.s)>=r.w||abs(dz*r.c-dx*r.s)>=r.d)continue
+  if(!r.polygon)return null
+  let inside=false
+  for(let i=0,j=r.polygon.length-1;i<r.polygon.length;j=i++){
+   const a=r.polygon[i],b=r.polygon[j]
+   if(gap(x,z,a,b)<.26)return null
+   if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside
+  }
+  if(inside)return null
  }
  return 1.22
 }

@@ -4,7 +4,8 @@ const scene=new T.Scene();town(scene);life(scene,null,{host:{x:94.35,y:1.245,z:-
 const result=scene.children.map(m=>{
  const g=m.geometry,b=new T.Matrix4(),c=new T.Color()
  m.updateMatrix()
- return {points:Array.from(g.attributes.position.array),indices:g.index?Array.from(g.index.array):Array.from({length:g.attributes.position.count},(_,i)=>i),items:Array.from({length:m.count||1},(_,i)=>{
+ const faceColors=g.attributes.color?Array.from({length:g.attributes.position.count/3},(_,i)=>c.fromBufferAttribute(g.attributes.color,i*3).getHexString()):undefined
+ return {faceColors,points:Array.from(g.attributes.position.array),indices:g.index?Array.from(g.index.array):Array.from({length:g.attributes.position.count},(_,i)=>i),items:Array.from({length:m.count||1},(_,i)=>{
  if(m.isInstancedMesh){m.getMatrixAt(i,b);m.getColorAt(i,c)}else{b.copy(m.matrix);c.copy(m.material.color)}
  return [b.toArray(),c.getHexString()]})}
 })

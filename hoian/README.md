@@ -1,15 +1,38 @@
-# Hội An 3D 1.3
+# Hội An 3D 1.4
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Đi bộ trong phố cổ 1.4
+
+[Mở tuyến tự động](https://danang-dragon-3d.vercel.app/hoian/#tuyen-pho-co) · [Ngắm chợ đêm](https://danang-dragon-3d.vercel.app/hoian/#cho-dem) · [Dữ liệu tuyến GeoJSON](walk-route.json)
+
+Chọn **Đi theo tuyến** hoặc chọn một chặng trong **Bản đồ** và bấm **Đi từ đây**. Tên đường, quãng đường đã đi và vị trí trên bản đồ nhỏ sẽ thay đổi khi bạn di chuyển. Tuyến dài khoảng 1,51 km. Ở tốc độ 1×, hành trình mất khoảng 17 phút nếu máy chạy mượt. Có thể tăng đến 8×, kéo thanh quãng đường, chuyển chặng hoặc chọn **Dạo tự do** rồi **Về tuyến**. Tám chặng đi bộ và tám điểm thuyết minh là hai cách tham quan riêng.
+
+| Chặng | Đường đi | Cự ly gần đúng |
+|---|---|---:|
+| [1](https://danang-dragon-3d.vercel.app/hoian/#chang-1) | Nguyễn Thị Minh Khai qua Chùa Cầu | 45 m |
+| [2](https://danang-dragon-3d.vercel.app/hoian/#chang-2) | Trần Phú phía tây | 269 m |
+| [3](https://danang-dragon-3d.vercel.app/hoian/#chang-3) | Trần Phú qua Hội quán Phúc Kiến đến chợ Hội An | 303 m |
+| [4](https://danang-dragon-3d.vercel.app/hoian/#chang-4) | Tiểu La về phía sông | 139 m |
+| [5](https://danang-dragon-3d.vercel.app/hoian/#chang-5) | Bạch Đằng dọc sông Hoài | 317 m |
+| [6](https://danang-dragon-3d.vercel.app/hoian/#chang-6) | Lê Lợi rẽ sang Nguyễn Thái Học, qua nhà cổ Tấn Ký | 247 m |
+| [7](https://danang-dragon-3d.vercel.app/hoian/#chang-7) | Bạch Đằng, Châu Thượng Văn và cầu An Hội | 105 m |
+| [8](https://danang-dragon-3d.vercel.app/hoian/#chang-8) | Nguyễn Phúc Chu đến chợ đêm Nguyễn Hoàng | 85 m |
+
+Tuyến ghép từ 17 đoạn OpenStreetMap, giữ các đỉnh đường và nút giao trong hệ mét của dự án. [Đường bao và mặt đường](streets.json) cùng [tuyến đi bộ](walk-route.json) sử dụng dữ liệu © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Trong 120 đường và lối đi cùng trục riêng của Chùa Cầu, chỉ 7 có thông tin chiều rộng. Những đoạn thiếu dữ liệu dùng chiều rộng ước tính và chất liệu theo loại đường. Các chi tiết kiến trúc, sạp hàng, rêu và cây xanh được dựng theo ảnh tham khảo.
+
+Vòng xích lô khoảng 560 m đi qua Bạch Đằng, Lê Lợi, Trần Phú và Hoàng Văn Thụ. Vòng phía tây khoảng 570 m qua Trần Phú, Lê Lợi, Nguyễn Thái Học và Châu Thượng Văn. Đây là chuyển động mô phỏng. Cảnh không phản ánh quy định lưu thông hoặc thời gian mở cửa thực tế.
+
+Sau khi dựng, dùng `node hoian/route-test.cjs` để kiểm tra lối đi và chạy `node hoian/walk-test.cjs http://localhost:8711/hoian/ ../kiem-tra` với máy chủ cục bộ để kiểm tra bản đồ, điều khiển và khung hình dọc.
 
 ## Ba góc phố trong bản 1.3
 
 Các liên kết mở thẳng [Chùa Cầu về đêm](https://danang-dragon-3d.vercel.app/hoian/#chua-cau), [phố Trần Phú](https://danang-dragon-3d.vercel.app/hoian/#tran-phu) và [chợ Hội An](https://danang-dragon-3d.vercel.app/hoian/#cho-hoi-an) trong cùng cảnh 3D.
 
 - **Chùa Cầu** có hàng cau, đầu ngói tráng men, các lớp rêu bám và đèn hắt dọc trụ đá. Chọn **Đêm** để nhìn bóng đèn và hoa đăng trên kênh.
-- **Trần Phú** có hiệu sách, giàn hoa giấy và lồng đèn lụa. Mặt đường lát đá phản chiếu hàng hiên. Người đi bộ mặc áo dài có họa tiết, tà áo chuyển động và nón lá đan.
+- **Trần Phú** có hiệu sách, giàn hoa giấy và lồng đèn lụa. Mặt đường nhựa ẩm phản chiếu hàng hiên. Người đi bộ mặc áo dài có họa tiết, tà áo chuyển động và nón lá đan.
 - **Chợ Hội An** có hai dãy sạp, mái vải, sọt quả, người bán và khách. Chọn **Tự do** ở chợ hoặc phố Trần Phú để bắt đầu ngay tại khu vực đó. Nhấn Esc hoặc chạm **Tự do** lần nữa để quay lại góc vừa xem.
-- Trình duyệt tái sử dụng một mặt phẳng phản chiếu cho các đoạn đường và giảm số lượng lá, chi tiết nhỏ ở xa. Bản Blender có 16 góc máy và lưu cảnh tĩnh. Hình dáng các sạp, vị trí hoa và nguồn sáng là lựa chọn mỹ thuật dựa trên ảnh tham khảo.
+- Trình duyệt tái sử dụng một mặt phẳng phản chiếu cho các đoạn đường và giảm số lượng lá, chi tiết nhỏ ở xa. Bản Blender có 18 góc máy và lưu cảnh tĩnh. Hình dáng các sạp, vị trí hoa và nguồn sáng là lựa chọn mỹ thuật dựa trên ảnh tham khảo.
 
 ## Bến Bạch Đằng lúc hoàng hôn
 
@@ -54,19 +77,19 @@ Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay tr�
 
 Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
 
-Trong Blender có 16 camera đánh số 01–16. Chùa Cầu và Trần Phú lần lượt nằm ở góc 12 và 13. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+Trong Blender có 18 camera đánh số 01–18. Chùa Cầu và Trần Phú lần lượt nằm ở góc 12 và 13. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
 
 ## Tham quan
 
 Chọn một trong chín góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.3 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 1.4 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
 
 ## Dữ liệu
 
-[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 870 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 122 đoạn sau khi cắt theo ranh giới. 2.225 nhà lấy hình chữ nhật bao nhỏ nhất của mặt bằng OSM. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
+[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 870 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 122 đoạn sau khi cắt theo ranh giới. Bộ dữ liệu có 2.225 đường bao công trình. Cảnh 1.4 dùng 2.176 đường bao để dựng khối nhà và dành các vị trí còn lại cho mô hình chi tiết. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
 
 Cổng Phúc Kiến dựa trên nút 11259291337, chợ dựa trên way 35952504 và Tấn Ký dựa trên way 595299310. Vị trí trong cảnh được điều chỉnh để nối với vỉa hè.
 
@@ -79,16 +102,16 @@ Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license)
 ## Tạo lại từ thư mục gốc
 
 - Kiểm tra ba cảnh và di chuyển bằng `node hoian/districts-test.cjs http://localhost:8711/hoian/ ../kiem-tra` sau khi chạy máy chủ tại cổng 8711.
-- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.3.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.4.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
 - Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
-- Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.3.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2.1 trở lên. Chạy lần lượt `python hoian/map.py map.osm`, `python hoian/streets.py map.osm` và `python hoian/walk-route.py map.osm`. Kiểm tra lại các mã way nếu OSM thay đổi.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.4.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
-Đi bộ theo trục Chùa Cầu nối với đường Trần Phú. Ngồi thuyền đi dọc đoạn sông Hoài về phía cầu An Hội. Hai hành trình tự chạy theo tuyến định sẵn. Kéo trên cảnh để nhìn xung quanh. Giữ W/S, phím lên/xuống hoặc nút +/− để tự điều khiển. Chọn Trở về hoặc Escape để thoát.
+Tuyến đi bộ khởi hành từ Nguyễn Thị Minh Khai, qua Chùa Cầu và Trần Phú. Ngồi thuyền đi dọc đoạn sông Hoài về phía cầu An Hội. Hai hành trình tự chạy theo tuyến định sẵn. Kéo trên cảnh để nhìn xung quanh. Giữ W/S, phím lên/xuống hoặc nút +/− để tự điều khiển. Chọn Trở về hoặc Escape để thoát.
 
 Thả hoa đăng chuyển sang thuyền nếu cần, tạm dừng hành trình và thả một đèn cạnh mạn trái. Cảnh giữ tối đa 18 đèn tương tác gần nhất trong phiên. Bấm Đi thuyền để tiếp tục.
 
@@ -108,7 +131,7 @@ Chạy node hoian/life-test.cjs để kiểm tra tuyến thuyền, khoảng các
 
 ## Tự do và bản đồ 0.5
 
-Chọn Tự do để rời tuyến tự động. Dùng WASD, các phím mũi tên hoặc cần điều khiển. Kéo để nhìn quanh. Nhấn Esc để trở về góc xuất phát hoặc Chùa Cầu. Nút Đi theo tuyến vẫn chạy hành trình cũ. Giới hạn di chuyển áp dụng cho khối nhà chính, quầy hàng, một số thân cây, mép nước và cầu. Đồ trang trí, người, xe và các vật nhỏ không có va chạm đầy đủ.
+Chọn Dạo tự do để rời tuyến tự động. Dùng WASD, các phím mũi tên hoặc cần điều khiển. Kéo để nhìn quanh. Nhấn Esc để trở về góc xuất phát hoặc Chùa Cầu. Chọn Về tuyến để tiếp tục từ vị trí đã rời tuyến. Giới hạn di chuyển áp dụng cho khối nhà chính, quầy hàng, một số thân cây, mép nước và cầu. Đồ trang trí, người, xe và các vật nhỏ không có va chạm đầy đủ.
 
 Bản đồ nhỏ hướng bắc lên trên. Mũi tên xanh chỉ vị trí camera và hướng nhìn trong mô hình, không đọc GPS. Mở Bản đồ để xem toàn khu, chọn điểm đỏ hoặc tên điểm, đọc thông tin, nghe thử hoặc chuyển đến điểm đó trong chế độ tự do. Ba đoạn tiếng Việt do Sound tạo với cùng một giọng tổng hợp là bản thử, có chỗ phát âm chưa chuẩn.
 
@@ -126,7 +149,7 @@ Bóng phản chiếu được dựng bằng camera đối xứng. Độ gợn th
 
 ## Xích lô ven sông 0.7
 
-Chọn Xích lô để ngồi ở ghế trước. Kéo để nhìn quanh, dùng Tạm dừng hoặc Đi tiếp, giữ − hay + để lùi hoặc tiến. Xuống xe đưa bạn về góc Bờ phố. Hai xích lô và bốn xe đạp chạy theo vòng dài khoảng 90 m ở khu nhà ven sông. Các xe dừng cùng nhau khi hành khách tạm dừng để giữ khoảng cách. Tuyến mô phỏng này không phải tuyến xe công cộng. Đi theo tuyến đi bộ từ Chùa Cầu theo Trần Phú tới gần giao lộ Lê Lợi, chưa tới chợ.
+Chọn Xích lô để ngồi ở ghế trước. Kéo để nhìn quanh, dùng Tạm dừng hoặc Đi tiếp, giữ − hay + để lùi hoặc tiến. Xuống xe đưa bạn về góc Bờ phố. Ba xích lô và sáu xe đạp di chuyển trên hai vòng đường trong khu phố. Các xe dừng cùng nhau khi hành khách tạm dừng để giữ khoảng cách. Tuyến mô phỏng này không phải tuyến xe công cộng.
 
 Bản web có chuyển động, độ nhám và bề mặt nổi được tính trong shader. Blender lưu tư thế tĩnh. Dùng node hoian/route-test.cjs để thử một vòng, tạm dừng và xuống xe. Dùng node hoian/test7.cjs khi phục vụ public ở cổng 8297 để kiểm tra bằng Chromium.
 
