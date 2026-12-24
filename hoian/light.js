@@ -94,5 +94,5 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
   modes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
  }
  modes.forEach((b,i)=>b.onclick=()=>change(i))
- change(2)
+ change(0)
 }

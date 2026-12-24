@@ -69,7 +69,7 @@ export function life(scene,wakes){
   }
  }
  const walkers=[]
- for(let i=0;i<30;i++){
+ for(let i=0;i<42;i++){
   const a=actor();person(a,i)
   walkers.push(a)
  }
@@ -91,7 +91,7 @@ export function life(scene,wakes){
   while(hi-lo>1){const mid=(hi+lo)>>1;if(samples[mid]>target)hi=mid;else lo=mid}
   return riverPath((lo+(target-samples[lo])/(samples[hi]-samples[lo]))*Math.PI/360)
  }
- for(let i=0;i<7;i++){
+ for(let i=0;i<9;i++){
   const a=actor();boats.push(a)
   const paint=[0x354c54,0x613327,0x2c5344][i%3]
   for(let k=-6;k<=6;k++){
@@ -136,6 +136,7 @@ export function life(scene,wakes){
  return t=>{
   walkers.forEach((a,i)=>{
    const side=i%2?1:-1,phase=i*2.13+t*(4.1+.13*(i%4)),quay=i>=22
+   if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.22,1.23,64+u*.402+7.32+side*.8,(side<0?Math.PI:0)-.414,.94,phase);return}
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
    const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-1.6+side*.47:
     -12.27+(x-11.56)*(x<11.56?.077:.056)+side*(.7+.13*(i%3))
@@ -144,8 +145,9 @@ export function life(scene,wakes){
   })
   vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,27.78+i*3,-2.05,.93,.21*Math.sin(t+i)))
   boats.forEach((a,i)=>{
-   const [x,z,yaw]=along(i/boats.length+t/158)
-   wakes?.[i].set(x,z,Math.cos(yaw),-Math.sin(yaw))
+   const phase=.052*t+(i-7)*Math.PI,px=95+23*Math.sin(phase)
+   const [x,z,yaw]=i<7?along(i/7+t/158):[px,87+.42*(px-95)+5.3*Math.cos(phase),-Math.atan2(.42*23*Math.cos(phase)-5.3*Math.sin(phase),23*Math.cos(phase))]
+   wakes?.[i]?.set(x,z,Math.cos(yaw),-Math.sin(yaw))
    place(a,x,.028*Math.sin(t*1.9+i),z,yaw,1,t*2+i,.027*Math.sin(t+i))
   })
   for(const {items,mesh} of shapes.values()){

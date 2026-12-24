@@ -45,3 +45,5 @@ Bản đồ nhỏ hướng bắc lên trên. Mũi tên xanh chỉ vị trí came
 Hình ảnh tham chiếu bổ sung gồm Trần Phú, Nguyễn Thị Minh Khai, Nguyễn Thái Học và người bán hàng ở chợ. Các hiên, gian hàng quần áo, cửa chớp, trang phục, tán cây và hoa giấy được dựng cách điệu theo ảnh. Vật liệu và vệt sóng sau thuyền được tính trên web. Không dùng ảnh gốc làm tài nguyên công khai.
 
 Chạy node hoian/free-test.cjs để kiểm tra di chuyển, và node hoian/test5.cjs với máy chủ cổng 8098 để kiểm tra bản đồ, thuyết minh, chuyển điểm và màn hình dọc.
+
+Trong sáu góc nhìn, Bờ phố mở đầu hành trình từ mặt sông. Sáu căn nhà tường vàng, ban công, mái ngói, hoa giấy và cụm hoa đăng được dựng theo năm ảnh tham khảo mới. Chọn Mái ngói và Hoàng hôn để ngắm phố từ trên cao. Cảnh có 42 người đi bộ và 9 thuyền, trong đó có hai thuyền gần dãy nhà mới. Chạy node hoian/quay-test.cjs với máy chủ cổng 8098 để kiểm tra các góc mới.

@@ -20,6 +20,10 @@ void main(){
  float h=smoothstep(-.035,.44,a.y);
  vec3 day=mix(vec3(1.,.91,.77),vec3(.32,.69,.88),h);
  vec3 dusk=mix(vec3(1.,.56,.34),vec3(.36,.26,.5),h);
+ vec2 cloud=a.xz/max(.06,a.y+.09);
+ float f=sin(cloud.x*2.+sin(cloud.y*4.))+.5*cos(5.*cloud.x+cloud.y*3.)+.2*sin(cloud.y*13.+cloud.x*7.);
+ dusk=mix(dusk,vec3(1.,.74,.42),smoothstep(.16,1.42,f)*.59);
+ day=mix(day,vec3(.98,.98,1.),smoothstep(.26,1.52,f)*.52);
  vec3 dark=mix(vec3(.115,.12,.21),vec3(.018,.038,.14),h);
  vec2 st=a.xz/(.3+max(0.,a.y))*112.;
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
@@ -44,14 +48,14 @@ ink.fillText('橋  遠  來',256,74)
 const plaque=new T.Mesh(new T.PlaneGeometry(2.39,.46),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
 plaque.position.set(2.29,5.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
 const shader=Reflector.ReflectorShader
-const wakes=Array.from({length:7},()=>new T.Vector4())
+const wakes=Array.from({length:9},()=>new T.Vector4())
 shader.vertexShader='varying vec2 riverXZ;\n'+shader.vertexShader.replace('vUv = textureMatrix','riverXZ=(modelMatrix*vec4(position,1.)).xz; vUv = textureMatrix')
-shader.fragmentShader='varying vec2 riverXZ;uniform vec4 wakes[7];uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
+shader.fragmentShader='varying vec2 riverXZ;uniform vec4 wakes[9];uniform float tick,night;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
 vec2 uv=vUv.xy/vUv.w;
 vec2 p=uv*vec2(66.,380.);
 float a=sin(p.y*2.+sin(p.x+tick)*2.+tick*1.5)+.53*sin(p.y*4.2+p.x*.52-tick*2.1)+.31*cos(p.y*8.+sin(p.x*2.)*4.+tick);
 float foam=0.;
-for(int k=0;k<7;k++){
+for(int k=0;k<9;k++){
  vec2 delta=riverXZ-wakes[k].xy,dir=wakes[k].zw;
  float behind=-dot(delta,dir);
  if(behind>1.3&&behind<10.){
@@ -88,8 +92,8 @@ const views=[
  ['Chùa Cầu',3,2.01,8.25,2.4,3.94,-13],
  ['Trần Phú',23,2.74,-10.05,33,3.06,-14.8],
  ['Sông Hoài',16,3.44,64,42,2.68,51],
- ['Toàn cảnh',33,92,146,8,0,9]]
-let current=0
+ ['Toàn cảnh',33,92,146,8,0,9],['Bờ phố',92,2.5,95,106,4.45,64],['Mái ngói',22,12,-12,66,6,-9]]
+let current=4
 let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1)
 function go(i){

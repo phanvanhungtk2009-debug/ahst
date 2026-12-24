@@ -1,3 +1,4 @@
+import {quay} from './quay'
 import * as T from 'three'
 import data from './osm.json'
 export const deck=x=>1.29+1.82*Math.max(0,1-(x/9.1)**2)
@@ -470,6 +471,7 @@ export function town(scene){
   for(let k=0;k<10;k++)put(-2.7+k*.6,.14,0,.58,.115,1.35,wood)
   for(let q=-2.8;q<=3;q+=.85)put(q,.37,0,.42,.1,1.43,0xa26a3a)
  }
+ quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   material.name=geo===silk?'silk':geo===glass?'glass':'surface'
