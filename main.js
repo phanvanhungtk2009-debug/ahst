@@ -69,22 +69,6 @@ new GLTFLoader().load('MODEL',g=>{g.scene.traverse(b=>{if(b.isMesh){let m=b.mate
   `)
  }
 }else if(!['steel','dark'].includes(m.name))b.material=mat(m.color)}});s.add(g.scene)})
-const cars=Array.from({length:24},(_,i)=>{
- const car=new T.Group()
- function part(x,y,z,w,h,d,color){
-  const b=new T.Mesh(cube,mat(color));b.scale.set(w,h,d);b.position.set(x,y,z);car.add(b)
- }
- part(0,.15,0,1.15,.22,.48,[0x99392b,0xacb5be,0x31364b,0x657783][i%4])
- part(-.05,.31,0,.68,.14,.43,0x242b3d)
- for(const side of [-1,1]){
-  part(.58,.16,side*.16,.035,.067,.12,0xfff1b3)
-  part(-.58,.18,side*.16,.035,.066,.12,0xff2404)
-  for(const dx of [-.36,.36])part(dx,.09,side*.22,.19,.18,.07,0x101123)
- }
- car.rotation.y=i%2?0:Math.PI
- car.position.set(0,6.43,(i%2?1:-1)*[1.85,2.66][Math.floor(i/2)%2]);s.add(car)
- return car
-})
 let cv=document.createElement('canvas');cv.width=cv.height=64
 let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32)
 grad.addColorStop(0,'white');grad.addColorStop(.36,'#ffffff80');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
@@ -106,7 +90,7 @@ const fireLight=new T.PointLight(0xff7624,0,22)
 fireLight.position.set(67,14,0);s.add(fireLight)
 let geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(3600),3),rgb=pos.clone();geo.setAttribute('position',pos);geo.setAttribute('color',rgb)
 let fx=new T.Points(geo,new T.PointsMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fx.frustumCulled=false;s.add(fx)
-let mode='',start=0,view=5
+let mode='',start=0,view=9
 function show(id){mode=id;start=performance.now();for(let k of ['fire','water','play'])$(k).classList.toggle('on',id===k);$('label').textContent=id==='play'?'Dừng diễn':'Trình diễn';$('play').firstElementChild.innerHTML=$(id==='play'?'stopIcon':'playIcon').innerHTML}
 for(let k of ['fire','water','play'])$(k).onclick=()=>show(mode===k?'':k)
 let tour=0,dist=0,yaw=0,pitch=0,hold=0,last=0,drag=null,auto=false
@@ -179,7 +163,7 @@ function travel(t){
 function reset(){
  if(tour){enter(tour);return}
  const [x,y,z,u,v,fov,dusk,name,focusZ=0]=[
- [28,5.9,106,10,7,46,0,'Đêm sông Hàn'],
+ [11,6.35,118,4,8,43,0,'Đêm sông Hàn'],
  [97,46,-68,27,8,51,0,'Từ trên cao'],
  [76,8.5,10,56,12.8,50,2,'Nắng chiều'],
  [71,8,12.5,56,13.2,51,1,'Hoàng hôn'],
@@ -187,7 +171,11 @@ function reset(){
  [221,76,-52,-12,7,28,3,'Từ bờ đông'],
  [-214,46,28,21,8,26,3,'Hướng biển'],
  [21,126,462,0,5,36,3,'Trần Thị Lý',26],
- [-178,144,-422,-24,5,47,3,'Cầu Sông Hàn',-132]
+ [-178,144,-422,-24,5,47,3,'Cầu Sông Hàn',-132],
+ [-139,48,-422,-89,21,43,3,'Trung tâm hành chính',-355],
+ [-16,40,-315,-10,17,49,3,'Hai bờ sông Hàn',-234],
+ [-49,20,-35,-86,10,48,3,'Đầu cầu phía tây',-5],
+ [-7,33,-165,44,17,48,3,'Bờ đông',-221]
  ][view]
  const tall=c.aspect<.86
  c.fov=tall?(view>=5?54:68):fov;c.updateProjectionMatrix()
@@ -199,7 +187,7 @@ function reset(){
  o.update()
  $('view').textContent=name
 }
-$('prev').onclick=()=>{view=(view+8)%9;reset()};$('next').onclick=()=>{view=(view+1)%9;reset()};$('reset').onclick=reset
+$('prev').onclick=()=>{view=(view+12)%13;reset()};$('next').onclick=()=>{view=(view+1)%13;reset()};$('reset').onclick=reset
 const hour=$('hour')
 function clock(value){
  hour.value=value
@@ -220,7 +208,6 @@ r.setAnimationLoop(ms=>{
  let t=ms*.001,d=(ms-start)*.001
  water.material.uniforms.time.value=t
  animateStreet(t)
- cars.forEach((b,i)=>b.position.x=((Math.floor(i/4)*25.66+t*6+(i%4)*5.12)%154-77)*(i%2?1:-1))
  if(mode&&d>(mode==='play'?14:7))show('')
  let [film,action,elapsed]=shot(ms,mode,d)
  d=elapsed

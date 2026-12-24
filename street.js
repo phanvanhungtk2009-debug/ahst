@@ -1,3 +1,4 @@
+import {traffic} from './traffic.js'
 import {bank as shore} from './district.js'
 import * as T from 'three'
 
@@ -57,8 +58,9 @@ export function street(scene,random){
   for(let i=0;i<20;i++){
    spawn(j>0?77.36:80.2,5.66,8+i*4.4,j*Math.PI/2,.36,1,true);person()
   }
-  for(let i=0;i<26;i++){
+  for(let i=0;i<42;i++){
    spawn(i*5.91-76+random()*1.8,6.418,j*(3.35+.23*(i%2)),j===1?0:Math.PI,4.65)
+   actor.vehicle=i+(j>0?42:0);actor.bike=true
    const color=choose()
    for(let a of [-1,1]){
     part(wheel,a*.205,.094,0,1,1,1,0x090a0e)
@@ -74,6 +76,20 @@ export function street(scene,random){
    person(true)
   }
  }
+ for(let i=0;i<60;i++){
+  spawn(0,0,0,0,0)
+  actor.vehicle=i;actor.bike=false
+  const paint=i%3?choose():0xdce0df
+  part(box,0,.148,0,1.07,.19,.445,paint)
+  part(box,-.04,.298,0,.602,.15,.417,0x263649)
+  part(box,-.055,.382,0,.53,.036,.42,paint)
+  for(const side of [-1,1]){
+   part(box,.542,.176,side*.146,.032,.065,.11,0xfff5bd,0,null,true)
+   part(box,-.542,.168,side*.146,.032,.058,.112,0xff2914,0,null,true)
+   for(const x of [-.34,.34])part(wheel,x,.093,side*.222,1,1,1,dark)
+   part(box,.024,.29,side*.211,.035,.146,.021,paint)
+  }
+ }
  for(let group of batches.values()){
   const {geo,parts,lit}=group
   group.mesh=new T.InstancedMesh(geo,lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),parts.length)
@@ -85,10 +101,13 @@ export function street(scene,random){
   for(const a of actors){
    const delta=Math.cos(a.rot)-Math.sin(a.rot)
    let x=a.x,z=a.z
-   if(a.bank)z=8+(z-8+88+(delta>0?1:-1)*a.speed*t%88)%88
+   if(a.vehicle!==undefined){
+    const p=traffic(a.vehicle,a.bike,t)
+    x=p.x;z=p.z;a.y=p.y;a.rot=p.angle
+   }else if(a.bank)z=8+(z-8+88+(delta>0?1:-1)*a.speed*t%88)%88
    else if(a.speed)x=((x+77+154+(delta>0?1:-1)*a.speed*t%154)%154)-77
    if(a.bank)x=shore(z)+(a.x<79?.8:2.9)
-   a.swing=a.speed ? .42*Math.sin(6*t+a.phase):0
+   a.swing=a.vehicle===undefined&&a.speed ? .42*Math.sin(6*t+a.phase):0
    root.position.set(x,a.y+Math.abs(a.swing)*.023,z);root.rotation.y=a.rot;root.scale.setScalar(a.scale);root.updateMatrix();a.m.copy(root.matrix)
   }
   for(const {parts,mesh} of batches.values()){

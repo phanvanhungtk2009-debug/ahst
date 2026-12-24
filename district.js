@@ -1,3 +1,4 @@
+import {landmarks} from './landmarks.js'
 import supplement from './supplement.json'
 import map from './han.json'
 export function bank(z){const i=Math.max(0,Math.min(97,z-5));return T.MathUtils.lerp(map.trees[Math.floor(i)],map.trees[Math.floor(i)+1],i%1)}
@@ -53,18 +54,31 @@ export function district(scene,random,day){
  for(let ring of map.green)polygon(ring,5.53,0,0x658847)
  for(let ring of map.water)polygon(ring,5.555,0,0x47869e)
  const walls=[0xeadccc,0xb3c4cb,0xe3e5de,0xc8b6a7,0xd1e5df,0x9facab,0xccc4be]
+ const special=landmarks({add,beam,slab,round,polygon,tree})
  for(const [id,height,p] of map.buildings){
+  if(special(id,p))continue
   const area=Math.abs(T.ShapeUtils.area(p.map(a=>new T.Vector2(...a))))
   const H=height*.2026||({295178275:34,295178280:31}[id]||Math.min(17,1.4+Math.sqrt(area)*(.32+(id%17)*.066)))
   polygon(p,5.51,H,H>13?0x708ea0:walls[id%walls.length],true)
   if(area>9){
    const x=p.slice(1).reduce((u,q)=>u+q[0],0)/(p.length-1),z=p.slice(1).reduce((u,q)=>u+q[1],0)/(p.length-1)
-   if(id%3)slab(x,5.68+H,z,1,.35,1.2,0xc3c8c5)
+   if(id%3)slab(x,5.74+H,z,1,.44,1.2,0xc3c8c5)
+   if(id%4===0)round(x,6.12+H,z,.57,.56,.57,0x94b2bf)
+   if(area>50&&H>6)slab(x,5.89+H,z,2.95,.77,2.25,0x9cacae)
   }
  }
  for(const [id,ring] of supplement.entries()){
   const area=Math.abs(T.ShapeUtils.area(ring.map(a=>new T.Vector2(...a))))
   polygon([...ring,ring[0]],5.51,Math.min(7.5,.87+Math.sqrt(area)*(.29+id%8*.078)),walls[id%walls.length],true)
+ }
+ // Transition from the sculpted deck to the lower projected street surface.
+ for(const sign of [-1,1]){
+  const length=sign>0?3.33:2.08
+  obj.position.set(sign*(77+length/2),5.984,0)
+  obj.rotation.set(0,0,-sign*Math.atan2(.776,length))
+  obj.scale.set(Math.hypot(length,.776),.09,8.15)
+  obj.updateMatrix()
+  groups.solid.push([obj.matrix.clone(),new T.Color(road)])
  }
  function strip(a,b,w,y,h,col){
   let dx=b[0]-a[0],dz=b[1]-a[1]
@@ -78,6 +92,15 @@ export function district(scene,random,day){
   }
  }
  for(const line of map.banks)for(let i=1;i<line.length;i++)strip(line[i-1],line[i],.41,4.97,1.23,0xc2b699)
+ // Quay tree rows set back from the mapped water edge
+ for(const line of [map.banks[0],map.banks[2]])for(let i=1;i<line.length;i++){
+  let [x,z]=line[i-1],dx=line[i][0]-x,dz=line[i][1]-z,len=Math.hypot(dx,dz)
+  for(let d=1.7;d<len;d+=3.25){
+   let xx=x+(dx*d+dz*1.65)/len,zz=z+(dz*d-dx*1.65)/len
+   if(Math.abs(zz)<8||Math.abs(zz+248)<8||Math.abs(zz-246)<10||xx>0&&zz>0&&zz<105)continue
+   tree(xx,zz,2.35+random()*1.6)
+  }
+ }
  for(let ring of map.green){
   for(let i=1;i<ring.length;i++){
    const [x,z]=ring[i],dx=ring[i-1][0]-x,dz=ring[i-1][1]-z,d=Math.hypot(dx,dz)
@@ -114,7 +137,7 @@ export function district(scene,random,day){
  for(const [kind,items] of [...Object.entries(groups),['ground',blocks[0]],...Object.values(blocks[1]).map(a=>['buildings',a])]){
   const merged=!Array.isArray(items)
   const shape=merged?new T.BufferGeometry():kind==='tree'?new T.IcosahedronGeometry(.5,1):kind==='round'?new T.CylinderGeometry(.5,.5,1,28):new T.BoxGeometry()
-  const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{day},defines:{FACADE:kind==='buildings'?1:0},
+  const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{day},defines:{FACADE:kind==='buildings'?1:kind==='panel'?2:0},
    vertexShader:`attribute vec3 pigment;varying vec3 p,n,tint;varying float range;
    void main(){
     #ifdef USE_INSTANCING
@@ -134,17 +157,41 @@ export function district(scene,random,day){
     if(abs(n.y)<.5){
      vec2 q=vec2(abs(n.x)>.5?p.z:p.x,p.y-5.54)*vec2(.86,1.);
      vec2 uv=fract(q);float r=hash(floor(q));
-     float glass=step(.13,uv.x)*step(.32,uv.y)*step(uv.y,.89);
+     float variant=hash(floor(tint.xy*73.));
+     float gap=mix(.11,.25,variant);
+     float glass=step(gap,uv.x)*step(.24,uv.y)*step(uv.y,.89);
+     float frame=step(.9,uv.y)+.4*step(uv.x,.035);
+     col*=.85+.15*uv.y+.12*frame;
+     if(variant>.69)glass=step(.042,uv.x)*step(.25,uv.y);
+     if(p.y<6.42){glass=step(.075,uv.x);col*=.78;}
      #if FACADE==2
      glass=step(.043,uv.x)*step(.135,uv.y);
      #endif
-     col=mix(col,vec3(.055,.105,.155)*(.52+r)*light,glass);
+     vec3 ray=reflect(normalize(p-cameraPosition),normalize(n));
+     vec3 reflection=mix(vec3(.024,.052,.077),vec3(.25,.45,.61),smoothstep(-.31,.58,ray.y+.074*sin(23.*ray.x)));
+     col=mix(col,reflection*(.64+.44*r)*(.6+.49*light),glass);
+     if(uv.y>.88&&variant>.32)col*=.74;
      night=mix(night,vec3(.005,.009,.024),glass);
      if(r>.61)night+=glass*(r>.91?vec3(.29,.58,.9):vec3(.83,.49,.19))*(.32+r*.46);
      col*=.52+.48*smoothstep(5.5,9.,p.y);
     }
     #endif
-    float haze=smoothstep(165.,860.,distance(cameraPosition,p));
+    #if FACADE==0
+    if(abs(n.y)<.6&&distance(p.xz,vec2(-100.1,-360.))<5.2&&p.y>8.55){
+     vec3 r=reflect(normalize(p-cameraPosition),normalize(n));
+     float rim=pow(1.-abs(dot(normalize(n),normalize(cameraPosition-p))),3.);
+     col+=vec3(.115,.19,.21)*(.25+.75*smoothstep(-.52,.14,r.y+.1*sin(r.x*9.)))+.22*rim;
+     night+=vec3(.006,.04,.065);
+    }
+    if(p.y>=5.48&&p.y<5.68&&n.y>.8){
+     vec2 u=p.xz-vec2(-100.5,-360.);
+     vec2 v=p.xz-vec2(-81.9,-366.);
+     float a=length(u+vec2(19.,10.)*clamp(-dot(u,vec2(19.,10.))/461.,0.,1.));
+     float b=length(v+vec2(16.,8.)*clamp(-dot(v,vec2(16.,8.))/320.,0.,1.));
+     col*=.61+.39*smoothstep(3.6,5.2,min(a,b));
+    }
+    #endif
+    float haze=smoothstep(220.,920.,distance(cameraPosition,p));
     gl_FragColor=vec4(mix(mix(night,col,day),mix(vec3(.006,.012,.04),vec3(.61,.75,.89),day),haze*.72),1.);
    }`})
   if(merged){
