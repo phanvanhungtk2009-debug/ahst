@@ -1,5 +1,6 @@
 import * as T from 'three'
 import data from './osm.json'
+export const recordings=['HA_GUIDE_0','HA_GUIDE_1','HA_GUIDE_2','HA_GUIDE_3','HA_GUIDE_4','HA_GUIDE_5','HA_GUIDE_6','HA_GUIDE_7']
 export const places=[
  ['Chùa Cầu',-10,-13.95,.077,'Chùa Cầu còn được gọi là Lai Viễn Kiều. Cầu gắn với cộng đồng thương nhân Nhật Bản ở Hội An. Hãy nhìn lên mái ngói để thấy những chi tiết trang trí bằng gốm.'],
  ['Trần Phú',29,-11,.06,'Nhà phố truyền thống thường hẹp ngang và sâu. Gian ngoài là nơi buôn bán, còn sân trời đưa ánh sáng vào bên trong.'],
@@ -41,7 +42,7 @@ export function mapUI(camera,free){
   c.fillStyle='#162d29';c.fillText('↑ B',w-31,30)
  }
  let selected=0,track=null
- const sources=['HA_GUIDE_0','HA_GUIDE_1','HA_GUIDE_2']
+ const sources=recordings
  function silence(){track?.pause();track=null;$('listen').textContent='Nghe thử'}
  function select(i){
   silence();selected=i;$('note').textContent=places[i][4]

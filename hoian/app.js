@@ -1,3 +1,4 @@
+import {guidedTour} from './guide'
 import {breeze} from './foliage'
 import {axisZ} from './oldtown'
 import frames from './frames.json'
@@ -148,6 +149,13 @@ const label=(txt,x,y,z,w,h,bg,fg)=>{
 label('TẤN KÝ',0,3.93,.58,1.09,.398,'#92491e','#ffe098')
 label('NHÀ CỔ',-2.67,2.79,.466,.83,.28,'#7b3819','#eeb976')
 label('TẤN KÝ',-2.67,2.42,.466,.84,.295,'#7b3819','#eeb976')
+labelStudy('HỘI QUÁN PHÚC KIẾN',2100,5.26,.975,2.06,.52)
+labelStudy('CHỢ HỘI AN',3100,5.7,-.335,4.81,1.22)
+function labelStudy(text,x,y,z,w,h){
+ label(text,0,0,0,w,h,'#8f231b','#ffe4a1')
+ const o=scene.children.at(-1)
+ o.position.set(x,y,z);o.rotation.y=0
+}
 picker.onchange=()=>{
  if(!picker.value)return
  const i=Number(picker.value)
@@ -161,15 +169,30 @@ let extras,free
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
  document.body.classList.remove("photo");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
+ const study=x>1000
+ const focus=study?u:78
+ if(sun.target.position.x!==focus){
+  sun.target.position.set(focus,0,study?0:24)
+  sun.position.set(focus-167,174,study?108:132)
+  const size=study?21:146
+  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
+  sun.shadow.camera.updateProjectionMatrix()
+  r.shadowMap.needsUpdate=true
+ }
+ orbit.enablePan=!study
+ orbit.minAzimuthAngle=study?-.41:-Infinity;orbit.maxAzimuthAngle=study?.41:Infinity
+ orbit.minPolarAngle=study?1.18:0
+ orbit.maxDistance=study?Math.hypot(x-u,y-v,z-w)*1.07:185
  picker.value=i>=standard?String(i):''
  const framing=i>=standard
- orbit.maxPolarAngle=framing?2.12:1.54
+ orbit.maxPolarAngle=study?1.88:framing?2.12:1.54
  camera.fov=framing?Math.min(91,views[i][7]*Math.max(1,1.15/camera.aspect)):48
  camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
  if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Phối cảnh theo ảnh, vị trí minh họa':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
  if(!framing&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
+ if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
  document.querySelectorAll('nav button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
 }
@@ -177,11 +200,14 @@ views.slice(0,standard).forEach(([name],i)=>{const b=document.createElement('but
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
 const updateMap=mapUI(camera,free)
-onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled)go(current)}
+const guided=guidedTour(go,views,traffic,camera,orbit)
+for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current>=14)go(standard)},true)
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
 onresize()
 r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.getElementById("atlas").open){trip.tick(t);extras.tick(t);free.tick(t)}updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
+ if(document.body.classList.contains('guided'))return
  if(orbit.enabled)document.body.classList.toggle('photo')
 })
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('photo')})
@@ -199,6 +225,7 @@ snapshot.onclick=()=>{
  ctx.fillRect(0,canvas.height-font*2,canvas.width,font*2)
  ctx.font=font+'px system-ui';ctx.fillStyle='#ffecd0'
  ctx.fillText('Hội An 3D  ·  © OpenStreetMap contributors',font,canvas.height-.66*font)
+ guided.save(canvas)
  canvas.toBlob(blob=>{
   if(!blob)return
   const a=document.createElement('a')

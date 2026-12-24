@@ -1,3 +1,4 @@
+import {facade} from './facade'
 // Photo studies. Dimensions in metres are inferred from doors and handrails.
 // Centres follow the direction of Trần Phú, not individual cadastral lots.
 export const axisZ=x=>-10.78-.0496*(x-129.38)
@@ -193,6 +194,7 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
  }
  for(const {x,z,a,w,h,type,bank} of rows){
   frame(x,z,a)
+  facade({put,beam,pole,ball,leaf},w,h,type)
   const old=type==='old',col=old?0xcfa958:pick(paint)
   if(type==='timber'){
    put(0,(h+4.11)/2,-3.55,w,h-4.11,7.1,col)

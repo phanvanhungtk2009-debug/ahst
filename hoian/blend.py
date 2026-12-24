@@ -51,7 +51,7 @@ for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.p
  pos=(106+(u-4.1)*math.cos(a)-v*math.sin(a),-64-(u-4.1)*math.sin(a)-v*math.cos(a),h)
  b.ops.object.camera_add(location=pos)
  cam=b.context.object
- cam.name=f'{i+8:02d} · {name}'
+ cam.name=f'{i+11:02d} · {name}'
  cam.rotation_euler=mu.Vector((math.cos(a+yaw),-math.sin(a+yaw),math.tan(pitch))).to_track_quat('-Z','Y').to_euler()
  cam.data.lens=16.5
 b.ops.object.text_add(location=(108.029,13.56,3.93),rotation=(math.pi/2,0,-.04956))
@@ -66,4 +66,4 @@ gold.diffuse_color=(1,.68,.22,1)
 obj.data.materials.append(gold)
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-0.9.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.0.blend'),compress=True)

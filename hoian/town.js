@@ -1,3 +1,4 @@
+import {studies} from './heritage'
 import {blade} from './foliage'
 import {oldtown,retain} from './oldtown'
 import {quay} from './quay'
@@ -543,6 +544,7 @@ export function town(scene){
  }
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
  oldtown({frame,put,beam,pole,ball,box,leaf:foliage,silk,glass,light,gable})
+ studies({frame,put,beam,pole,ball,leaf:foliage,glass,lantern})
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   if(geo===foliage)material.side=T.DoubleSide

@@ -1,6 +1,6 @@
 const es=require('esbuild')
 const source=`import * as T from 'three';import {life} from './hoian/life.js';import {town} from './hoian/town.js'
-const scene=new T.Scene();town(scene);life(scene)(0)
+const scene=new T.Scene();town(scene);life(scene,null,{host:{x:94.35,y:1.245,z:-9.64,yaw:-2.28,scale:.93},talking:true})(0)
 const result=scene.children.map(m=>{
  const g=m.geometry,b=new T.Matrix4(),c=new T.Color()
  m.updateMatrix()

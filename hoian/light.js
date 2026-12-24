@@ -1,14 +1,16 @@
+import {limewash} from './materials'
 import {leaves} from './foliage'
 import * as T from 'three'
 
 export function lighting(scene,bulbs,sky,sun,hemi,night){
+ const plaster=limewash()
  const seen=new Set()
  scene.traverse(o=>{
   if(!o.isMesh||!o.material.isMeshStandardMaterial||seen.has(o.material))return
   const mat=o.material;seen.add(mat)
   mat.customProgramCacheKey=()=>mat.name
   mat.onBeforeCompile=s=>{
-   s.uniforms.night=night
+   s.uniforms.night=night;s.uniforms.plaster={value:plaster}
    s.vertexShader='varying vec3 site,localP;\n'+s.vertexShader.replace('#include <project_vertex>',`
     #include <project_vertex>
     localP=position;
@@ -18,7 +20,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      site=(modelMatrix*vec4(position,1.)).xyz;
     #endif`)
    s.fragmentShader=`varying vec3 site,localP;
-    uniform float night;
+    uniform float night;uniform sampler2D plaster;
     float grain(vec2 q){vec3 a=fract(q.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
     float wash(vec2 q){
      vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
@@ -27,6 +29,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
    `+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 q=abs(normalize(cross(dFdx(site),dFdy(site))).y)>.65?site.xz:vec2(site.x+site.z,site.y);
+    vec3 stucco=texture2D(plaster,q*.33).rgb;
     float patina=wash(q*2.)*.55+wash(q*9.)*.33+.12*grain(floor(q*85.));
     diffuseColor.rgb*=.68+.54*patina;
     float streetZ=site.z+10.78+.0496*(site.x-129.38);
@@ -40,6 +43,9 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      if(diffuseColor.r>.41&&diffuseColor.g>.21){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.27),lime*.49);
       float damp=1.-smoothstep(1.44,2.12+.8*wash(q*1.3),site.y);
+      float salt=stucco.g*(.24+.67*damp+.32*lime);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.47,.359)*(.58+.72*stucco.r),salt);
+      diffuseColor.rgb*=.91+.18*stucco.r;
       float drip=wash(q*vec2(7.,.82))*.46+stain*.54;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.079,.034),damp*(.22+.68*smoothstep(.35,.68,drip)));
       diffuseColor.rgb*=.66+.39*smoothstep(.22,.56,drip);
@@ -65,11 +71,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     }
    `).replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
-    roughnessFactor=clamp(.94-.22*patina-.18*(1.-smoothstep(1.2,1.48,site.y)),.43,.98);
+    roughnessFactor=clamp(.78+.25*stucco.b-.22*patina-.18*(1.-smoothstep(1.2,1.48,site.y)),.43,.98);
    `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     vec2 uvRelief=q*vec2(9.,13.);
-    float relief=wash(uvRelief)*.011+wash(q*3.)*.019;
+    float relief=stucco.r*.0045+wash(uvRelief)*.011+wash(q*3.)*.019;
     vec3 vx=dFdx(vViewPosition),vy=dFdy(vViewPosition);
     vec3 sx=cross(vy,normal),sy=cross(normal,vx);
     float det=dot(vx,sx);

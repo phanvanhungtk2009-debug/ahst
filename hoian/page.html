@@ -42,7 +42,70 @@ dialog{max-width:min(360px,80vw);padding:22px;color:#ffedc6;background:#182e29;b
 #snapshot{position:absolute;right:calc(4% + 130px);top:24px;display:grid;place-items:center;width:39px;height:39px;padding:0;border:1px solid #fffb;background:#10231fa6}
 @media(max-width:600px){#snapshot{right:calc(4% + 105px);top:14px;width:33px;height:33px}}
 @media(max-height:510px){#snapshot{top:10px;right:calc(3% + 104px);width:32px;height:32px}}
-</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  0.9</small><h1>Hội An</h1><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button></aside><footer><div class="cameraRow"><select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select></div><div id="levels" hidden role="group" aria-label="Tham quan nhà cổ"><button id="ground">Tầng 1</button><button id="stairs">Cầu thang</button><button id="upper">Tầng 2</button><button id="balcony">Ban công</button></div><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
+#guide{position:absolute;left:4%;top:114px;background:#ffdc90;color:#352516;box-shadow:0 3px 16px #210e0936;display:flex;align-items:center;gap:8px;padding:10px 16px}
+#guide svg{width:19px;height:19px}
+.guided footer>*:not(a){display:none!important}
+#byline{display:block;color:#dfca9f;margin-bottom:5px;font-size:11px;letter-spacing:.6px}
+#narrator #fold{font-size:18px;padding:3px 9px}
+#narrator.compact #speech,#narrator.compact #byline,#narrator.compact #progress,#narrator.compact #task{display:none}
+.compact section+section,.compact section:last-child{margin-top:6px;justify-content:flex-end}
+#narrator,.guided #guide,.guided .extras,.guided footer>*:not(a),.photo #narrator{display:none}
+.guided:not(.photo) #narrator{display:block}
+#narrator{position:fixed;bottom:32px;left:55%;transform:translateX(-50%);width:min(540px,84vw);box-sizing:border-box;background:#102822f5;border:1px solid #efcf926e;box-shadow:0 10px 40px #130a0538;border-radius:20px;padding:14px 20px 13px;backdrop-filter:blur(10px)}
+#narrator section{display:flex;align-items:center;gap:6px}
+#narrator button,#closeBook{padding:8px 13px;border:1px solid #f9dc9b54;font-size:13px;white-space:nowrap}
+#narrator #nextStop,#closeBook{background:#ffcf7a;color:#132721}
+#chapter{font:bold 15px system-ui;color:#ffdb91;background:#102822;border:0;min-width:0;max-width:100%;margin-right:auto}
+#narrator #endGuide{font-size:19px;padding:2px 9px}
+#narrator button:disabled{opacity:.45}
+#speech{margin:7px 0 8px;line-height:1.46;font-size:15px}
+#task{font-size:12px;color:#efd4a3;margin-right:auto}
+#progress{display:block;width:100%;height:4px;border:none;accent-color:#ffcb72;background:#ffffff26;margin:11px 0}
+#progress::-webkit-progress-bar{background:#ffffff26}
+#progress::-webkit-progress-value{background:#ffcb72}
+#book{max-width:min(600px,84vw)}
+#book h2{margin:2px 0}
+#closeBook{float:right}
+#prints{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+#prints button{background:#28443b;border-radius:12px;padding:8px;font-size:13px}
+#prints img{width:100%;border-radius:7px}
+@media(max-width:720px){
+ #guide{top:95px;padding:8px 12px;font-size:12px}
+ #narrator{left:50%;width:94vw;padding:10px 13px}
+ #narrator button{font-size:12px;padding:7px 9px}
+ #speech{font-size:13px}
+ #chapter{font-size:13px}
+ #task{font-size:11px}
+}
+@media(max-width:570px){
+ #guide{left:4%;top:96px;padding:7px 9px;gap:5px}
+ aside{right:4%;transform:none}
+ aside button{font-size:11px;padding:7px 8px}
+ .extras{top:55px}
+ #guide svg{width:15px}
+ .guided aside{top:58px}
+ #narrator section{flex-wrap:wrap}
+ #task{flex-basis:100%}
+ #narrator #speak{margin-right:auto}
+}
+@media(max-width:370px){#guide{top:135px}.extras{top:61px}header h1{font-size:22px}}
+@media(max-height:510px){
+ #guide{top:55px;padding:6px 11px}
+ #narrator{bottom:21px;left:auto;right:3%;transform:none;width:64vw;padding:8px 13px}
+ #speech{font-size:12px;margin:3px 0}
+ #progress{margin:5px 0}
+ #narrator button{padding:6px 10px}
+ #task{font-size:10px}
+ .guided aside{top:10px;left:12px;right:auto}
+}
+</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  1.0</small><h1>Hội An</h1><button id="guide" title="An · Hướng dẫn viên ảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zM21 14h-4v6h2a2 2 0 0 0 2-2z"/></svg>Thuyết minh</button><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button></aside><footer><div class="cameraRow"><select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select></div><div id="levels" hidden role="group" aria-label="Tham quan nhà cổ"><button id="ground">Tầng 1</button><button id="stairs">Cầu thang</button><button id="upper">Tầng 2</button><button id="balcony">Ban công</button></div><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
 <div id="controls" hidden><button id="exit">↩ Trở về</button><button id="back" aria-label="Lùi">−</button><button id="auto"></button><button id="forward" aria-label="Tiến">+</button></div>
 <div id="trips"><button id="free">Tự do</button><button id="walk">Đi theo tuyến</button><button id="cyclo">Xích lô</button><button id="boat">Ngồi thuyền</button><button id="float">Thả hoa đăng</button></div><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer><dialog id="wish"><form method="dialog"><label for="message">Gửi điều ước theo dòng Hoài</label><input id="message" maxlength="80" placeholder="Viết điều ước (không bắt buộc)" autocomplete="off"><p>Điều ước chỉ hiển thị trên màn hình của bạn.</p><button type="button" id="send">Thả hoa đăng</button><button>Đóng</button></form></dialog><button id="stick" aria-label="Cần điều khiển"><span></span></button><button id="locate" aria-label="Mở bản đồ"><canvas id="mini" width="360" height="270"></canvas></button>
-<dialog id="atlas"><button id="closemap">Đóng ×</button><h2>Bản đồ phố cổ</h2><canvas id="fullmap" width="1030" height="716"></canvas><small>➤ Vị trí và hướng nhìn trong mô hình · © OpenStreetMap contributors</small><div id="places"></div><p id="note"></p><button id="visit"></button><button id="listen">Nghe thử</button><small>Giọng đọc thử nghiệm có thể phát âm chưa chuẩn.</small></dialog><script>APP_HERE</script></body></html>
+<dialog id="atlas"><button id="closemap">Đóng ×</button><h2>Bản đồ phố cổ</h2><canvas id="fullmap" width="1030" height="716"></canvas><small>➤ Vị trí và hướng nhìn trong mô hình · © OpenStreetMap contributors</small><div id="places"></div><p id="note"></p><button id="visit"></button><button id="listen">Nghe thử</button><small>Giọng đọc thử nghiệm có thể phát âm chưa chuẩn.</small></dialog><div id="narrator" role="region" aria-label="An · Hướng dẫn viên ảo">
+<span id="byline"></span><section><select id="chapter" aria-label="Chọn điểm thuyết minh"></select><button id="collection">Ảnh</button><button id="fold" aria-label="Thu gọn lời dẫn">−</button><button id="endGuide" aria-label="Thoát thuyết minh">×</button></section>
+<p id="speech" aria-live="polite"></p>
+<progress id="progress" max="1" value="0" aria-label="Tiến độ thuyết minh"></progress>
+<section><span id="task"></span><button id="previousStop" aria-label="Điểm trước">←</button><button id="speak">Nghe</button><button id="nextStop">Tiếp →</button></section>
+</div>
+<dialog id="book"><button id="closeBook">Đóng</button><h2>Album phố Hội</h2><p>Chọn một điểm để ghé lại. Dùng nút máy ảnh để tải ảnh và lưu ảnh thu nhỏ trên trình duyệt này. Mỗi điểm giữ ảnh mới nhất.</p><div id="prints"></div></dialog>
+<script>APP_HERE</script></body></html>

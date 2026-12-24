@@ -71,7 +71,7 @@ export function experience(scene,camera,orbit,trip,go,twilight){
   }
   if(enabled){
    const near=T.MathUtils.smoothstep(camera.position.z,4,43)
-   tracks.forEach((a,i)=>{const target=i?.12+.71*near:.62-.49*near;a.volume+=(target-a.volume)*(1-Math.exp(-dt*3))})
+   tracks.forEach((a,i)=>{const target=(i?.12+.71*near:.62-.49*near)*(document.body.classList.contains('speaking')?.17:1);a.volume+=(target-a.volume)*(1-Math.exp(-dt*3))})
   }
  }}
 }

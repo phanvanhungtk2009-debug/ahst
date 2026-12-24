@@ -1,4 +1,22 @@
-# Hội An 3D 0.9
+# Hội An 3D 1.0
+
+[Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Dạo phố cùng An
+
+Nhấn **Thuyết minh** để nghe An giới thiệu tám điểm. Chọn tên điểm để nhảy đến một cảnh, dùng **Tiếp** và **←** để đổi điểm, **−** để thu gọn hoặc **×** để rời hành trình. Bạn quyết định thời gian dừng ngắm cảnh sau mỗi lời dẫn. Nút **Bật tiếng** dành cho âm thanh môi trường.
+
+An là nhân vật hư cấu. Giọng đọc tổng hợp tiếng Việt từ Sound có thể phát âm chưa chuẩn một số thanh điệu và tên riêng. Bản 1.0 thêm năm lời dẫn và dùng lại ba bản ghi ở Chùa Cầu, Trần Phú và sông Hoài. Nhân vật áo dài xuất hiện ở năm góc mới. Lời dẫn được soạn sẵn, có bản chữ để theo dõi. Không cần cấp quyền dùng micrô.
+
+Mỗi điểm có một thử thách tìm chi tiết và chụp ảnh. Dùng biểu tượng máy ảnh để tải JPEG, rồi mở **Ảnh** trong bảng thuyết minh để quay lại điểm yêu thích. Trình duyệt lưu một ảnh thu nhỏ gần nhất cho từng điểm trong localStorage. Khi bộ nhớ bị chặn, album chỉ giữ ảnh trong phiên hiện tại. Không tải ảnh lên máy chủ. Bộ đếm ghi nhận ảnh đã chụp ở từng điểm, không nhận dạng nội dung.
+
+## Phạm vi minh họa
+
+Hành trình đi qua phố hoa giấy, Chùa Cầu, Trần Phú, mặt tiền Tấn Ký, sân trời, cổng Hội quán Phúc Kiến, chợ Hội An và sông Hoài. Ba góc sân trời, cổng hội quán và chợ là mô hình học tập độc lập, chỉ xoay và thu phóng trong phạm vi cảnh. Chúng không gắn tọa độ lên bản đồ và không có tuyến đi bộ liên thông. Có thể mở các cảnh riêng từ danh sách góc máy. Chọn **Nhà cổ** để đi lại trong căn nhà buôn hai tầng của bản 0.9.
+
+Bản 1.0 bổ sung bản đồ độ cao và độ nhám tạo tại chỗ cho vật liệu, chi tiết cột, phào, mắt cửa, cây chậu, chùm hoa giấy, chuyển động theo khớp của đầu, vai, tay và dáng người. Mô hình tĩnh trong Blender giữ hình học và màu vật liệu. Các hiệu ứng thời gian thực, hướng dẫn viên tương tác, album và âm thanh chạy trên trang web.
+
+Sau khi dựng, chạy `python -m http.server 8610 -d public` từ thư mục gốc. Dùng `node hoian/tour-test.cjs` với Chromium tại /usr/bin/chromium để thử tám điểm, âm thanh, điều khiển, album và khung hình dọc.
 
 ## Bảy phối cảnh theo ảnh
 
@@ -6,12 +24,12 @@ Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay tr�
 
 Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
 
-Trong Blender có mười camera đánh số 01–10 và camera Chùa Cầu. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+Trong Blender có 13 camera đánh số 01–13 và camera Chùa Cầu. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
 
 ## Tham quan
 
 Chọn một trong bảy góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 0.9 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 1.0 mở ở góc Nắng xuyên tán lá vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -24,7 +42,7 @@ Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiề
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.9.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.0.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
