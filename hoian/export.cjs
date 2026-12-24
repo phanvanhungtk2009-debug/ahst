@@ -1,0 +1,12 @@
+const es=require('esbuild')
+const source=`import * as T from 'three';import {town} from './hoian/town.js'
+const scene=new T.Scene();town(scene)
+const result=scene.children.map(m=>{
+ const g=m.geometry,b=new T.Matrix4(),c=new T.Color()
+ m.updateMatrix()
+ return {points:Array.from(g.attributes.position.array),indices:g.index?Array.from(g.index.array):Array.from({length:g.attributes.position.count},(_,i)=>i),items:Array.from({length:m.count||1},(_,i)=>{
+ if(m.isInstancedMesh){m.getMatrixAt(i,b);m.getColorAt(i,c)}else{b.copy(m.matrix);c.copy(m.material.color)}
+ return [b.toArray(),c.getHexString()]})}
+})
+require('fs').writeFileSync('/tmp/hoian.json',JSON.stringify(result))`
+Function('require',es.buildSync({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,platform:'node',write:false}).outputFiles[0].text)(require)

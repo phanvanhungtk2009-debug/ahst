@@ -3,3 +3,6 @@ for(const k of ["river","water","fire"])js=js.replace(k.toUpperCase()+"_MP3",()=
 fs.writeFileSync('index.html',fs.readFileSync('template.html','utf8').replace('</html>',()=>'<!--'+fs.readFileSync('LICENSES.txt','utf8')+'\nMicrosoft Global ML Building Footprints\n'+fs.readFileSync('CDLA-Permissive-2.0.txt','utf8')+'--> </html>').replace('CODE',()=>js.replace('"MODEL"',()=>'"data:model/gltf-binary;base64,'+fs.readFileSync('bridge.glb').toString('base64')+'"')))
 
 fs.mkdirSync("public",{recursive:true});fs.copyFileSync("index.html","public/index.html")
+const ha=require('esbuild').buildSync({entryPoints:['hoian/app.js'],bundle:true,minify:true,write:false}).outputFiles[0].text
+fs.mkdirSync('public/hoian',{recursive:true})
+fs.writeFileSync('public/hoian/index.html',fs.readFileSync('hoian/page.html','utf8').replace('APP_HERE',()=>ha))
