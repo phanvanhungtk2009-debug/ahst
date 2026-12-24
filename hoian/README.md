@@ -1,7 +1,7 @@
-# Hội An 3D 0.5
+# Hội An 3D 0.6
 
-[Tham quan](https://danang-dragon-3d.vercel.app/hoian/). Chọn một trong bốn góc máy rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 0.5 mở vào ban đêm. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+[Tham quan](https://danang-dragon-3d.vercel.app/hoian/). Chọn một trong bảy góc máy rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
+Bản 0.6 mở ở Bờ phố vào ban ngày. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -14,7 +14,7 @@ Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiề
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2 và chạy python hoian/map.py map.osm. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.5.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-0.6.blend. Cảnh tĩnh sử dụng cùng hình học, mặt nước phản chiếu động và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 
@@ -46,4 +46,10 @@ Hình ảnh tham chiếu bổ sung gồm Trần Phú, Nguyễn Thị Minh Khai, 
 
 Chạy node hoian/free-test.cjs để kiểm tra di chuyển, và node hoian/test5.cjs với máy chủ cổng 8098 để kiểm tra bản đồ, thuyết minh, chuyển điểm và màn hình dọc.
 
-Trong sáu góc nhìn, Bờ phố mở đầu hành trình từ mặt sông. Sáu căn nhà tường vàng, ban công, mái ngói, hoa giấy và cụm hoa đăng được dựng theo năm ảnh tham khảo mới. Chọn Mái ngói và Hoàng hôn để ngắm phố từ trên cao. Cảnh có 42 người đi bộ và 9 thuyền, trong đó có hai thuyền gần dãy nhà mới. Chạy node hoian/quay-test.cjs với máy chủ cổng 8098 để kiểm tra các góc mới.
+Trong bảy góc nhìn, Bờ phố mở đầu hành trình từ mặt sông. Sáu căn nhà tường vàng, ban công, mái ngói, hoa giấy và cụm hoa đăng được dựng theo năm ảnh tham khảo mới. Chọn Mái ngói và Hoàng hôn để ngắm phố từ trên cao. Cảnh có 42 người đi bộ và 9 thuyền, trong đó có hai thuyền gần dãy nhà mới. Chạy node hoian/quay-test.cjs với máy chủ cổng 8098 để kiểm tra các góc mới.
+
+## Ven sông 0.6
+
+Chọn Gánh hàng để quan sát hai gánh trái cây, sáu xe đạp và ba xích lô đỗ dọc bờ phố. Nhấp đúp vào cảnh khi đang xoay góc nhìn để ẩn hoặc hiện bảng điều khiển. Phím Escape cũng hiện lại bảng. Chọn Hoàng hôn rồi Flycam để xem phố lên đèn trong 33 giây đầu chuyến bay. Chọn thời điểm khác để ngừng chuyển sáng tự động.
+
+Bóng phản chiếu được dựng bằng camera đối xứng. Độ gợn thay đổi theo tọa độ trên sông và góc nhìn. Hiệu ứng nước, ánh sáng chuyển tiếp và chuyển động có trên web. Tệp Blender lưu mô hình tĩnh. Kiểm tra bằng node hoian/test6.cjs khi đã phục vụ public ở cổng 8197.

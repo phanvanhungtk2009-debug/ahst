@@ -32,8 +32,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      float stain=wash(q*1.7+wash(q*6.1)*.52)*.73+patina*.27;
      float lime=smoothstep(.64,.74,stain);
      if(diffuseColor.r>.41&&diffuseColor.g>.21){
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.27),lime*.67);
-      diffuseColor.rgb*=.84+.19*smoothstep(.2,.56,stain);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.27),lime*.49);
+      float damp=1.-smoothstep(1.44,2.12+.8*wash(q*1.3),site.y);
+      float drip=wash(q*vec2(7.,.82))*.46+stain*.54;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.079,.034),damp*(.22+.68*smoothstep(.35,.68,drip)));
+      diffuseColor.rgb*=.66+.39*smoothstep(.22,.56,drip);
      }else if(diffuseColor.r>diffuseColor.g*1.37){
       float fibre=sin(93.*q.x+8.*wash(q*vec2(3.,1.)));
       diffuseColor.rgb*=.86+.17*fibre+.22*stain;
@@ -95,4 +98,16 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
  }
  modes.forEach((b,i)=>b.onclick=()=>change(i))
  change(0)
+ // Interpolate the existing dusk and night presets for the flyover.
+ return f=>{
+  night.value=.45+.55*f
+  sun.color.setHex(0xff9d58).lerp(new T.Color(0x9ab9ff),f)
+  sun.intensity=2.1-1.75*f
+  hemi.color.setHex(0xffcad6).lerp(new T.Color(0x839cf9),f)
+  hemi.groundColor.setHex(0xdb8369).lerp(new T.Color(0x6f4454),f)
+  hemi.intensity=1.19-.9*f
+  key.intensity=night.value*37
+  scene.fog.color.setHex(0xef9877).lerp(new T.Color(0x101632),f)
+  scene.background.copy(scene.fog.color)
+ }
 }

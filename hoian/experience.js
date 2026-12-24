@@ -1,5 +1,5 @@
 import * as T from 'three'
-export function experience(scene,camera,orbit,trip,go){
+export function experience(scene,camera,orbit,trip,go,twilight){
  const $=id=>document.getElementById(id)
  const tracks=['HA_TOWN_AUDIO','HA_ROW_AUDIO'].map(src=>{
   const audio=new Audio(src);audio.loop=true;audio.volume=0;return audio
@@ -30,14 +30,19 @@ export function experience(scene,camera,orbit,trip,go){
  sign('SÁCH PHỐ HỘI',30.49,3.93,-15.39,-.058)
  sign('BẾP NHÀ',44.26,3.93,-7.29,Math.PI-.058)
  const route=new T.CatmullRomCurve3([[3,5,11],[1,14,22],[-24,25,43],[-18,10,56],[19,9,65],[55,23,61],[66,32,11],[28,19,-12],[4,13,6]].map(p=>new T.Vector3(...p)),true)
+ const presets=document.querySelectorAll('aside button')
+ let sunset=false
+ presets.forEach(button=>button.addEventListener('click',()=>sunset=false))
  function stop(){
+  if(sunset)presets[clock<18?1:2].click()
   if(!flight)return
   flight=false;orbit.enabled=true;$('fly').setAttribute('aria-pressed',false)
  }
  $('fly').onclick=()=>{
   if(flight){stop();go(3);return}
-  go(3);flight=true;clock=0;orbit.enabled=false;$('fly').setAttribute('aria-pressed',true)
-  $('hint').textContent='Bay quanh phố cổ · Bấm Flycam để dừng'
+  const startAtDusk=presets[1].getAttribute('aria-pressed')==='true'
+  go(3);sunset=startAtDusk;flight=true;clock=0;orbit.enabled=false;$('fly').setAttribute('aria-pressed',true)
+  $('hint').textContent=sunset?'Hoàng hôn đến đêm hoa đăng · Bấm Flycam để dừng':'Bay quanh phố cổ · Bấm Flycam để dừng'
  }
  for(const el of document.querySelectorAll('nav button,#trips button'))el.addEventListener('click',stop,true)
  $('float').onclick=()=>{
@@ -54,6 +59,10 @@ export function experience(scene,camera,orbit,trip,go){
   const dt=Math.min(.25,(t-last)*.001);last=t
   if(flight){
    clock+=dt
+   if(sunset){
+    twilight(T.MathUtils.smoothstep(clock,3,33))
+    if(clock>=33)presets[2].click()
+   }
    const u=(clock/70)%1
    camera.position.copy(route.getPointAt(u))
    const look=route.getPointAt((u+.09)%1)

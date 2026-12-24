@@ -61,9 +61,9 @@ export function life(scene,wakes){
    const shin=link(leg,0,-.39,0,t=>seated?-1.55:-.43*Math.max(0,j*Math.cos(t)))
    piece(shin,rod,pants,0,-.19,0,.112,.39,.119)
    piece(shin,ball,0x281b17,.047,-.413,0,.254,.125,.135)
-   const arm=link(a,0,hip+.55,j*.221,t=>row?.6+.34*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
+   const arm=link(a,0,hip+.55,j*.221,t=>row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
    piece(arm,ball,shirt,0,-.116,0,.132,.367,.13)
-   const wrist=link(arm,0,-.27,0,()=>row?.89:seated?.8:.24)
+   const wrist=link(arm,0,-.27,0,t=>row?.86-.24*Math.cos(t):seated?.8:.24)
    piece(wrist,rod,tan,0,-.132,0,.081,.264,.078)
    piece(wrist,ball,tan,0,-.287,0,.099,.146,.086)
   }
@@ -74,6 +74,7 @@ export function life(scene,wakes){
   walkers.push(a)
  }
  const vendors=[]
+ const hawkers=[-3.45,18].map((x,i)=>{const a=actor();person(a,5+i*5);return {a,x}})
  for(let i=0;i<4;i++){
   const a=actor();person(a,i*5)
   vendors.push(a)
@@ -112,8 +113,8 @@ export function life(scene,wakes){
    person(child,i+3*k,k!==0,k===0)
    if(k)piece(a,box,wood,-1.99+1.62*k,.38,0,.43,.092,1.3)
   }
-  const paddle=link(a,-1.5,1.25,.55,t=>-.35+.56*Math.sin(t))
-  paddle.roll=t=>.53+.14*Math.cos(t)
+  const paddle=link(a,-1.5,1.25,.55,t=>-.35+.61*Math.sin(t))
+  paddle.roll=t=>.53+.21*Math.cos(t)
   piece(paddle,rod,0xab7140,0,-.51,0,.062,2.47,.062)
   piece(paddle,box,wood,0,-1.63,0,.195,.61,.056)
  }
@@ -143,6 +144,7 @@ export function life(scene,wakes){
    const ground=quay?1.22:deck((x-2.465)*1.003)
    place(a,x,ground+.032*Math.abs(Math.sin(phase)),z,(side<0?Math.PI:0)-(quay?.37:.06),.91+.024*(i%5),phase)
   })
+  hawkers.forEach(({a,x},i)=>place(a,106+x*Math.cos(.414)-5.39*Math.sin(.414),1.22,64+x*Math.sin(.414)+5.39*Math.cos(.414),-1.985,.92,.09*Math.sin(t+i)))
   vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,27.78+i*3,-2.05,.93,.21*Math.sin(t+i)))
   boats.forEach((a,i)=>{
    const phase=.052*t+(i-7)*Math.PI,px=95+23*Math.sin(phase)

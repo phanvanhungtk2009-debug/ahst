@@ -30,4 +30,4 @@ cam=b.context.object;cam.rotation_euler=(mu.Vector((2.4,13,3.45))-cam.location).
 cam.data.lens=36;b.context.scene.camera=cam
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-0.5.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-0.6.blend'),compress=True)

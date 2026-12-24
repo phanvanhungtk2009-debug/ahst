@@ -1,9 +1,58 @@
+import {TorusGeometry} from "three"
 // Local +Z faces the water. The elevations are interpretations of the supplied river photos.
 export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light}){
  const black=0x291e17,teal=0x31544b,ochre=0xf5b729,wood=0x684734,stone=0xc6ad7a
  let seed=517
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  frame(106,64,.414)
+ // Parked cycles facing along the quay, with separate rims and spokes.
+ const tyre=new TorusGeometry(.32,.022,6,32),rim=new TorusGeometry(.294,.009,5,32)
+ function cycle(x,z,c,cab=false){
+  const rod=(a,b,r=.035,color=c)=>beam([x+a[0],1.22+a[1],z+(a[2]||0)],[x+b[0],1.22+b[1],z+(b[2]||0)],r,color)
+  function wheel(u,v){
+   for(const g of [tyre,rim])put(x+u,1.56,z+v,1,1,1,g===rim?0xc5c0ad:0x181819,0,0,g)
+   for(let k=0;k<10;k++){
+    const a=k*Math.PI/10,h=.29*Math.sin(a),w=.29*Math.cos(a)
+    rod([u-w,.34-h,v],[u+w,.34+h,v],.007,0xb9b6a7)
+   }
+  }
+  wheel(-.59,0)
+  const seat=[-.24,.91],pedal=[-.1,.31],rear=[-.59,.34],front=[.39,.85]
+  for(const [a,b] of [[seat,rear],[rear,pedal],[seat,pedal],[pedal,front],[front,seat],[front,[.34,1.03]]])rod(a,b)
+  rod([.34,1.03,-.29],[.34,1.03,.29],.034,black)
+  put(x-.24,2.15,z,.27,.087,.18,black,0,0,ball)
+  if(!cab){
+   wheel(.56,0);rod(front,[.56,.34])
+   put(x+.57,2.12,z,.32,.23,.39,0xb58a50,0,0,pole)
+   return
+  }
+  for(const j of [-1,1]){
+   wheel(1.05,j*.48)
+   rod([1.05,.34,j*.48],pedal,.052)
+   rod([.62,.43,j*.41],[.72,1.67,j*.41],.031,black)
+   rod([.68,1.64,j*.41],[1.44,1.53,j*.41],.03,black)
+   rod([.66,.79,j*.41],[1.18,.79,j*.41],.05)
+  }
+  put(x+.93,1.76,z,.63,.16,.81,0xa02318)
+  put(x+.69,2.11,z,.13,.74,.81,0xb92b20,0,.12)
+  put(x+1.3,1.43,z,.55,.065,.83,black)
+  for(let k=-5;k<=5;k++)put(x+1.05,2.91-.005*k*k,z+k*.091,1.02,.056,.099,k%2?0x145c56:0x247e72,0,-.09)
+ }
+ for(const x of [-19,-7.2,-1.45,6,14,21])cycle(x,4.52,x<0?0x2a7377:0x92342b)
+ for(const x of [-14,-5.95,9])cycle(x,5.61,0xc48b38,true)
+ for(const x of [-3.45,18]){
+  const z=5.39
+  beam([x-1,2.42,z+.19],[x+1,2.42,z+.19],.041,wood)
+  for(const j of [-1,1]){
+   const u=x+j*.79
+   for(let k of [-1,1])beam([u,2.42,z+.19],[u+k*.28,1.44,z+.19],.013,wood)
+   put(u,1.36,z+.19,.66,.21,.66,0xbc873e,0,0,pole)
+   for(let k=0;k<32;k++){
+    const a=k*2.4,r=.046*Math.sqrt(k)
+    put(u+r*Math.cos(a),1.59-r*.45,z+.19+r*Math.sin(a),.116,.11,.119,j>0?k%3?0xf99515:0xe13b13:0x82aa37,0,0,ball)
+   }
+  }
+ }
  const clay=[0x644938,0x684632,0x895d40,0x583f32,0x4b3a31,0x9d714b]
  function tiles(x,y,z,w,d,slope){
   const dz=d*Math.cos(slope),dy=d*Math.sin(slope)
@@ -54,6 +103,21 @@ export function quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,b
    for(let k=-1;k<=1;k++)put(m,(j?3.03:2.8)+k*.41,.29,1.56,.065,.07,black)
    for(let k of [-1,1])put(m+.84*k,j?3.03:2.8,.22,.107,j?1.39:3.13,.19,teal)
    if(j)put(m,2.34,.23,1.95,.11,.44,stone)
+  }
+  // Recessed timber shutters, layered cornices and weathered stone skirting.
+  for(let i=0;i<14;i++)put(x+w*((i+.5)/14-.5),1.43,.157,w/14-.016,.32,.074,[0x70644f,0x796949,0x897752][i%3])
+  for(let j of [-1,1]){
+   const u=x+j*w*.315
+   put(u,3.79,.32,1.96,.14,.49,stone)
+   for(let k of [-1,1]){
+    put(u+k*.62,3.02,.35,.44,1.31,.105,teal)
+    for(let n=0;n<11;n++)put(u+k*.62,2.49+n*.106,.421,.39,.065,.047,0x183730,.34)
+   }
+  }
+  for(let n=0;n<18;n++)put(x+w*((n+.5)/18-.5),4.41,.67,.1,.14,1.33,wood)
+  if(tall){
+   for(let n=0;n<7;n++)put(x+(n-3)*.22,4.63,1.64,.13,.13,.032,0xdcb46e,0,.785)
+   for(let j of [-1,1])beam([x+j*(w/2-.21),3.8,.29],[x+j*(w/2-.21),4.48,1.53],.12,wood)
   }
   for(let n=0;n<8;n++){
    const u=x+w*((n+.5)/8-.5)
