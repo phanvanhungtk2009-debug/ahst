@@ -1,4 +1,5 @@
-const fs=require('fs'),js=require('esbuild').buildSync({entryPoints:['main.js'],bundle:true,minify:true,write:false}).outputFiles[0].text
+const fs=require('fs');let js=require('esbuild').buildSync({entryPoints:['main.js'],bundle:true,minify:true,write:false}).outputFiles[0].text
+for(const k of ["river","water","fire"])js=js.replace(k.toUpperCase()+"_MP3",()=>"data:audio/mpeg;base64,"+fs.readFileSync("audio/"+k+".mp3").toString("base64"))
 fs.writeFileSync('index.html',fs.readFileSync('template.html','utf8').replace('</html>',()=>'<!--'+fs.readFileSync('LICENSES.txt','utf8')+'--> </html>').replace('CODE',()=>js.replace('"MODEL"',()=>'"data:model/gltf-binary;base64,'+fs.readFileSync('bridge.glb').toString('base64')+'"')))
 
 fs.mkdirSync("public",{recursive:true});fs.copyFileSync("index.html","public/index.html")

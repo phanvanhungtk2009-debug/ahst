@@ -1,4 +1,18 @@
-# Đà Nẵng 3D • Đêm trên sông Hàn · 0.2
+# Đà Nẵng 3D · Cầu Rồng 0.3
+
+[Tham quan trực tuyến](https://danang-dragon-3d.vercel.app)
+
+Bật biểu tượng loa để nghe âm thanh. Chọn **Điện ảnh** để xem tuyến camera 24 giây, nhấn Escape hoặc Kết thúc để trở về. Phun lửa từ giây 9, phun nước từ giây 16. Có thể chọn Trình diễn ở mọi tuyến tham quan thủ công.
+
+## Tư liệu đối chiếu
+
+- [Kích thước và nhịp cầu](https://vi.wikipedia.org/wiki/Cầu_Rồng). Dùng tỷ lệ 128–200–128 cho ba nhịp vòm. Tọa độ cảnh đã thu gọn và phóng đại chiều cao để dễ quan sát.
+- [Ảnh toàn cảnh, đầu rồng, đuôi và cảnh đêm](https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)#Gallery). Ảnh chỉ dùng để đối chiếu. Hình học dựng lại bằng Blender và Three.js.
+- Vòng quay, tháp hành chính, bến đèn trái tim, hàng cây và khách sạn được dựng cách điệu. Vị trí không dùng cho định vị. Tiếng sông, lửa và nước tạo bằng Sound, không phải bản thu tại hiện trường.
+
+## Kiểm tra
+
+Chạy node cinema-test.cjs http://localhost:8082 sau khi khởi động máy chủ cục bộ. Bài kiểm tra cần Chromium tại /usr/bin/chromium và ghi các khung hình vào /tmp.
 
 Mở index.html bằng Chrome hoặc Edge hỗ trợ WebGL 2. Tệp chứa sẵn mô hình và thư viện. Có thể đưa riêng index.html lên máy chủ web tĩnh qua HTTPS. Chạy thử cục bộ với `python -m http.server 8082` tại thư mục đã giải nén rồi vào http://localhost:8082.
 

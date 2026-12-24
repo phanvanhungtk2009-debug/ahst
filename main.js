@@ -1,3 +1,5 @@
+import {city} from './city.js'
+import {cinema} from './cinema.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
@@ -9,14 +11,14 @@ document.body.prepend(r.domElement)
 o.enableDamping=true;o.enablePan=false;o.maxPolarAngle=1.558;o.minDistance=14;o.maxDistance=170
 let seed=72
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-const sky=new T.Mesh(new T.SphereGeometry(490,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;void main(){vec3 d=normalize(pos-cameraPosition);float y=max(0.,d.y);vec3 col=mix(vec3(.98,.42,.39),vec3(.32,.22,.56),smoothstep(-.04,.16,y));col=mix(col,vec3(.018,.04,.15),smoothstep(.08,.5,y));float a=length(d-normalize(vec3(-.40,.18,-1.)));col+=vec3(1.,.87,.62)*(.14*exp(-13.*a)+.23*exp(-42.*a)+1.-smoothstep(.029,.030,a));gl_FragColor=vec4(col,1.);}`}))
+const sky=new T.Mesh(new T.SphereGeometry(490,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 pos;void main(){pos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 pos;void main(){vec3 d=normalize(pos-cameraPosition);float y=max(0.,d.y);vec3 col=mix(vec3(.62,.31,.39),vec3(.13,.17,.36),smoothstep(-.04,.16,y));col=mix(col,vec3(.018,.04,.15),smoothstep(.08,.5,y));float a=length(d-normalize(vec3(-.40,.18,-1.)));col+=vec3(1.,.87,.62)*(.14*exp(-13.*a)+.23*exp(-42.*a)+1.-smoothstep(.029,.030,a));gl_FragColor=vec4(col,1.);}`}))
 s.add(sky)
 let stars=[]
-for(let i=0;i<5500;i++)stars.push(rand()*620-310,rand()*210+25,rand()*620-310)
+for(let i=0;i<2100;i++)stars.push(rand()*620-310,rand()*210+25,rand()*620-310)
 s.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:.45,opacity:.6,transparent:true})))
 let shader=Reflector.ReflectorShader
 shader.fragmentShader='uniform float time;\n'+shader.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`vec2 uv=vUv.xy/vUv.w;vec2 p=uv*vec2(160.,650.);float a=sin(p.x+sin(p.y*.3)+time)+sin(p.y+sin(p.x*.21)+time*2.)+sin(p.y*2.7+time*1.7+p.x*.3);float n=fract(sin(dot(floor(p*vec2(.25,2.)),vec2(12.9898,78.233)))*43758.5453);uv+=vec2(.002,.017)*(a+n-.5);vec4 base=texture2D(tDiffuse,uv);`).replace('blendOverlay( base.rgb, color )','base.rgb*vec3(.46,.55,.8)+vec3(.002,.009,.036)*(1.+a*.25)')
-const water=new Reflector(new T.PlaneGeometry(650,650),{textureWidth:1024,textureHeight:512})
+const water=new Reflector(new T.PlaneGeometry(650,650),{textureWidth:768,textureHeight:384})
 water.material.uniforms.time={value:0};water.rotation.x=-Math.PI/2;s.add(water)
 const cube=new T.BoxGeometry(),mat=color=>new T.MeshBasicMaterial({color})
 function block(x,y,z,w,h,d,m){let b=new T.Mesh(cube,m);b.scale.set(w,h,d);b.position.set(x,y,z);s.add(b);return b}
@@ -26,18 +28,18 @@ for(let j=0;j<8;j++){
  g.fillStyle=['#171636','#242251','#12142d','#282047'][j%4];g.fillRect(0,0,96,256)
  for(let x=4;x<96;x+=9)for(let y=6;y<256;y+=9)if(rand()<.53){g.fillStyle=rand()<.2?'#ffe7a5':['#717acc','#67c5ed','#c985c3','#f7ac67'][j%4];g.globalAlpha=rand()*.85+.15;g.fillRect(x,y,5,4)}
  let t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;let m=new T.MeshBasicMaterial({map:t})
- for(let i=0;i<24;i++){
+ for(let i=0;i<16;i++){
  let a=rand()*6.28,R=135+rand()*65,x=R*Math.cos(a),z=R*Math.sin(a),h=6+rand()**3*33,w=5+rand()*7
- block(x,h/2,z,w,h,w,m)
+ if(Math.abs(x)<85)continue;block(x,h/2,z,w,h,w,m)
  if(h>17){block(x,h,z,w+.1,.36,w+.1,lights[i%5]);block(x+w*.5,h/2,z+w*.5,.24,h,.24,lights[i%5])}
  }}
 for(let j of [-1,1]){
- block(j*119,2.76,0,85,5.52,230,mat(0x14132c))
- for(let i=-110;i<111;i+=3)block(j*76.5,5.6,i,.5,.35,1.7,lights[Math.abs(i)%5])
+ block(j*119,2.76,0,85,5.52,230,mat(0x242135))
+ for(let i=-110;i<111;i+=3)block(j*76.5,5.6,i,.5,.35,1.15,lights[0])
 }
-s.add(new T.HemisphereLight(0xffeee2,0xb77afe,1.65))
+s.add(new T.HemisphereLight(0xffeee2,0xb77afe,1.42))
 let sun=new T.DirectionalLight(0xffecbc,2.4);sun.position.set(40,70,40);s.add(sun)
-new GLTFLoader().load('MODEL',g=>{g.scene.traverse(b=>{if(b.isMesh){let m=b.material;if(m.name==='gold'){m.emissive.set(0xff8200);m.emissiveIntensity=.44}else if(!['steel','dark'].includes(m.name))b.material=mat(m.color)}});s.add(g.scene)})
+new GLTFLoader().load('MODEL',g=>{g.scene.traverse(b=>{if(b.isMesh){let m=b.material;if(m.name==='gold'){m.emissive.set(0xff8200);m.emissiveIntensity=.28;m.metalness=.27;m.roughness=.48}else if(!['steel','dark'].includes(m.name))b.material=mat(m.color)}});s.add(g.scene)})
 const cars=Array.from({length:24},(_,i)=>block(i*6,6.75,(i%2?1:-1)*[1.87,2.67,3.48][i%3],1.28,.39,.56,mat(i%2?0xff5734:0xfff5cb)))
 let cv=document.createElement('canvas');cv.width=cv.height=64
 let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(32,32,0,32,32,32)
@@ -45,7 +47,13 @@ grad.addColorStop(0,'white');grad.addColorStop(.36,'#ffffff80');grad.addColorSto
 const tex=new T.CanvasTexture(cv)
 function glow(x,y,z,size,color){let b=new T.Sprite(new T.SpriteMaterial({map:tex,color,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));b.scale.setScalar(size);b.position.set(x,y,z);s.add(b)}
 for(let i=-75;i<=75;i+=10)for(let j of [-1,1])glow(i,10.5,j*3.3,3,0xffbe66)
-for(let i=-70;i<56;i+=2)glow(i,8.35+5.6*Math.cos((i-55)*Math.PI/22),0,7,0x4d2100)
+city(s,rand,glow)
+for(let i=-52;i<53;i+=2){
+ let u=Math.abs(i),y=3.65+(u<=23?12.7*Math.cos(Math.PI*u/46)**2:8.7*Math.sin(Math.PI*(u-23)/30)**2)
+ glow(i,y,0,6,0x502300)
+}
+const fireLight=new T.PointLight(0xff7624,0,22)
+fireLight.position.set(67,14,0);s.add(fireLight)
 let geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(3600),3),rgb=pos.clone();geo.setAttribute('position',pos);geo.setAttribute('color',rgb)
 let fx=new T.Points(geo,new T.PointsMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));fx.frustumCulled=false;s.add(fx)
 let mode='',start=0,view=0
@@ -134,20 +142,24 @@ $('info').onclick=()=>$('dialog').showModal()
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('photo').onclick=()=>{let a=document.createElement('a');a.href=r.domElement.toDataURL();a.download='Cau-Rong.png';a.click()}
+const shot=cinema(c,enter,show)
 r.setAnimationLoop(ms=>{
  let t=ms*.001,d=(ms-start)*.001
  water.material.uniforms.time.value=t
  cars.forEach((b,i)=>b.position.x=((i*23+t*6)%154-77)*(i%2?1:-1))
  if(mode&&d>(mode==='play'?14:7))show('')
- let f=mode==='fire'||mode==='play'&&d<7
- fx.visible=!!mode
- if(mode){
- let age=d%7;fx.material.size=f?2.9:1.05
+ let [film,action,elapsed]=shot(ms,mode,d)
+ d=elapsed
+ let f=action==='fire'||action==='play'&&d<7
+ fireLight.intensity=f?135+35*Math.sin(36*t):0
+ fx.visible=!!action
+ if(action){
+ let age=Math.max(0,d%7);fx.material.size=f?2.9:1.05
  for(let i=0;i<1200;i++){
  let a=(i/1200+t*(f?1.15:.65))%1,b=i*43.7+t*3,w=a*(f?3:2.3)*Math.sin(i*17.1),x=a*(19+3*Math.sin(i*3.1))
  if(a>age*(f?1.15:.65)||a<(age-(f?6:5.4))*(f?1.15:.65))x=-999
  pos.setXYZ(i,65+x,14+(f?4*a*a+Math.sin(a*7-t*5)*a:14*a-23*a*a)+w*Math.sin(b),w*Math.cos(b))
  let l=(1-a)*.63;rgb.setXYZ(i,f?l:l*.045,f?.065*l*l:l*.45,f?.0003:l*1.7)
  }pos.needsUpdate=rgb.needsUpdate=true}
- travel(t);r.render(s,c)
+ if(!film)travel(t);r.render(s,c)
 })

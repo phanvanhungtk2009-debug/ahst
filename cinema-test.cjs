@@ -1,0 +1,20 @@
+const {chromium}=require('playwright')
+;(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ const p=await b.newPage({viewport:{width:760,height:510}})
+ p.on('pageerror',e=>console.log(e.stack.slice(0,350)))
+ await p.addInitScript(()=>{window.sounds=[];window.Audio=class extends Audio{constructor(src){super(src);sounds.push(this)}}})
+ await p.goto(process.argv[2]||'http://localhost:8083')
+ await p.waitForTimeout(900)
+ await p.screenshot({path:'/tmp/start.jpg'})
+ await p.evaluate(()=>document.getElementById("sound").click())
+ await p.evaluate(()=>document.getElementById("film").click())
+ for(let k of [1,2,3,4]){
+ await p.waitForTimeout(3100)
+ console.log(await p.evaluate(()=>[progress.style.width,sounds.map(a=>[a.currentTime,a.readyState])]))
+ await p.screenshot({path:'/tmp/take'+k+'.jpg'})
+ }
+ await p.setViewportSize({width:390,height:844})
+ await p.screenshot({path:'/tmp/mobile.jpg'})
+ await b.close()
+})()
