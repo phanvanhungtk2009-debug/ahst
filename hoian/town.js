@@ -29,7 +29,7 @@ export function town(scene,registerTrunk){
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
  const foliage=blade(),shade=silkProfile(),bloom=blossom()
  const leaf=new T.OctahedronGeometry(.5)
- const {spray,bark}=nursery(),plant=branches(put,{spray,bark})
+ const {spray,bark,twig}=nursery(),plant=branches(put,{spray,bark,twig})
  function tree(x,z,h,seed,spread=2.7,...style){
   if(registerTrunk){
    const pos=new T.Vector3(x,0,z).applyMatrix4(root.matrix)
@@ -440,14 +440,14 @@ export function town(scene,registerTrunk){
   material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
   if(geo===bloom){material.name='bracts';material.side=T.DoubleSide}
   if(geo.userData.tiles)material.name='clay'
-  if(geo===spray){material.name='spray';material.side=T.DoubleSide}
+  if(geo===spray||geo===twig){material.name=geo===twig?'twig':'spray';material.side=T.DoubleSide}
   if(geo===bark)material.name='bark'
   const cells=new Map()
-  const grid=geo===spray||geo===bark?48:geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
+  const grid=geo===twig?18:geo===spray||geo===bark?48:geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/grid)+","+Math.floor(e[14]/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){
   const mesh=new T.InstancedMesh(geo,material,chunk.length)
-  if(geo===foliage||geo===bloom||geo===spray){
+  if(geo===foliage||geo===bloom||geo===spray||geo===twig){
    // Interleave clusters so that distant vines thin out evenly.
    for(let k=chunk.length-1;k>0;k--){
     const j=Math.floor(rand()*(k+1))

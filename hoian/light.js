@@ -1,3 +1,5 @@
+import {contactMap,contactFinish} from './contact'
+import {lightFromLanterns} from './lanternLight'
 import {groveFinish} from './trees'
 import {districtFinish} from './roofscape'
 import {flowerSilk} from './trellis'
@@ -8,8 +10,9 @@ import {limewash} from './materials'
 import {leaves} from './foliage'
 import * as T from 'three'
 
-export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
+export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
  const plaster=limewash()
+ const ground=contactMap(scene)
  const photos=photoMaps()
  const seen=new Set()
  scene.traverse(o=>{
@@ -17,7 +20,10 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
   const mat=o.material;seen.add(mat)
   mat.customProgramCacheKey=()=>mat.name
   mat.onBeforeCompile=s=>{
-   if(mat.name==='bark'||mat.name==='spray')return groveFinish(s,night,mat.name==='bark')
+   if(['bark','spray','twig'].includes(mat.name)){
+    groveFinish(s,night,mat.name==='bark',mat.name==='twig')
+    return lightFromLanterns(s,field,night)
+   }
    if(mat.name==='district')return districtFinish(s,night,wet)
    s.uniforms.night=night;s.uniforms.plaster={value:plaster}
    s.vertexShader='varying vec3 site,localP;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -170,6 +176,8 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
    if(mat.name==="bracts")flowerSilk(s)
    if(mat.name==="surface"){photoFinish(s,photos);patinaFinish(s,wet)}
    if(mat.name.startsWith('street-'))pavingFinish(s,mat.name.slice(7))
+   if(mat.name==='surface'||mat.name.startsWith('street-'))contactFinish(s,ground)
+   if(!['lantern','silk'].includes(mat.name))lightFromLanterns(s,field,night)
   }
  })
  const points=new T.BufferGeometry()
@@ -190,11 +198,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
  const modes=document.querySelectorAll('aside button')
  function change(i){
   night.value=[0,.45,1][i]
-  sun.color.setHex([0xfff3dc,0xff9d58,0x9ab9ff][i])
-  sun.intensity=[2.35,2.1,.35][i]
-  hemi.color.setHex([0xfffaff,0xffcad6,0x839cf9][i])
-  hemi.groundColor.setHex([0xe4b992,0xdb8369,0x6f4454][i])
-  hemi.intensity=[1.63,1.19,.29][i];key.intensity=night.value*37
+  sun.color.setHex([0xffecce,0xff9d58,0x9ab9ff][i])
+  sun.intensity=[3.37,2.32,.35][i]
+  hemi.color.setHex([0xe6f1ff,0xffcad6,0x839cf9][i])
+  hemi.groundColor.setHex([0xeccba6,0xdb8369,0x6f4454][i])
+  hemi.intensity=[1.5,1.11,.35][i];key.intensity=night.value*37
   scene.fog.color.setHex([0xffedce,0xef9877,0x101632][i])
   scene.background.copy(scene.fog.color)
   modes.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
@@ -205,10 +213,10 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
  return f=>{
   night.value=.45+.55*f
   sun.color.setHex(0xff9d58).lerp(new T.Color(0x9ab9ff),f)
-  sun.intensity=2.1-1.75*f
+  sun.intensity=2.32-1.97*f
   hemi.color.setHex(0xffcad6).lerp(new T.Color(0x839cf9),f)
   hemi.groundColor.setHex(0xdb8369).lerp(new T.Color(0x6f4454),f)
-  hemi.intensity=1.19-.9*f
+  hemi.intensity=1.11-.76*f
   key.intensity=night.value*37
   scene.fog.color.setHex(0xef9877).lerp(new T.Color(0x101632),f)
   scene.background.copy(scene.fog.color)

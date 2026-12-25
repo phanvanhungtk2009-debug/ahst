@@ -18,11 +18,33 @@ for(let k=0;k<720;k++){
 assert(gap>1)
 const scene=new T.Scene(),tick=life(scene)
 tick(0)
-const initial=scene.children.map(o=>o.instanceMatrix.array.slice())
+const batches=scene.children.filter(o=>o.isInstancedMesh)
+const initial=batches.map(o=>o.instanceMatrix.array.slice())
+const sleeves=scene.children.find(o=>o.isSkinnedMesh)
+assert.equal(sleeves.skeleton.bones.length,6)
+const {skinWeight}=sleeves.geometry.attributes
+for(let i=0;i<skinWeight.count;i++){
+ const total=skinWeight.getX(i)+skinWeight.getY(i)+skinWeight.getZ(i)+skinWeight.getW(i)
+ assert(Math.abs(total-1)<1e-6)
+}
+function sleevePoints(){
+ scene.updateMatrixWorld(true)
+ return [0,19*22,36*22,37*22,56*22,73*22].map(i=>sleeves.getVertexPosition(i,new T.Vector3()))
+}
+const bind=sleevePoints()
+let flex=0
 for(let t=1;t<=158;t++){
  tick(t)
- for(const m of scene.children)assert(m.instanceMatrix.array.every(Number.isFinite))
+ for(const m of batches)assert(m.instanceMatrix.array.every(Number.isFinite))
+ const points=sleevePoints()
+ for(const [i,p] of points.entries()){
+  const d=p.distanceTo(bind[i])
+  if(i%3===1)flex=Math.max(flex,d)
+  if(i%3===2)assert(d<1e-5,'Fan grip shifted')
+  assert(Number.isFinite(d)&&d<.05)
+ }
 }
 tick(2)
-assert(scene.children.every((m,i)=>m.instanceMatrix.array.some((x,k)=>x!==initial[i][k])))
+assert(flex>.003)
+assert(batches.every((m,i)=>m.instanceMatrix.array.some((x,k)=>x!==initial[i][k])))
 console.log('Boat path checked at 720 angles, minimum sampled distance to banks',gap)

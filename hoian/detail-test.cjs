@@ -2,15 +2,19 @@ const assert=require('node:assert/strict')
 const source=require('esbuild').buildSync({stdin:{contents:`
  export {floorAt,registerTrunk} from './free'
  export {bankLength,cargoBike,bicycle,ridePose,lap} from './cycle'
+ export {passagePoint} from './passage'
  export {riverZ} from './oldtown'
  export {metres,walkPose} from './itinerary'
  export {town} from './town'
  export {Scene} from 'three'`,resolveDir:__dirname},format:'cjs',bundle:true,write:false}).outputFiles[0].text
-const {floorAt,registerTrunk,bankLength,cargoBike,bicycle,ridePose,lap,riverZ,metres,walkPose,town,Scene}=Function('module',source+';return module.exports')({exports:{}})
+const {passagePoint,floorAt,registerTrunk,bankLength,cargoBike,bicycle,ridePose,lap,riverZ,metres,walkPose,town,Scene}=Function('module',source+';return module.exports')({exports:{}})
 const scene=new Scene()
 town(scene,registerTrunk)
 for(const [x,z] of require('./gardens.json'))assert.equal(floorAt(x,z,1.43),null)
 for(const [x,z] of [[166.31,riverZ(166.31)-3],[112.71,-10.82],[137.42,-7.26]])assert.equal(floorAt(x,z,1.43),1.22)
+for(let u=0;u<22.33;u+=.09)assert.equal(floorAt(...passagePoint(u,0),1.43),1.22)
+for(let v=0;v<=3.62;v+=.09)assert.equal(floorAt(...passagePoint(14.92,v),1.43),1.22)
+for(const [x,z] of [[128.58,-12.16],[114.01,-11.46]])assert.equal(floorAt(x,z,1.43),1.22)
 function cargo(d){
  const {x,offset,yaw}=cargoBike(d)
  return {x,z:riverZ(x)+offset,yaw}

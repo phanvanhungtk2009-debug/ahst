@@ -1,3 +1,4 @@
+import {lanternField,lightRig} from './lanternLight'
 import {stages} from './itinerary'
 import {sunset,paving} from './afterRain'
 import {chat} from './chat'
@@ -31,8 +32,8 @@ void main(){
  vec3 day=mix(vec3(1.,.955,.875),vec3(.395,.723,.986),h);
  vec3 dusk;
  vec2 cloud=a.xz/max(.06,a.y+.09);
- float f=sin(cloud.x*2.+sin(cloud.y*4.))+.5*cos(5.*cloud.x+cloud.y*3.)+.2*sin(cloud.y*13.+cloud.x*7.);
- day=mix(day,vec3(.98,.98,1.),smoothstep(.26,1.52,f)*.52);
+ float f=clouds(cloud*.66+vec2(5.,2.));
+ day=mix(day,vec3(.98,.98,1.),smoothstep(.37,.79,f)*.77);
  float sunlit=pow(max(0.,dot(a,normalize(vec3(1.,.286,.023)))),21.);
  day=mix(day,vec3(1.,.972,.878),sunlit*.94);
  dusk=evening(a);
@@ -58,7 +59,10 @@ function detailLevel(){
   const high=eye.y>32
   mesh.visible=high||range<235||mesh.userData.skyline
   if(mesh.geometry.userData.tiles&&range>68){mesh.visible=false;continue}
-  if(mesh.material.name==='spray'){
+  if(mesh.material.name==='twig'){
+   mesh.visible=range<235
+   mesh.count=Math.ceil(max*(1-.78*T.MathUtils.smoothstep(range,12,116)))
+  }else if(mesh.material.name==='spray'){
    mesh.visible=range<330
    mesh.count=Math.ceil(max*(1-.58*T.MathUtils.smoothstep(range,32,194)))
   }else if(mesh.material.name==='foliage'||mesh.material.name==='bracts'){
@@ -83,7 +87,9 @@ roomLight.position.set(roomX,3.81,roomZ)
 const loftLight=new T.PointLight(0xffd99b,19,8,1.6)
 loftLight.position.set(roomX,6.92,roomZ)
 scene.add(roomLight,loftLight)
-const twilight=lighting(scene,bulbs,sky,sun,hemi,night,wet)
+const field=lanternField(bulbs)
+const aimLight=lightRig(r,camera,sun,night)
+const twilight=lighting(scene,bulbs,sky,sun,hemi,night,wet,field)
 const sign=document.createElement('canvas')
 sign.width=512;sign.height=96
 const ink=sign.getContext('2d')
@@ -150,7 +156,7 @@ const river=new Reflector(new T.PlaneGeometry(1550,1400),{shader,textureWidth:in
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
 // The sky, town and lanterns are static within each lighting preset.
 // Only the ripples need updating while the camera is still.
-const traffic={night,distance:5,eye:camera.position,cull:true}
+const traffic={night,field,distance:5,eye:camera.position,cull:true}
 const updateLife=life(scene,wakes,traffic)
 const mirror=river.onBeforeRender
 let lastLight=-1,lastMirror=0
@@ -237,36 +243,27 @@ views.push(...frames)
 const bankView=views.findIndex(v=>v[0]==='Bến Bạch Đằng')
 const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
 const postcards=new Map([
+ ['#kiet-tran-phu',[19,0]],['#quat-lua',[20,0]],['#tan-ky',[8,0]],
  ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
  ['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
  ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
 const [firstView,firstLight]=postcards.get(location.hash)??[bankView,1]
 let current=firstView
+if(firstLight===0)weather(false)
 document.querySelectorAll('aside button')[firstLight].click()
 
 let extras,free
 stages.forEach((s,i)=>document.getElementById('stage').add(new Option((i+1)+' / 8   '+s.name,i)))
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
-function lightRegion(focus){
- const study=focus>1000
- if(sun.target.position.x===focus)return
- sun.target.position.set(focus,0,study?0:focus===531?-18:focus===320?52:24)
- sun.position.set(focus-167,174,sun.target.position.z+108)
- const size=study?21:focus===531?169:focus===320?152:172
- Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
- sun.shadow.camera.updateProjectionMatrix()
- r.shadowMap.needsUpdate=true
-}
 function go(i){
  document.body.classList.remove("photo","leftRoute");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  const study=x>1000
- const focus=study?u:x>400?531:i===bankView?320:101
  if(i===10)traffic.riverside=performance.now()*.001
  traffic.quay=i===bankView
  document.body.classList.toggle('atQuay',traffic.quay)
  document.getElementById('free').textContent=traffic.quay?'Dạo bến':'Tự do'
- lightRegion(focus)
+ orbit.minDistance=i===20?1.31:3
  orbit.enablePan=!study
  orbit.minAzimuthAngle=study?-.41:-Infinity;orbit.maxAzimuthAngle=study?.41:Infinity
  orbit.minPolarAngle=study?1.18:0
@@ -288,6 +285,7 @@ function go(i){
  if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Nguyễn Thái Học':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
  if(i===bankView)document.getElementById('hint').textContent=''
+ if(i===19)document.getElementById('hint').textContent='Kiệt Trần Phú · Chọn Tự do để đi vào sân bên phải'
  if(!framing&&i>1&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
@@ -309,7 +307,7 @@ freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
  // Step into a street photograph facing the same direction. From the
  // rooftop overlook, descend to the centre of Trần Phú below the camera.
- if([5,7,8,9,10,11,12,13,18].includes(current)){
+ if([5,7,8,9,10,11,12,13,18,19,20].includes(current)){
   const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):current===10?riverZ(x)-3:z
   if(floorAt(x,groundZ,1.43)!=null){
    e.stopImmediatePropagation()
@@ -374,10 +372,7 @@ addEventListener('hashchange',()=>{
  go(visit[0])
  document.querySelectorAll('aside button')[visit[1]].click()
 })
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}if(!orbit.enabled&&camera.position.x<900){
-  const x=camera.position.x
-  lightRegion(x<201?101:x>435?531:320)
- }updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}aimLight();updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return

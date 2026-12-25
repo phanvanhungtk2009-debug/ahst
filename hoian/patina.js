@@ -42,15 +42,29 @@ export function patinaFinish(s,wet){
     float foot=1.-smoothstep(.022,.84,height+.53*(.5-field)+.21*(.5-warp.y));
     if(timber>.5){
      float fibre=wash((board?face.yx:face)*vec2(94.,1.63)+.52*field);
-     diffuseColor.rgb*=.84+.33*fibre;
+     float knots=sin((board?face.y:face.x)*266.+19.*fibre+15.*field);
+     diffuseColor.rgb*=.812+.374*fibre+.023*knots*(1.-smoothstep(.001,.011,fwidth(face.y)));
+     diffuseColor.rgb+=vec3(.029,.025,.021)*smoothstep(.47,.68,fibre);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.121,.088,.069),.35*detail*smoothstep(.56,.75,field+.11*foot));
     }else if(original.r>.29 && original.g>.128){
      float eaves=exp(-2.55*abs(site.y-4.24))+.82*exp(-2.98*abs(site.y-7.02));
+     float sea=1.-smoothstep(.05,1.42,height+.54*(field-.41));
+     float age=wash(pos*.82)*.28+patina*.244+field*.476;
+     float crumb=wash(face*48.+.46*warp);
+     float peeling=age+.123*sea+.064*eaves+.056*(crumb-.5);
+     float bare=smoothstep(.616,.686,peeling);
+     float salt=1.-smoothstep(.002,.036,abs(peeling-.65));
+     vec3 lime=mix(vec3(.248,.201,.146),vec3(.625,.593,.49),field);
+     diffuseColor.rgb=mix(diffuseColor.rgb,lime*(.62+.49*crumb),detail*bare*.7);
+     diffuseColor.rgb+=vec3(.147,.123,.084)*salt*detail;
+     float fault=abs(wash(face*1.57+warp*.169+.071*field+.017*crumb)-.462);
+     float fine=(1.-smoothstep(.0007,.0054+fwidth(fault)*.63,fault))*smoothstep(.56,.678,age);
+     diffuseColor.rgb*=1.-.46*fine*detail;
      float runoff=wash((face+.045*warp)*vec2(34.,1.19));
      float drip=.38*seams+.23*runoff+.39*field;
      float moisture=(.13+.46*foot+.34*eaves)*(.45+.92*drip);
      float crust=smoothstep(.655,.756,field+.104*foot+.067*stucco.g);
-     float growth=smoothstep(.664,.824,field*.68+drip*.32+.19*moisture+.06*stucco.g);
+     float growth=smoothstep(.65,.796,field*.68+drip*.32+.19*moisture+.06*stucco.g);
      vec3 render=vec3(.44,.395,.312)*(.59+.76*stucco.r);
      diffuseColor.rgb=mix(diffuseColor.rgb,render,crust*detail*.81);
      vec3 moss=mix(vec3(.038,.054,.017),vec3(.129,.154,.046),patina);

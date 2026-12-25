@@ -1,3 +1,4 @@
+import {passage,screen} from './passage'
 import {doorway,turnedSpindle,parapet,warehouse} from './joinery'
 import {trellis} from './trellis'
 import {tiledPitch} from './ceramics'
@@ -55,11 +56,11 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
   put(0,depth-.072,front,w+.2,.145,.19,0x65594c)
   for(let k=-w/2+.19;k<w/2;k+=.45)put(k,depth-.134,front-.42,.115,.136,.84,wood,.2)
  }
- function lamp(x,y,z,color,size=.37){
+ function lamp(x,y,z,color,size=.37,cord=.45){
   put(x,y,z,size*1.16,size,size*1.16,color,0,0,silk)
   for(const f of [-1,1])put(x,y+f*.46*size,z,size*.35,.063,size*.35,0xa57a39,0,0,pole)
   put(x,y-.83*size,z,.038,.55*size,.038,0xa32c1c)
-  put(x,y+.37,z,.012,.45,.012,iron)
+  put(x,y+size*.413+cord*.5,z,.012,cord,.012,iron)
   light(x,y,z,color)
  }
  function fret(x,y,z,n,step,col){
@@ -134,16 +135,35 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
  }
  function timber(w,h){
   merchantDetail({put,beam,ball,pole})
+  // Carved lintel, capstones and low threshold under the recessed doors.
+  put(0,3.553,.4,2.047,.15,.231,0x34241f)
+  for(const side of [-1,1]){
+   for(let k=0;k<4;k++){
+    put(side*(1.015+k*.034),2.474,.448-.017*k,.027,2.157,.055,k%2?0x462f24:0x785338)
+    put(side*4.321,4.058-.076*k,.465,.44-.043*k,.081,.68-.031*k,0xbe812d)
+   }
+   for(let k=0;k<12;k++){
+    const y=1.623+k*.219
+    put(side*2.574,y,.342,3.031,.014,.016,0x231916)
+    for(let j=0;j<2;j++)put(side*(1.3+2.54*j),y+.074,.352,.023,.024,.013,0x80593a,0,0,ball)
+   }
+   for(let i=0;i<7;i++){
+    put(side*4.09,4.717+i*.162,.25,.146,.094,.38,i%2?0x725e42:0xa4825a)
+    put(side*4.217,4.823+i*.162,.25,.144,.085,.38,0x544638)
+   }
+  }
   for(const f of [-1,1]){
    const x=f*2.57
    for(let i=0;i<12;i++)put(x,1.73+i*.219,.24,3.12,.212,.21,pick([0x302623,0x41342e,0x372d28,0x42352e]))
    for(const u of [1.013,4.11])put(f*u,2.85,.36,.159,3.22,.215,ebony)
    put(f*4.31,2.89,.38,.36,3.22,.58,0xcd8729)
    put(x,5.37,.085,1.16,1.21,.16,0xdb922a)
-   fret(x,5.37,.21,2,.44,0x5c8870)
+   screen({put,beam},x,5.37,.21,2,.44,0x5c8870)
+   for(let j of [-1,1])put(x,5.37+j*.488,.21,1.03,.065,.167,0xb68338)
    for(let y of [3.59,5.82]){
     const u=y<4?x:f*1.23
     put(u,y,.65,.239,.41,.22,0xffad3b,0,0,silk)
+    light(u,y,.65,0xffad3b)
     for(const j of [-1,1]){
      put(u+j*.168,y,.65,.04,.53,.29,wood)
      put(u,y+j*.234,.65,.45,.051,.39,wood)
@@ -155,6 +175,11 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
     put(u,5.36,.12,.474,1.94,.22,ebony)
     for(let y of [4.97,5.71])put(u,y,.25,.36,.61,.063,wood)
    }
+  }
+  for(let k=1;k<=4;k++){
+   const x=k*.056
+   beam([-8.71,5.11+x,1.11+x],[-.67,4.833+x,.868+x],.012,0x241e1b)
+   beam([-.67,4.833+x,.868+x],[8.37,5.122+x,.981+x],.012,0x241e1b)
   }
   put(0,2.73,-2.9,2.23,3.12,.16,0x231716)
   for(const j of [-1,1]){
@@ -178,6 +203,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
    for(let j=0;j<3;j++)put(x+random()*.08,4.41-random()*.077,1.22-random()*.4,.15,.095,.19,pick([0x6a812b,0x3a591e,0x4e6525]),k,j,leaf)
   }
  }
+ passage({frame,tree,put,beam,box,ball,pole,lamp,leaf,bloom,glass})
  for(const {x,z,a,w,h,type,bank} of rows){
   frame(x,z,a)
   facade({put,beam,pole,ball,leaf},w,h,type)
@@ -265,7 +291,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
     const point=k=>[.49*k,5.57-.644*Math.sin(Math.PI*k/10),-4.42+.894*k]
     beam(point(i),point(i+1),.019,iron)
     const [u,y,v]=point(i+.5)
-    lamp(u,y-.532,v,i%4?0xc72818:0xf7ab2e,.318)
+    lamp(u,y-.532,v,i%4?0xc72818:0xf7ab2e,.318,.405)
    }
   }
  }

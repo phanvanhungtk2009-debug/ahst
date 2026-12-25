@@ -1,6 +1,25 @@
-# Hội An 3D 1.6
+# Hội An 3D 1.7
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Kiệt nhỏ Trần Phú và quạt lụa · 1.7
+
+[Đi vào kiệt](https://danang-dragon-3d.vercel.app/hoian/#kiet-tran-phu) · [Ngắm quạt lụa](https://danang-dragon-3d.vercel.app/hoian/#quat-lua) · [Nhà cổ Tấn Ký](https://danang-dragon-3d.vercel.app/hoian/#tan-ky) · [Bóng cây bên sông](https://danang-dragon-3d.vercel.app/hoian/#pho-ven-song)
+
+Tại **Kiệt nhỏ Trần Phú**, bấm **Tự do**, đi qua hai dây đèn và rẽ phải vào sân. Kéo để nhìn quanh, dùng WASD hoặc cần điều khiển để di chuyển. Nhấn **Esc** để trở lại góc máy ban đầu. Thử chuyển từ **Ngày** sang **Đêm** để xem ánh đèn trên giàn hoa giấy và cửa gỗ. Khi mở trực tiếp các liên kết ban ngày, mặt đường mặc định khô. Nút **Sau mưa** bật phản chiếu.
+
+### Những thay đổi khi quan sát gần
+
+- **Nhân vật** có thêm chuyển động mắt, môi, đầu và nếp áo. Ở góc Quạt lụa, tay áo của cô gái dùng sáu xương điều khiển. Vai và cổ tay định vị cánh tay, khuỷu dịch chuyển quanh trục nối hai điểm để giữ tay trên cán quạt. Những nhân vật khác dùng các khớp riêng theo dáng đi bộ, chèo thuyền hoặc đạp xe.
+- **Cây** ở gần có nhiều nhánh lá nhỏ, gân lá, màu biến đổi theo độ cao và hiệu ứng nắng xuyên tán. Tán xa giảm số nhánh hiển thị theo khoảng cách.
+- **Nhà cổ** có thêm ô gốm thông gió, gờ cửa, đinh và khung gỗ, vết vữa lộ, mảng rêu và đường nứt mảnh. Mặt tiền Tấn Ký dựa trên ảnh người dùng cung cấp.
+- **Ánh sáng** dùng bản đồ bóng nắng di chuyển theo góc nhìn, bóng tiếp xúc ở chân tường và chậu cây. Vị trí và màu đèn lồng được lấy mẫu ở bốn độ cao để tính ánh sáng hắt lên người và kiến trúc.
+
+Trục kiệt dài khoảng 22,3 m theo [đường 1577637551 trên OpenStreetMap](https://www.openstreetmap.org/way/1577637551). Tên góc máy dùng để nhận biết lối nhỏ thông ra Trần Phú. Vị trí sân trong, tường bao và các đồ vật là phối cảnh minh họa. Nhà, cây xanh và người được dựng theo ảnh tham khảo trong không gian 3D thời gian thực. Hình dạng và màu sắc có thể khác ngoài thực địa.
+
+### Kiểm tra bản 1.7
+
+Từ thư mục gốc, sau khi cài các gói và dựng web, chạy `node hoian/life-test.cjs` để kiểm tra biến dạng tay áo và chuyển động của thuyền, `node hoian/detail-test.cjs` để kiểm tra trục kiệt, lối vào sân và bốn tuyến di chuyển. Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Dùng `node hoian/weather-test.cjs` với máy chủ ở cổng 8711 để kiểm tra màn hình cảm ứng, chín liên kết vào cảnh và hiệu ứng sau mưa.
 
 ## Từ hiên nhà đến những mái ngói phía xa · 1.6
 
@@ -81,7 +100,7 @@ Chạy `node hoian/waterfront-test.cjs http://localhost:8711/hoian/ ../kiem-tra`
 
 Chọn **Hỏi An** rồi gõ “Phúc Kiến ở đâu?” và hỏi tiếp “Ở đây thờ ai?”. Bấm **Đến Phúc Kiến** để xem cổng hội quán. Chọn **Bản đồ** để đến chợ hoặc **Đi theo tuyến** để đi dọc phố Trần Phú. Bản đồ có tám điểm ghé thăm.
 
-An dùng mô hình phân loại tuyến tính học từ các mẫu câu tiếng Việt để chọn câu trả lời biên soạn sẵn trong 26 chủ đề. Các quy tắc bổ sung xử lý câu hỏi nối tiếp và một số câu cần thông tin mới. Phần hỏi đáp chạy trong trình duyệt, trả lời bằng chữ, có thể hiểu sai câu hỏi và không cung cấp dữ liệu trực tiếp. Câu hỏi không được gửi lên máy chủ. Các liên kết tài liệu tham khảo cần mạng. Tám đoạn thuyết minh tiếng Việt được giữ từ bản 1.0.
+An dùng mô hình phân loại tuyến tính học từ các mẫu câu tiếng Việt để chọn câu trả lời biên soạn sẵn trong 27 chủ đề. Các quy tắc bổ sung xử lý câu hỏi nối tiếp và một số câu cần thông tin mới. Phần hỏi đáp chạy trong trình duyệt, trả lời bằng chữ, có thể hiểu sai câu hỏi và không cung cấp dữ liệu trực tiếp. Câu hỏi không được gửi lên máy chủ. Các liên kết tài liệu tham khảo cần mạng. Tám đoạn thuyết minh tiếng Việt được giữ từ bản 1.0.
 
 Bản web 1.1 dùng ảnh vật liệu cho tường vôi, gỗ, gạch và ngói. Chùa Cầu có trang trí gốm và bờ nóc mới. Tấn Ký có biển gỗ và đèn ở mặt tiền. Nhân vật có thêm chuyển động chớp mắt, khớp gối và cổ chân. Màu sắc, trang phục, hoa văn và hình khối là diễn giải từ ảnh tham khảo.
 
@@ -112,14 +131,14 @@ Trong Blender có 18 camera đánh số 01–18. Chùa Cầu và Trần Phú l�
 ## Tham quan
 
 Chọn một trong chín góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.6 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 1.7 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
 
 ## Dữ liệu
 
-[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 870 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 122 đoạn sau khi cắt theo ranh giới. Bộ dữ liệu có 2.225 đường bao công trình. Cảnh 1.6 dùng 2.176 đường bao để dựng khối nhà và dành các vị trí còn lại cho mô hình chi tiết. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
+[osm.json](osm.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), phân phối theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Các tọa độ tính theo mét từ 108.326°Đ, 15.877°B, trục x hướng đông, z hướng nam. Khu vực dựng rộng 870 m và sâu 358 m. Đường bờ theo way 428995001 và 689733437. Cầu theo trục 39268284 và tham khảo mặt bằng 631074476. Mạng đường gồm 122 đoạn sau khi cắt theo ranh giới. Bộ dữ liệu có 2.225 đường bao công trình. Cảnh 1.7 dùng 2.176 đường bao để dựng khối nhà và dành các vị trí còn lại cho mô hình chi tiết. Số tầng khi thiếu dữ liệu, mặt tiền, cây, thuyền, cao độ và kết cấu cầu được mô phỏng. Không dùng làm tài liệu đo đạc, phục dựng di tích hay chỉ đường.
 
 Cổng Phúc Kiến dựa trên nút 11259291337, chợ dựa trên way 35952504 và Tấn Ký dựa trên way 595299310. Vị trí trong cảnh được điều chỉnh để nối với vỉa hè.
 
@@ -132,12 +151,12 @@ Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license)
 ## Tạo lại từ thư mục gốc
 
 - Kiểm tra ba cảnh và di chuyển bằng `node hoian/districts-test.cjs http://localhost:8711/hoian/ ../kiem-tra` sau khi chạy máy chủ tại cổng 8711.
-- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.6.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.7.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
 - Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2.1 trở lên. Chạy lần lượt `python hoian/map.py map.osm`, `python hoian/streets.py map.osm` và `python hoian/walk-route.py map.osm`. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.6.blend. Bản Blender 1.6 có 19 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.7.blend. Bản Blender 1.7 có 21 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 

@@ -1,3 +1,4 @@
+import {passageLots} from './passage'
 import {kiosks} from './lanes'
 import {landing} from './waterfront'
 import {blocks} from './itinerary'
@@ -20,7 +21,7 @@ function block(x,z,w,d,a=0,polygon){
  }
 }
 for(const [id,x,z,w,d,a] of data.houses.filter(retain))if(id!=='632362940')block(x,z,w*1.06,d*1.06,a,blocks[id][0])
-for(const lot of [...lots,...walls,...kiosks])block(...lot)
+for(const lot of [...lots,...walls,...kiosks,...passageLots])block(...lot)
 block(107.61,60.34,47.7,8.6,.414)
 for(const [x,z] of [[-18,-18.8],[-26,-19.1],[40,-15.12],[50,-13.5],[63.55,-5.59],[30.55,-16.35],[44.2,-6.33]])block(x,z,7.6,2.35,.057)
 for(let k=0;k<4;k++)block(14+k*6,28.5+3*k,3,1.86,.48)

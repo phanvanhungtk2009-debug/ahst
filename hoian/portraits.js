@@ -41,14 +41,14 @@ export function longHair(){
 // and back. On the áo dài the two panels drape around the legs.
 export function tailoringMesh(dress){
  const rows=dress?
-  [[-.573,.258,.14],[-.55,.261,.14],[-.445,.251,.145],[-.306,.244,.146],[-.138,.219,.144],[.01,.187,.145],[.115,.173,.13],[.217,.149,.106],[.315,.159,.119],[.388,.17,.136],[.444,.181,.134],[.5,.201,.122],[.55,.19,.099],[.581,.136,.084],[.609,.079,.067],[.655,.072,.066]]:
+  [[-.67,.226,.129],[-.648,.226,.13],[-.47,.223,.126],[-.306,.214,.122],[-.138,.202,.133],[.01,.177,.13],[.115,.155,.112],[.217,.132,.095],[.315,.142,.116],[.388,.16,.132],[.444,.163,.131],[.5,.188,.109],[.55,.177,.098],[.581,.116,.079],[.609,.068,.059],[.649,.063,.059]]:
   [[-.04,.198,.138],[-.012,.199,.144],[.05,.19,.14],[.16,.185,.139],[.245,.186,.135],[.36,.205,.146],[.454,.213,.144],[.53,.214,.119],[.564,.201,.104],[.593,.126,.086],[.614,.083,.076],[.623,.075,.068]]
  return grid(32,rows.length-1,(t,a)=>{
   const [y,w,d]=rows[Math.round(t*(rows.length-1))]
-  const loose=dress?1-T.MathUtils.smoothstep(y,-.51,.19):.41
-  const wave=.006*Math.sin(a*9+y*3)+loose*(.014*Math.cos(a*7-y*2.4)+.011*Math.sin(a*13+y*4))
-  const split=dress?.215*loose*Math.pow(Math.abs(Math.sin(a)),32):0
-  return [(d+wave+(dress?.059*loose:.013))*Math.cos(a)+.009*Math.sin(5*y)-.009*loose,y+split+.004*Math.cos(a*3),(w+wave)*Math.sin(a)]
+  const loose=dress?1-T.MathUtils.smoothstep(y,-.636,.16):.41
+  const wave=.006*Math.sin(a*9+y*3)+loose*(.009*Math.cos(a*7-y*2.4)+.008*Math.sin(a*13+y*4))
+  const split=dress?.298*loose*Math.pow(Math.abs(Math.sin(a)),32):0
+  return [(d+wave+(dress?.059*loose:.013))*Math.cos(a)+.012*Math.sin(5*y)-.013*loose,y+split+.004*Math.cos(a*3),(w+wave)*Math.sin(a)]
  })
 }
 export function shoe(){
