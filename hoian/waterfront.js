@@ -15,7 +15,7 @@ export const frontage=[
  [58.72,9.24,5.68,false,11.43],[75.1,6.71,6.95,true,11.23],[81.81,6.1,5.1,false,11.22]
 ].map(([u,w,h,b,d])=>[u,w,h,b,d+2.8])
 export const shopLots=frontage.map(([start,w,,,d])=>[...along(start+w/2,-d-4.55),w,9.1,bank[2]])
-export function waterfront({frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}){
+export function waterfront({tree,frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}){
  frame(...bank)
  const dark=0x31211c,wood=0x613620,edge=0x856247,plaster=0xd6b98f
  let seed=49517
@@ -123,6 +123,7 @@ export function waterfront({frame,put,beam,light,foliage,bloom,glass,pole,ball,g
   if(n===1||n===3)for(let i=0;i<90;i++)
    put(x+.28*w+(rand()-.5)*4.3,1.238+rand()*.004,z+2.4+rand()*3.7,.058,.014,.075,choose([0xdd3078,0xf8809f,0xde184e]),0,i,foliage,i)
  }
+ for(const u of [8.4,29.8,51.8,73.1])tree(u,-11.49,5.91+rand()*.42,Math.round(1783*u),2.36)
  // Across the river, continue the silhouette beyond the clipped OSM extent.
  // No walls or lights are placed on the navigable water.
  function horizon(x,z,a,count,scale){
@@ -147,8 +148,8 @@ export function waterfront({frame,put,beam,light,foliage,bloom,glass,pole,ball,g
     if(rand()>.36)lamp(p,3.48,v+.43,choose([0xffca63,0xf73819,0xff8833]),.88)
    }
    if(rand()<.52){
-    put(u+w*.39,2.92,1.21,.15,3.71,.15,wood)
-    for(let k=0;k<7;k++)put(u+w*.39+rand()*2-1,4.36+rand(),.97+rand(),2.8,2.17,2.71,choose([0x243a1c,0x414b23,0x39472a]),k,k,ball)
+    tree(u+w*.39,1.56,4.3+rand()*1.28,(n+1)*663,2.35,false,true)
+
    }
 
   }

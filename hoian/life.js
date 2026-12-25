@@ -1,10 +1,11 @@
+import {hairCap,longHair,tailoringMesh,shoe} from './portraits'
 import {merchants,marketPaths} from './lanes'
 import {tailoring} from './fabric'
 import {bank as quayAxis,along as waterfrontAt} from './waterfront'
 import {headGeometry,stride,pelvis,gaitPhase,quayWalk} from './anatomy'
 import {market,at} from './sites'
 import {axisZ,riverZ} from './oldtown'
-import {lap,ridePose,bicycle} from './cycle'
+import {lap,ridePose,bicycle,cargoBike} from './cycle'
 import * as T from 'three'
 import {deck} from './town'
 
@@ -17,15 +18,14 @@ export function life(scene,wakes,traffic={}){
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,9,7),hat=new T.ConeGeometry(.36,.25,36),rod=new T.CylinderGeometry(.5,.5,1,8)
  // Profiles are drawn from the hem to the collar, scaled for each garment.
  const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12)
- const tunic=profile([[.001,.01],[.201,.01],[.198,.12],[.166,.248],[.202,.443],[.211,.51],[.178,.57],[.082,.615],[.078,.648],[.001,.65]])
- const coat=profile([[.001,-.436],[.258,-.433],[.226,-.26],[.192,.07],[.165,.248],[.198,.434],[.191,.53],[.143,.586],[.084,.616],[.08,.661],[.001,.662]])
+ const tunic=tailoringMesh(false),coat=tailoringMesh(true),leather=shoe()
  const face=headGeometry()
  const sleeve=profile([[.001,-.29],[.046,-.288],[.057,-.247],[.064,-.155],[.07,-.066],[.062,-.012],[.032,.024],[.001,.032]])
  const forearm=profile([[.001,-.29],[.035,-.27],[.039,-.18],[.054,-.074],[.052,-.013],[.048,.005],[.001,.033]])
- const hair=profile([[.001,.855],[.113,.86],[.115,.893],[.085,.942],[.054,.963],[.001,.972]])
+ const hair=[hairCap(-1),hairCap(1)],locks=longHair()
  const trousers=profile([[.001,-.415],[.06,-.407],[.066,-.35],[.082,-.14],[.091,0],[.001,.025]])
  const tint=new T.Color(),shapes=new Map(),actors=[],step=new T.Object3D(),local=new T.Object3D(),world=new T.Matrix4()
- const skin=[0xc2875e,0xe6ac83,0xb77855],shirts=[0xd7d7cc,0xbe3864,0x187887,0xe89d31,0x75a7ac,0xf5d0ba,0x9f475f],ink=0x262532,wood=0x603621
+ const skin=[0xbb7a52,0xe0a075,0xc08765,0xd89672,0xe8b189],shirts=[0xe4decd,0xb62c51,0x237985,0xe69c38,0x70a099,0xf4d9c1,0x913c51,0x53688b,0xd7bd8f,0xe8dfca,0x284354,0x845984],ink=0x262532,wood=0x603621
  function actor(){
   let a={m:new T.Matrix4(),joints:[]};actors.push(a);return a
  }
@@ -40,7 +40,7 @@ export function life(scene,wakes,traffic={}){
  }
  function person(a,i,seated=false,row=false,cycling=false,guide=false,selling=false){
   // Torso, shoulders and head turn independently of the walking cycle.
-  const walking=a.walker
+  const walking=a.walker,fan=a.fan,photo=a.photo
   const root=link(a,0,0,0,()=>0)
   if(walking)root.offset=pelvis
   else if(!row&&!seated)root.offset=()=>-.019
@@ -48,91 +48,80 @@ export function life(scene,wakes,traffic={}){
   torso.yaw=t=>seated||row?0:walking?-.077*Math.cos(t-.17):.032*Math.cos(t)
   if(walking)torso.roll=t=>.018*Math.sin(t)
   a=torso
-  const tan=skin[(i+1)%3],shirt=guide?0x9a1740:cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=guide?0xfff8df:i%2?ink:0x344859
   const dress=!seated&&!row&&i%4===1
-  piece(a,dress?coat:tunic,shirt,0,hip,0,.734,1,1)
+  const tan=skin[(i+1)%skin.length],hip=seated?.4:.88
+  const shirt=fan?0xab1534:guide?0x971940:cycling?[0x2359a8,0x357baa,0x8a67aa][i%3]:row?0x2f64a8:shirts[i%shirts.length]
+  const pants=guide||dress&&i%3?0xf6e5cb:[0x37323b,0x262932,0x364353,0x675846,0x504b49][i%5]
+  piece(a,dress?coat:tunic,shirt,0,hip,0,1,1,1)
   if(!dress&&!row){
    for(const j of [-1,1]){
     piece(a,ball,shirt,.079,hip+.574,j*.067,.069,.128,.091,.47)
     if(!seated)piece(a,rod,0x493324,.11,hip+.311,j*.093,.017,.048,.015)
    }
-   piece(a,rod,0x39302b,0,hip+.02,0,.305,.043,.407)
-   piece(a,box,0xb68759,.153,hip+.02,0,.015,.033,.068)
+   piece(a,rod,0x39302b,0,hip-.028,0,.305,.032,.407)
+   piece(a,box,0xb68759,.15,hip-.028,0,.015,.027,.059)
   }
-  piece(a,ball,pants,0,hip+.02,0,dress?.217:.29,.225,dress?.3:.361)
+  piece(a,ball,pants,0,hip,0,.222,.169,.297)
   piece(a,rod,tan,0,hip+.65,0,.134,.2,.134)
   const head=link(torso,0,0,0,t=>guide?.008*Math.sin(t*3.1):.009*Math.cos(t))
   head.yaw=t=>guide?.17*Math.sin(.73*t):.22*Math.sin(.27*t+i)
   a=head
   piece(a,face,tan,.014,hip,0,1,1,1)
-  piece(a,hair,0x201715,-.004,hip,0,1.103,1.01,1.047)
-  piece(a,ball,tan,.132,hip+.789,0,.023,.022,.026)
-
-  piece(a,ball,0x211812,-.077,hip+.83,0,.142,.226,.22)
-  if(!dress&&i%3!==1){
-   for(let k=0;k<7;k++){
-    const a=(k-3)*.37
-    piece(head,ball,0x2b1c17,.073*Math.cos(a),hip+.902+.019*Math.sin(k),.077*Math.sin(a),.103,.086,.06,.11,-a)
+  const color=[0x221815,0x281f1c,0x1f1714,0x40271e,0x201b19][i%5]
+  piece(a,hair[i%2],color,0,hip,0,1,1,1)
+  if(dress){
+   piece(a,locks,color,0,hip,0,1,1,1)
+   for(const j of [-1,1]){
+    piece(a,ball,color,-.039,hip+.738,j*.09,.119,.358,.071,-.06)
+    piece(a,ball,color,-.018,hip+.617,j*.102,.101,.273,.066,.25)
    }
   }
-  if(i%3===1)piece(a,ball,0x271b15,-.13,hip+.81,0,.155,.153,.19)
+  else if(i%3===1)piece(a,ball,color,-.13,hip+.81,0,.135,.139,.144)
   for(const j of [-1,1]){
-   const eye=link(a,.109,hip+.827,j*.042,()=>0)
-   eye.blink=t=>1-.96*Math.max(0,1-Math.abs(((t*.29+i*.17)%1)-.5)*35)
-   piece(eye,ball,0xecdacf,0,0,0,.01,.012,.036,0,j*.31)
-   piece(eye,ball,0x321e1a,.004,0,0,.009,.013,.013)
-   piece(eye,ball,0x171312,.001,.006,0,.011,.004,.038,0,j*.34)
-   piece(eye,ball,0xfff9ec,.008,.003,-.002,.003,.004,.004)
-   piece(a,ball,0x38241e,.106,hip+.846,j*.042,.01,.006,.045,0,j*.37)
-   piece(a,ball,0x2b2119,.012,hip+.858,j*.104,.097,.092,.035)
-
+   piece(a,ball,0x754534,.135,hip+.78,j*.011,.009,.004,.007,0,j*.28)
+   const eye=link(a,.111,hip+.822,j*.039,()=>0)
+   eye.blink=t=>1-.96*Math.max(0,1-Math.abs(((Math.abs(t)*.19+i*.174)%1)-.5)*39)
+   piece(eye,ball,0xe1c0a5,0,0,0,.009,.012,.033,0,j*.41)
+   piece(eye,ball,0x281a13,.005,.0005,-j*.001,.008,.013,.014,0,j*.39)
+   piece(eye,ball,0x1b1717,.006,.0006,-j*.001,.004,.007,.007)
+   piece(eye,ball,0x271b18,.002,.004,0,.006,.003,.036,0,j*.41)
+   piece(eye,ball,0xffedd3,.009,.002,-.002,.0015,.0017,.0017)
+   piece(a,ball,0x412c21,.116,hip+.844,j*.038,.009,.006,.042,-.1,j*.43)
+   piece(a,ball,color,.006,hip+.852,j*.102,.068,.082,.023)
   }
   const mouth=link(head,0,0,0,()=>0)
-  if(guide)mouth.offset=t=>traffic.talking?-.009*(1+Math.sin(23*t)):0
-  piece(mouth,ball,0xb15c50,.116,hip+.754,0,.012,.01,.046)
-  for(let j of [-1,1])piece(a,ball,0x984738,.116,hip+.76,j*.012,.012,.008,.034,.05,j*.19)
-  piece(a,ball,0x6d332f,.118,hip+.757,0,.01,.003,.043)
-  // Facial features, embroidered tunics, shoulder straps and bags
+  if(guide)mouth.offset=t=>traffic.talking?-.005*(1+Math.sin(23*t)):0
+  piece(mouth,ball,dress?0xb24f48:0xa45946,.119,hip+.751,0,.009,.009,.04)
+  for(let j of [-1,1])piece(a,ball,dress?0x903833:0x914435,.119,hip+.758,j*.009,.009,.006,.029,.04,j*.22)
+  piece(a,ball,0x612e2a,.122,hip+.754,0,.008,.002,.034)
   for(const j of [-1,1]){
-   piece(a,ball,tan,.003,hip+.805,j*.097,.038,.063,.023)
-
-
-   piece(torso,ball,shirt,0,hip+.511,j*.148,.182,.173,.144)
+   piece(a,ball,tan,.001,hip+.806,j*.095,.031,.058,.017)
+   piece(torso,ball,shirt,0,hip+.5,j*.164,.157,.142,.111)
    if(dress){
-    piece(a,ball,0x211917,-.084,hip+.708,j*.064,.13,.34,.093,.17)
-    if(guide){
-     for(let n=0;n<6;n++){
-      const y=-.35+n*.112,z=j*(.093+.022*Math.sin(n*1.74))
-      const x=.158-.0076*n
-      for(let m=0;m<5;m++){
-       const a=m*1.25664
-       piece(torso,ball,0xf7a787,x,hip+y+.013*Math.cos(a),z+.013*Math.sin(a),.008,.016,.015)
-      }
-      piece(torso,ball,0xffdf81,x+.004,hip+y,z,.009,.012,.013)
-     }
-    }else for(let n=0;n<9;n++)piece(torso,ball,0xf3d59e,.15-.005*n,hip-.39+n*.067,j*(.141-.004*n),.013,.019,.016)
-    for(let k=0;k<6;k++)piece(torso,ball,0xf8cc85,j*(.124+.017*Math.cos(k)),hip+.12+k*.068,.046*Math.sin(k),.02,.024,.019)
+    piece(a,ball,0xedc57b,.013,hip+.781,j*.106,.012,.022,.012)
+    piece(torso,ball,0xd4a45c,.01,hip+.636,j*.072,.011,.014,.009)
    }
   }
-
-  if(guide||i%4===1){
-   for(let j of [-1,1]){
-    piece(a,ball,0xf2c076,.025,hip+.764,j*.114,.021,.041,.021)
-    piece(a,ball,0x241719,-.092,hip+.651,j*.059,.145,.468,.123,.17)
+  if(dress){
+   // A diagonal line of silk knots turns into the side seam.
+   for(let k=0;k<8;k++){
+    const f=k/7
+    piece(torso,ball,0xeac77f,.084+.026*Math.sin(f*3)-.033*f,hip+.603-.193*f,-.144*f,.012,.013,.013)
    }
-  }
-  if(guide){
-   for(let j of [-1,1]){
-    piece(a,ball,0x25181a,-.042,hip+.753,j*.097,.112,.318,.073,.17)
-    piece(a,ball,0x25181a,-.02,hip+.6,j*.105,.137,.25,.077,.12)
-    piece(a,ball,0x25181a,.064,hip+.892,j*.061,.128,.063,.136,j*.39)
-   }
-   piece(a,ball,0x25181a,-.116,hip+.642,0,.157,.48,.22,.15)
-   piece(a,ball,0xec9938,-.045,hip+.889,-.107,.092,.076,.044)
-   for(let k=0;k<6;k++)piece(torso,ball,0xe2a950,.144,hip+.32+k*.047,-.08+k*.011,.017,.02,.016)
   }
   a=torso
-  piece(a,rod,shirt,0,hip+.62,0,.191,.065,.19)
+  if(fan){
+   // Round silk fan with a wooden rim and painted sprigs.
+   piece(a,rod,0x70361d,.268,hip+.165,0,.019,.34,.016)
+   piece(a,rod,0x954d24,.268,hip+.373,0,.278,.016,.278,Math.PI/2)
+   piece(a,rod,0xe3c693,.278,hip+.373,0,.261,.009,.261,Math.PI/2)
+   for(let n=0;n<11;n++){
+    const y=hip+.283+n*.016,z=.049*Math.sin(n*.35-.67)
+    piece(a,ball,0x4d5b36,.284,y,z,.004,.021,.008)
+    if(n%2===0)for(let q=0;q<5;q++)piece(a,ball,0xb22c46,.287,y+.012*Math.cos(q*1.256),z+.012*Math.sin(q*1.256),.004,.016,.016)
+   }
+  }
+  piece(a,rod,shirt,0,hip+.62,0,.15,.063,.157)
   if(!seated&&!row&&i%4===2){
    piece(a,ball,0x51362b,-.157,hip+.29,0,.208,.48,.368)
    piece(a,box,0x9a6b47,-.246,hip+.236,0,.06,.174,.27)
@@ -173,21 +162,27 @@ export function life(scene,wakes,traffic={}){
     continue
    }
    const leg=link(root,0,hip,j*.1,t=>seated?1.49:walking?stride(t,j)[0]:.045*j+.016)
-   piece(leg,trousers,pants,0,0,0,1,1,.94)
+   piece(leg,trousers,pants,0,0,0,dress?.8:.94,1,dress?.81:.94)
    const shin=link(leg,0,-.39,0,t=>seated?-1.55:walking?stride(t,j)[1]:-.032)
    piece(shin,trousers,pants,0,0,0,.805,.94,.842)
    const ankle=link(shin,0,-.407,0,t=>walking?stride(t,j)[2]:seated?0:.016-.045*j)
-   piece(ankle,ball,0x281b17,.047,-.002,0,.254,.125,.135)
-   const arm=link(a,0,hip+.55,j*.205,t=>selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
+   piece(ankle,leather,dress?0x572321:0x332620,0,0,0,1,1,1)
+   const arm=link(a,0,hip+.504,j*.19,t=>fan?.16:photo&&j===1?1.05:selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
    piece(arm,sleeve,shirt,0,0,0,1,1,.94)
-   if(walking)arm.roll=t=>-j*(.105+.02*Math.cos(2*t))
+   if(!guide)arm.roll=t=>-j*(fan?.065:.138+.019*Math.cos(2*t))
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
-   const wrist=link(arm,0,-.27,0,t=>selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
+   const wrist=link(arm,0,-.27,0,t=>fan?.667:photo&&j===1?1.19:selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
+   if(fan)wrist.roll=()=>j*.865
+   if(photo&&j===1){
+    const phone=link(wrist,0,-.327,0,()=>-2.24)
+    piece(phone,box,0x161725,.025,.039,0,.018,.148,.078)
+    piece(phone,ball,0x74604b,.036,.086,.018,.011,.019,.019)
+   }
    piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
    if(dress)piece(wrist,rod,0xe7ae61,0,-.25,0,.096,.016,.092)
    if(!seated&&!row){
-    piece(ankle,ball,0xe5dcc6,.047,-.047,0,.247,.026,.132)
-    piece(ankle,ball,0x65594a,.102,.004,0,.092,.075,.136)
+    piece(ankle,rod,dress?0x251b19:0xb9afa0,.046,-.055,0,.253,.018,.116)
+    if(!dress)for(let k=0;k<3;k++)piece(ankle,rod,0xbca78b,.064+.019*k,.018-k*.008,0,.009,.006,.083)
    }
    piece(wrist,ball,tan,0,-.296,0,.078,.115,.047)
    for(let k=0;k<4;k++)piece(wrist,ball,tan,-.026+.017*k,-.354,0,.019,.077-.007*Math.abs(k-1),.021,.078)
@@ -195,6 +190,13 @@ export function life(scene,wakes,traffic={}){
   }
  }
  const shadow=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+ const visitor=actor();visitor.fan=true
+ person(visitor,25)
+ const upstairs=[actor(),actor()]
+ upstairs[0].photo=true
+ person(upstairs[0],5)
+ person(upstairs[1],6)
+ if(traffic.eye)piece(visitor,shadow,0x23150e,0,.022,0,.82,1,.92)
  const host=actor()
  person(host,1,false,false,false,true)
  const stallholders=[10,5,13,15].map(i=>{const a=actor();person(a,i,false,false,false,false,true);return a})
@@ -208,7 +210,7 @@ export function life(scene,wakes,traffic={}){
  const walkers=[]
  for(let i=0;i<76;i++){
   const a=actor();a.walker=true;person(a,i)
-  if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
+  if(traffic.eye)piece(a,shadow,0x23150e,0,.041,0,.91,1,.631)
   walkers.push(a)
  }
  const vendors=[]
@@ -257,8 +259,8 @@ export function life(scene,wakes,traffic={}){
   piece(paddle,box,wood,0,-1.63,0,.195,.61,.056)
  }
  const tyre=new T.TorusGeometry(.32,.023,6,28)
- const fleet=Array.from({length:9},(_,i)=>{
-  const a=actor(),cab=i%3===0,paint=cab?0xd39b42:[0x27656b,0xb13e2b][i%2]
+ const fleet=Array.from({length:10},(_,i)=>{
+  const a=actor(),cab=i<9&&i%3===0,paint=cab?0xd39b42:[0x27656b,0xb13e2b][i%2]
   const bar=(p,q,r=.037,c=paint)=>{
    const v=new T.Vector3(...q).sub(new T.Vector3(...p))
    const mid=new T.Vector3(...p).addScaledVector(v,.5)
@@ -293,18 +295,24 @@ export function life(scene,wakes,traffic={}){
    piece(a,rod,0xae8041,.58,.91,0,.34,.26,.37)
   }
   const rider=link(a,-.24,.58,0,()=>-.11)
-  person(rider,2+i,true,false,true)
+  person(rider,i===9?10:2+i,true,false,true)
+  if(i===9)for(const j of [-1,1]){
+   piece(a,ball,0x423631,-.59,.669,j*.216,.439,.461,.27)
+   piece(a,rod,0x76614b,-.59,.808,j*.216,.436,.058,.296)
+   for(let k=0;k<9;k++)piece(a,ball,k%2?0x697736:0x376435,-.59+.133*Math.cos(k*2.4),.89+.025*k,j*.196,.089,.206,.059,k*.48)
+  }
   return a
  })
  const clock={value:0}
- const outfits=new Map([[face,'face'],[tunic,'linen'],[coat,'coat'],[sleeve,'linen'],[trousers,'linen'],[hat,'hat']])
+ const outfits=new Map([[hair[0],'hair'],[hair[1],'hair'],[locks,'locks'],[face,'face'],[tunic,'linen'],[coat,'coat'],[sleeve,'linen'],[trousers,'linen'],[hat,'hat']])
  for(const {items,g,lit} of shapes.values()){
   const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
+  if(g===coat||g===tunic)mat.side=T.DoubleSide
   if(outfits.has(g))tailoring(mat,outfits.get(g),clock,traffic.night||{value:0})
   const occlusion=g===shadow?new T.ShaderMaterial({
    transparent:true,depthWrite:false,
    vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.067,.031,.015,.44*pow(max(0.,1.-dot(p,p)*4.),2.));}'
+   fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.067,.031,.015,.74*pow(max(0.,1.-dot(p,p)*4.),2.));}'
   }):mat
   const mesh=new T.InstancedMesh(g,occlusion,items.length)
   mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -329,6 +337,11 @@ export function life(scene,wakes,traffic={}){
  }
  return t=>{
   clock.value=t
+  place(visitor,115.72,1.263,-12.99,-2.47,.934,t*.75)
+  for(const [i,guest] of upstairs.entries()){
+   const x=135.66+2.42*i
+   place(guest,x,4.427,axisZ(x)-3.536,i?-1.95:-1.08,.92,t*.87+4*i)
+  }
   const pos=traffic.host
   place(host,pos?.x??0,pos?.y??-40,pos?.z??0,pos?.yaw??0,pos?.scale??1,t)
   sellers.forEach((a,i)=>{
@@ -347,6 +360,12 @@ export function life(scene,wakes,traffic={}){
   })
   fleet.forEach((a,i)=>{
    const travel=traffic.distance??t*2.45
+   if(i===9){
+    const d=(t-(traffic.riverside??0))*1.32+10
+    const {x,offset,yaw}=cargoBike(d)
+    place(a,x,1.238,riverZ(x)+offset,yaw,.9,d/.9)
+    return
+   }
    if(i>=6){
     const {x,z,heading}=bicycle.pose(travel+(i-6)*bicycle.lap/3+35)
     place(a,x,1.22,z,-heading,1,travel)

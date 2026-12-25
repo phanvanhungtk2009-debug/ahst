@@ -48,7 +48,7 @@ const assert=require('node:assert/strict')
    await wet.tap()
    assert(!await wet.isChecked())
   }
-  for(const [hash,value] of [['mai-ngoi','11'],['hoa-giay','7'],['sau-mua','13']]){
+  for(const [hash,value] of [['mai-ngoi','11'],['hoa-giay','7'],['ao-dai','18'],['pho-ven-song','10'],['ban-cong-trang','9'],['sau-mua','13']]){
    await page.evaluate(h=>location.hash=h,hash)
    await page.waitForFunction(v=>document.getElementById('perspective').value===v,value,{polling:200})
    assert.equal(await wet.isChecked(),value==='13')
@@ -58,6 +58,6 @@ const assert=require('node:assert/strict')
    assert.equal(await view.inputValue(),value)
   }
   assert.deepEqual(errors,[])
-  console.log('Wet / dry difference',diff.toFixed(2),'RGB levels. Six layouts, touch and three deep links passed')
+  console.log('Wet / dry difference',diff.toFixed(2),'RGB levels. Six layouts, touch and six deep links passed')
  }finally{await browser.close()}
 })()

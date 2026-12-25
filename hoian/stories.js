@@ -83,5 +83,8 @@ export const stories=[
   'Bạch Đằng|Bến Bạch Đằng ở đâu|đường Bạch Đằng|so ảnh mẫu|ảnh Firefly|ngắm hoàng hôn ở đâu|cách dạo bến|dạo bến|bến thuyền mới|xem ảnh mẫu|hoàng hôn trên sông Hoài|dạo bờ sông'],
  ['Phố sau mưa',13,null,
   'Chọn Hoàng hôn hoặc Đêm rồi nhấn biểu tượng giọt nước bên cạnh nút Đêm. Khi giọt nước có nền xanh, mặt đường ướt sẽ phản chiếu đèn lồng. Nhấn lần nữa để xem phố lúc đường khô.',
-  'sau mưa|phố sau mưa|bật sau mưa|tắt sau mưa|biểu tượng giọt nước|tại sao đường ướt|mặt đường khô|bóng đèn lồng trên đường|xem phản chiếu|hiệu ứng sau mưa']
+  'sau mưa|phố sau mưa|bật sau mưa|tắt sau mưa|biểu tượng giọt nước|tại sao đường ướt|mặt đường khô|bóng đèn lồng trên đường|xem phản chiếu|hiệu ứng sau mưa'],
+ ['Áo dài bên hiên',18,null,
+  'Bạn đang ở góc phố Trần Phú dưới giàn hoa giấy. Cô gái mặc áo dài đỏ, đội nón lá và cầm quạt tròn là nhân vật minh họa. Chọn Tự do để đi dọc hiên, hoặc chọn Ban công trắng trong danh sách góc máy để nhìn lên tầng hai.',
+  'áo dài|áo dài bên hiên|nón lá|người cầm quạt|cô gái áo đỏ|cô gái mặc áo dài|quạt tròn|xem áo dài ở đâu|chân dung bên hiên']
 ]

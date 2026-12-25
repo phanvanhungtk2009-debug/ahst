@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const js=require('esbuild').buildSync({entryPoints:['hoian/answer.js'],bundle:true,write:false,format:'cjs'}).outputFiles[0].text
 const {answer}=Function('module',js+';return module.exports')({exports:{}})
 const tests=[
+ ['Đây là đâu?',18,18],['Áo dài bên hiên',18],['Cô gái mặc áo dài',18],
  ['Cách bật Sau mưa?',13],['Biểu tượng giọt nước là gì?',13],['Cách tắt sau mưa?',13],
  ['Chợ đêm Nguyễn Hoàng',1],['Tuyến đi bộ có mấy chặng?',1],
  ['Cách dạo bến?',17],['Đây là đâu?',17,17],['Bến Bạch Đằng ở đâu?',17],['so anh mau',17],

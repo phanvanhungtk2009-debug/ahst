@@ -73,32 +73,54 @@ export function shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers}){
   return Math.hypot(x-u-k*dx,z-v-k*dz)<9.6
  })
  const batches=new Map(),color=new T.Color()
- const wall=[0xd9a043,0xe6ac43,0xe6be72,0xc88e38,0xf0ca7e,0xc3ad83,0xc88c32]
+ const wall=[0xca9039,0xe6ac43,0xe6be72,0xc88e38,0xe3c689,0xc3ad83,0xc88c32,0xaca999,0xe3d9bd,0xcebb99,0x9c917a,0xd5ae64]
  const clay=[0x574536,0x6c4937,0x744d3e,0x855a42,0x66483b]
  const wood=0x523427,dark=0x302320
  for(const [id,x,z,w,d,a,levels] of houses){
   const [ring,faces]=streets.lots[id],cell=Math.floor(x/54)+','+Math.floor(z/54)
-  if(!batches.has(cell))batches.set(cell,{xyz:[],rgb:[]})
-  const {xyz,rgb}=batches.get(cell)
+  if(!batches.has(cell))batches.set(cell,{xyz:[],rgb:[],uv:[]})
+  const {xyz,rgb,uv}=batches.get(cell)
+  let kind=2
+  let mapping=p=>[(p[0]-x)*Math.cos(a)+(p[2]-z)*Math.sin(a),(p[1]-height)*2.272]
   function triangle(p,q,r,c){
    color.setHex(c)
    xyz.push(...p,...q,...r)
-   for(let i=0;i<3;i++)rgb.push(color.r,color.g,color.b)
+   for(const pt of [p,q,r]){
+    rgb.push(color.r,color.g,color.b)
+    uv.push(...mapping(pt),height,kind)
+   }
   }
   const n=+id,twice=Number(levels)>=2||(!levels&&n%7<4)
-  const height=(twice?7.32:4.39)+.061*((n%9)-4)
+  const height=(twice?7.32:4.39)+.091*((n%9)-4)
   const plaster=wall[(n*17)%wall.length],tint=clay[n%clay.length]
   const pts=ring.map(([u,v])=>[u,v,(v-z)*Math.cos(a)-(u-x)*Math.sin(a)])
   const ds=pts.map(v=>v[2]),low=Math.min(...ds),length=Math.max(...ds)-low
   const span=length/Math.max(1,Math.round(length/9)),half=span/2
   const roof=([u,v,b])=>[u,height+.49*(half-Math.abs((b-low)%span-half)),v]
+  const ridge=[]
   for(const tri of T.ShapeUtils.triangulateShape(ring.map(v=>new T.Vector2(...v)),[])){
    const p=tri.map(i=>pts[i])
    for(let t=low;t<low+length-.001;t+=half){
     const poly=cut(cut(p,t,1),t+half,-1)
+    if(Math.round((t-low)/half)%2===0){
+     const line=poly.filter(p=>Math.abs(p[2]-t-half)<.00001)
+     if(line.length===2)ridge.push(line.map(roof))
+    }
     for(let j=2;j<poly.length;j++)triangle(roof(poly[0]),roof(poly[j]),roof(poly[j-1]),tint)
    }
   }
+  function crown(s,e,size,col){
+   const dx=e[0]-s[0],dz=e[2]-s[2],len=Math.hypot(dx,dz)
+   if(len<.01)return
+   const side=(p,f)=>[p[0]+dz*f*size/len,p[1]+.032,p[2]-dx*f*size/len]
+   const up=p=>[p[0],p[1]+size*1.33,p[2]]
+   kind=3
+   for(const f of [-1,1]){
+    triangle(side(s,f),up(s),side(e,f),col)
+    triangle(side(e,f),up(s),up(e),col)
+   }
+  }
+  for(const [s,e] of ridge)crown(s,e,.164,n%3?0x726355:0x887b69)
   for(let i=0;i<pts.length;i++){
    const p=pts[i],q=pts[(i+1)%pts.length],edge=[p]
    for(let h=low+half;h<low+length-.001;h+=half){
@@ -106,9 +128,15 @@ export function shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers}){
     if(t>0&&t<1)edge.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),h])
    }
    edge.push(q);edge.sort((u,v)=>(u[2]-v[2])*Math.sign(q[2]-p[2]))
+   const width=Math.hypot(q[0]-p[0],q[1]-p[1])
+   const count=Math.max(1,Math.round(width/2.74))
+   mapping=pt=>[Math.hypot(pt[0]-p[0],pt[2]-p[1])*count/Math.max(.01,width),pt[1]]
+   const isFront=faces.some(([idx])=>idx===((i+1)%pts.length))
    for(let k=1;k<edge.length;k++){
     const s=roof(edge[k-1]),e=roof(edge[k]),l=[s[0],1.18,s[2]],r=[e[0],1.18,e[2]]
+    kind=isFront||width<1.52?0:1
     triangle(l,s,r,plaster);triangle(s,e,r,plaster)
+    if(Math.abs(e[1]-s[1])>.21)crown(s,e,.101,n%2?0x917e69:0x817870)
    }
   }
   for(const [i,clear] of faces){
@@ -190,11 +218,12 @@ export function shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers}){
    }
   }
  }
- const material=new T.MeshStandardMaterial({name:'surface',side:T.DoubleSide,vertexColors:true})
- for(const {xyz,rgb} of batches.values()){
+ const material=new T.MeshStandardMaterial({name:'district',side:T.DoubleSide,vertexColors:true})
+ for(const {xyz,rgb,uv} of batches.values()){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setAttribute('detail',new T.Float32BufferAttribute(uv,4))
   g.computeVertexNormals()
   const mesh=new T.Mesh(g,material)
   mesh.castShadow=mesh.receiveShadow=true

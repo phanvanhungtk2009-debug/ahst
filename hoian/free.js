@@ -25,6 +25,8 @@ block(107.61,60.34,47.7,8.6,.414)
 for(const [x,z] of [[-18,-18.8],[-26,-19.1],[40,-15.12],[50,-13.5],[63.55,-5.59],[30.55,-16.35],[44.2,-6.33]])block(x,z,7.6,2.35,.057)
 for(let k=0;k<4;k++)block(14+k*6,28.5+3*k,3,1.86,.48)
 for(const [x,z] of [[19,-7.6],[37,-14.7],[53,-6.3],[68,-12.1],[8,15],[18,20],[30,32],[39,40],[-25,-18.2],[-45,-12],[87,-4.7],[13,11],[-8,17],[-8,3],[-14,21]])block(x,z,.45,.45)
+// Called as the scene is built, after the local street frame is applied.
+export function registerTrunk(x,z,width){block(x,z,width,width)}
 function gap(x,z,[a,b],[c,d]){
  const dx=c-a,dz=d-b,k=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
  return hypot(x-a-k*dx,z-b-k*dz)

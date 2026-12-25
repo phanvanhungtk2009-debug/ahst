@@ -7,8 +7,8 @@ import {at,tanky,market,hall} from './sites'
 import frames from './frames.json'
 import {door} from './house'
 import {mapUI,places} from './map'
-import {freeWalk,floorAt} from './free'
-import {axisZ} from './oldtown'
+import {freeWalk,floorAt,registerTrunk} from './free'
+import {axisZ,riverZ} from './oldtown'
 import {life} from './life'
 import {experience} from './experience'
 import {journey} from './journey'
@@ -45,11 +45,12 @@ void main(){
 // The vertex shader puts the sky around the camera even east of its original sphere.
 sky.frustumCulled=false
 scene.add(sky)
-const bulbs=town(scene)
+const bulbs=town(scene,registerTrunk)
 const batches=scene.children.filter(mesh=>mesh.isInstancedMesh)
 for(const mesh of batches)mesh.computeBoundingSphere()
 function detailLevel(){
  const eye=camera.position
+ scene.fog.density=.004-.00123*T.MathUtils.smoothstep(eye.y,10,73)
  for(const mesh of batches){
   const range=Math.max(0,eye.distanceTo(mesh.boundingSphere.center)-mesh.boundingSphere.radius)
   const max=mesh.instanceMatrix.count
@@ -57,7 +58,10 @@ function detailLevel(){
   const high=eye.y>32
   mesh.visible=high||range<235||mesh.userData.skyline
   if(mesh.geometry.userData.tiles&&range>68){mesh.visible=false;continue}
-  if(mesh.material.name==='foliage'||mesh.material.name==='bracts'){
+  if(mesh.material.name==='spray'){
+   mesh.visible=range<330
+   mesh.count=Math.ceil(max*(1-.58*T.MathUtils.smoothstep(range,32,194)))
+  }else if(mesh.material.name==='foliage'||mesh.material.name==='bracts'){
    const fraction=1-T.MathUtils.smoothstep(range,17,85)*.86
    mesh.count=Math.ceil(max*fraction)
    if(!high&&range>105)mesh.visible=false
@@ -139,7 +143,8 @@ for(int j=1;j<=3;j++){
  float sparkle=pow(.5+.5*sin(ray.y*122. + a*.94 + sin(28.*ray.y)),16.)*smoothstep(.22,.53,ray.y);
  float reach=smoothstep(8.,47.,dist)*smoothstep(.12,.84,a*.68+.52);
  vec3 streaks=vec3(1.,.43,.11)*quay*night*sparkle*reach*.84;
- gl_FragColor=vec4(mix(rgb,cool,duskMix)+streaks,1.);
+ vec3 haze=mix(mix(vec3(1.,.86,.63),vec3(.86,.318,.185),min(1.,night/.45)),vec3(.006,.008,.021),max(0.,(night-.45)/.55));
+ gl_FragColor=vec4(mix(mix(rgb,cool,duskMix)+streaks,haze,smoothstep(191.,493.,dist)),1.);
 `)
 const river=new Reflector(new T.PlaneGeometry(1550,1400),{shader,textureWidth:innerWidth<700?576:1024,textureHeight:innerWidth<700?640:768,multisample:0})
 river.material.uniforms.wakes={value:wakes};river.material.uniforms.night=night;river.rotation.x=-Math.PI/2;river.material.uniforms.tick={value:0};scene.add(river)
@@ -209,6 +214,7 @@ label('TẤN KÝ',0,3.93,.58,1.09,.398,'#92491e','#ffe098')
 label('101',-1.089,3.14,.637,.232,.14,'#b08355','#2d1d11')
 label('NHÀ CỔ',-2.67,2.79,.466,.83,.28,'#7b3819','#eeb976')
 label('TẤN KÝ',-2.67,2.42,.466,.84,.295,'#7b3819','#eeb976')
+labelStudy('PHỐ HỘI',[173,riverZ(173)-7.45,.12182],4.174,.427,1.59,.385)
 labelStudy('HỘI QUÁN PHÚC KIẾN',hall,5.26,.975,2.06,.52)
 labelStudy('CHỢ HỘI AN',market,5.7,-.335,4.81,1.22)
 for(const j of [-1,1])for(let i=-1;i<=1;i++){
@@ -228,9 +234,10 @@ picker.onchange=()=>{
  document.querySelectorAll('aside button')[frames[i-standard][8]].click()
 }
 views.push(...frames)
-const bankView=views.length-1
+const bankView=views.findIndex(v=>v[0]==='Bến Bạch Đằng')
 const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
 const postcards=new Map([
+ ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
  ['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
  ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
@@ -255,6 +262,7 @@ function go(i){
  document.body.classList.remove("photo","leftRoute");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
  const study=x>1000
  const focus=study?u:x>400?531:i===bankView?320:101
+ if(i===10)traffic.riverside=performance.now()*.001
  traffic.quay=i===bankView
  document.body.classList.toggle('atQuay',traffic.quay)
  document.getElementById('free').textContent=traffic.quay?'Dạo bến':'Tự do'
@@ -301,8 +309,8 @@ freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
  // Step into a street photograph facing the same direction. From the
  // rooftop overlook, descend to the centre of Trần Phú below the camera.
- if([5,7,8,9,11,12,13].includes(current)){
-  const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):z
+ if([5,7,8,9,10,11,12,13,18].includes(current)){
+  const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):current===10?riverZ(x)-3:z
   if(floorAt(x,groundZ,1.43)!=null){
    e.stopImmediatePropagation()
    free.start(x,groundZ,Math.atan2(v-z,u-x),1.43,.034,current)

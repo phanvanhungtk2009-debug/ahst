@@ -1,3 +1,4 @@
+import {doorway,turnedSpindle,parapet,warehouse} from './joinery'
 import {trellis} from './trellis'
 import {tiledPitch} from './ceramics'
 import {shopLots} from './waterfront'
@@ -28,7 +29,7 @@ export function retain(entry){
   return Math.abs(s)<b*.5+Math.min(w,d)*.38&&Math.abs(t)<l*.5+Math.min(w,d)*.38
  })
 }
-export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gable,bloom}){
+export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light,gable,bloom}){
  const ebony=0x2a201b,wood=0x4f372a,ivory=0xf1e5c8,iron=0x252c26,green=0x366555
  let seed=879
  const random=()=> (seed=seed*16807%2147483647)/2147483647
@@ -90,38 +91,16 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   }
  }
  const petals=[0xc81f61,0xed4c91,0xbe1260,0xf18497]
- function tree(x,z,tall,autumn=false){
-  const bark=0x675442
-  put(x,1.84,z,.29,1.24,.27,0xdbcead,0,0,pole)
-  beam([x,2.4,z],[x+.12,tall-.98,z],.204,bark)
-  for(let i=0;i<22;i++){
-   const a=i*2.4,r=(.36+random())*(autumn?1:1.54)
-   const u=x+Math.cos(a)*r,v=z+Math.sin(a)*r,b=tall+random()*1.65-.55*r
-   beam([x+.12,tall-1.36,z],[u,b,v],.052,bark)
-   for(let branch=0;branch<7;branch++){
-    const d=a+branch*2.4,length=.48+.62*random()
-    const end=[u+length*Math.cos(d),b+.78*random()-.14,v+length*Math.sin(d)]
-    beam([u,b,v],end,.025,bark)
-    for(let k=0;k<15;k++){
-     const t=.12+.88*k/14,ang=d+(k%2?1:-1)*(.33+random()*.91)
-     const cx=u+(end[0]-u)*t+.104*Math.cos(ang),cz=v+(end[2]-v)*t+.104*Math.sin(ang)
-     const tone=autumn?pick([0xb45c22,0xb77329,0xc45432,0x949036,0x9d5d2c]):pick(t>.64?[0x678633,0x859d36,0xa3aa3f,0x597b26]:[0x254117,0x3d651b,0x4d722f,0x486728])
-     put(cx,b+(end[1]-b)*t+.26*random(),cz,.156+random()*.092,.094,.28+.16*random(),tone,random()-.59,random()-.5,leaf,Math.PI/2-ang)
-    }
-   }
-  }
- }
+ const spindle=turnedSpindle()
  function balcony(w,h,white){
   const rail=white?ivory:wood
   put(0,4.31,.79,w,.22,1.67,0x978362)
   for(const y of [4.47,5.18])put(0,y,1.53,w,.119,.23,rail)
-  for(let x=-w/2+.11;x<w/2;x+=.223){
-   put(x,4.82,1.54,.064,.672,.073,rail)
-   if(white){
-    put(x,4.76,1.54,.148,.384,.148,rail,0,0,ball)
-    for(const f of [-1,1])put(x,4.82+.25*f,1.54,.124,.059,.126,rail)
-   }
+  for(let x=-w/2+.15;x<w/2;x+=.212){
+   if(white)put(x,4.513,1.54,1,1.031,1,ivory,0,0,spindle)
+   else put(x,4.82,1.54,.064,.672,.073,rail)
   }
+  if(white)parapet({put,beam,ball,pole,glass,leaf,bloom},w,h)
   for(let j of [-1,0,1]){
    const u=j*w*.31
    shutters(u,(h+4.45)/2,1.25,h-4.75)
@@ -206,12 +185,15 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
    trellis({put,beam,leaf,bloom},w,type==='veranda'?5.26:4.49,type==='veranda'?1.83:1.29,Math.floor(x*13+Math.abs(z)*7),x%2?1:-1)
   }
   const old=type==='old',col=old?0xcfa958:pick(paint)
-  if(type==='timber'){
+  const isShop=['white','veranda','lime','awning'].includes(type)
+  if(isShop)doorway({put,beam,box,pole,ball,lamp},w,h,col,Math.round(x))
+  else if(type==='timber'){
    put(0,(h+4.11)/2,-3.55,w,h-4.11,7.1,col)
    for(const j of [-1,1])put(j*2.813,2.67,-3.55,3.374,2.94,7.1,col)
    put(0,2.68,-5.1,w,2.97,3.96,col)
   }else put(0,(h+1.21)/2,-3.55,w,h-1.21,7.1,col)
-  put(0,1.422,.03,w,.38,.18,old?0xaf9b75:0xb79a67)
+  if(isShop||type==='timber')for(const j of [-1,1])put(j*(w*.25+.51),1.422,.03,w/2-1.02,.38,.18,0xb79a67)
+  else put(0,1.422,.03,w,.38,.18,old?0xaf9b75:0xb79a67)
   put(0,1.251,.43,w,.105,.87,0x918368)
   put(0,1.338,.283,2.34,.14,.54,0xa09a87)
   const front=['veranda','white'].includes(type)?1.79:.88
@@ -219,13 +201,14 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   roof(w,1.66,3.99+front/2,front,h)
   if(type==='timber'){timber(w,h);continue}
   if(old){
+   warehouse({put,ball},w)
    put(0,4.86,.23,w,1.14,.18,0x544637)
    for(const y of [3.88,4.34])put(0,y,.157,w,.118,.38,0xa49679)
    for(let j of [-1,1])for(let n=0;n<4;n++)fret(j*(1.1+n*.88),4.12,.198,2,.146,0xb56d45)
    for(let j of [-1,1])put(j*.98,3.09,.092,.176,.176,.052,iron)
   }else{
    if(type==='white'||type==='veranda')balcony(w,h,type==='white')
-   else if(type==='terrace'){
+   else if(type==='terrace'&&h>6.2){
     put(0,4.22,.47,w,.21,1.07,wood)
     for(let j of [-1,0,1])shutters(j*w*.308,5.66,1.16,1.71)
     for(let y of [4.39,h-.24])put(0,y,.082,w,.138,.29,ivory)
@@ -244,10 +227,16 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
     }else shutters(u,2.73,1.27,1.86)
    }
   }
-  const closed=type==='old'||type==='terrace'
-  put(0,2.68,.1,1.69,2.78,.189,0x231914)
-  for(let i=-4;i<=4;i++)put(i*.161,2.63,.211,.154,2.49,.085,closed?pick([wood,ebony,0x453023]):0x18150e)
+  if(!isShop){
+   put(0,2.68,.1,1.69,2.78,.189,0x231914)
+   for(let i=-4;i<=4;i++)put(i*.161,2.63,.211,.154,2.49,.085,pick([wood,ebony,0x453023]))
+  }
   put(0,3.995,.17,1.98,.138,.41,old?0x907b61:ivory)
+  if(bank&&x===165)trellis({put,beam,leaf,bloom},w,4.38,1.08,17111,-1)
+  if(!bank&&type==='lime'){
+   put(0,4.179,.143,1.324,.281,.119,wood)
+   for(const j of [-1,1])put(j*.574,4.176,.223,.049,.251,.041,0xc28e50)
+  }
   if(type!=='old'&&type!=='lime'){
    for(let j of [-1,1])lamp(j*1.11,3.58,.64,0xd82414)
    if(type!=='white'){
@@ -269,8 +258,8 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
  }
  for(const x of [93,104,122,141,151,164]){
   frame(x,axisZ(x),-.04956)
-  tree(0,3.28,5.54)
-  if(x===93)tree(2.72,2.96,5.32)
+  tree(0,3.28,5.16+.19*(x%4),x*9871,2.46)
+  if(x===93)tree(2.72,2.96,5.48,413,2.05)
   if(x!==104){
    for(let i=0;i<10;i++){
     const point=k=>[.49*k,5.57-.644*Math.sin(Math.PI*k/10),-4.42+.894*k]
@@ -285,8 +274,8 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   beam(at(i),at(i+1),.013,iron)
  }
  frame(168.39,riverZ(168.39)-2.34,.12182)
- tree(0,0,4.78,true)
- tree(-8.25,-.35,5.11)
+ tree(0,0,4.97,312,1.74,true)
+ tree(-8.25,-.35,5.08,4672,2.34)
  for(let k=-20;k<20;k++){
   put(k,1.225,1.74,.995,.076,.65,0x9e9587)
   if(k%4===0){

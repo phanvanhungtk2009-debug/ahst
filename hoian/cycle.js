@@ -42,3 +42,28 @@ const east=circuit([section(160628022,8,13),section(35952543,5,2),section(359525
 const west=circuit([section(35952560,2),section(35952543,2,4),section(610681204,7),section(610681450),section(35952573,-1,0)])
 export const {lap,pose:ridePose}=east
 export const bicycle=west
+
+// Small cargo bicycle behind the riverfront trees. Invert arc length so
+// wheel rotation, pedals and forward travel agree through the bends.
+const bankLap=[0],bankSteps=384
+function lane(phi){
+ const dx=14.4*Math.sin(phi)
+ return [168.45-14.4*Math.cos(phi),.12242*dx-1.03*Math.cos(phi),dx]
+}
+for(let i=1;i<=bankSteps;i++){
+ const [,dz,dx]=lane(Math.PI*2*(i-.5)/bankSteps)
+ bankLap.push(bankLap[i-1]+Math.hypot(dx,dz)*Math.PI*2/bankSteps)
+}
+export const bankLength=bankLap[bankSteps]
+export function cargoBike(metres){
+ const u=((metres%bankLength)+bankLength)%bankLength
+ let lo=0,hi=bankSteps
+ while(hi-lo>1){
+  const i=(hi+lo)>>1
+  if(bankLap[i]>u)hi=i
+  else lo=i
+ }
+ const phi=(lo+(u-bankLap[lo])/(bankLap[hi]-bankLap[lo]))*Math.PI*2/bankSteps
+ const [x,dz,dx]=lane(phi)
+ return {x,offset:-4.18-1.03*Math.sin(phi),yaw:-Math.atan2(dz,dx)}
+}

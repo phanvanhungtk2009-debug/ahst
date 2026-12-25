@@ -1,3 +1,5 @@
+import {groveFinish} from './trees'
+import {districtFinish} from './roofscape'
 import {flowerSilk} from './trellis'
 import {fireClay} from './ceramics'
 import {patinaFinish,pavingFinish} from './patina'
@@ -15,6 +17,8 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
   const mat=o.material;seen.add(mat)
   mat.customProgramCacheKey=()=>mat.name
   mat.onBeforeCompile=s=>{
+   if(mat.name==='bark'||mat.name==='spray')return groveFinish(s,night,mat.name==='bark')
+   if(mat.name==='district')return districtFinish(s,night,wet)
    s.uniforms.night=night;s.uniforms.plaster={value:plaster}
    s.vertexShader='varying vec3 site,localP;\n'+s.vertexShader.replace('#include <project_vertex>',`
     #include <project_vertex>

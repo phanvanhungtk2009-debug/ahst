@@ -1,3 +1,5 @@
+import {nursery,branches,gardens} from './trees'
+import {northBackdrop} from './roofscape'
 import {blossom} from './trellis'
 import {tiledPitch} from './ceramics'
 import {lanes} from './lanes'
@@ -12,7 +14,7 @@ import {quay} from './quay'
 import * as T from 'three'
 import data from './osm.json'
 export const deck=x=>1.29+1.82*Math.max(0,1-(x/9.1)**2)
-export function town(scene){
+export function town(scene,registerTrunk){
  const houses=data.houses.filter(retain).filter(h=>String(h[0])!=="632362940")
  const bulbs=[],silk=new T.SphereGeometry(.5,16,12),glass=new T.BoxGeometry()
  const colors=[0xff4321,0xffaf2a,0xf33b60,0xff7837,0xffd25e]
@@ -26,7 +28,15 @@ export function town(scene){
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
  const foliage=blade(),shade=silkProfile(),bloom=blossom()
- const leaf=new T.OctahedronGeometry(.5),crown=new T.IcosahedronGeometry(.5,0)
+ const leaf=new T.OctahedronGeometry(.5)
+ const {spray,bark}=nursery(),plant=branches(put,{spray,bark})
+ function tree(x,z,h,seed,spread=2.7,...style){
+  if(registerTrunk){
+   const pos=new T.Vector3(x,0,z).applyMatrix4(root.matrix)
+   registerTrunk(pos.x,pos.z,spread*.14)
+  }
+  plant(x,z,h,seed,spread,...style)
+ }
  const gable=new T.BufferGeometry()
  gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
  const batches=new Map(),root=new T.Object3D(),tmp=new T.Object3D()
@@ -81,6 +91,7 @@ export function town(scene){
    for(let k=0;k<l;k+=1.55)put(k-l/2+.76,1.13,0,1.52,.23,.45,pick([0xa09884,0x968978,0xafa08c]))
   }
  }
+ northBackdrop(scene)
  streetscape(scene,{frame,put,beam,pole,lantern})
  shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers})
  for(const [x,z] of [[29,-8.25],[34,-7.85],[45,-15.8],[19,26],[23,28]]){
@@ -387,29 +398,7 @@ export function town(scene){
  const streetTrees=[[-8,17],[13,11],[18,20],[-8,3],[14,-20],[-14,21],[30,32],[39,40],[-27,20],[-55,10],[79,55],[19,-7.6],[37,-14.7],[53,-6.3],[68,-12.1],[-25,-18.2],[-45,-12],[87,-4.7],[8,15]]
  for(const [x,z] of streetTrees){
   frame(x,z)
-  const trunk=0x46382b
-  const top=[.22,4.81+rand()*1.25,-.09]
-  beam([0,1.2,0],[-.08,2.96,.09],.39,trunk)
-  beam([-.08,2.88,.09],top,.33,trunk)
-  for(let q=0;q<7;q++){
-   const a=q*2.4,u=Math.cos(a),v=Math.sin(a)
-   beam([0,1.95,0],[u*.68,1.21,v*.68],.16,trunk)
-   const fork=[u*1.37,top[1]+rand()*.7,v*1.37]
-   beam([.1,top[1]-1.32,0],fork,.154,trunk)
-   for(let j=0;j<3;j++){
-    const cx=u*(1.6+j*.52)+rand()-.5,cz=v*(1.6+j*.52)+rand()-.5,cy=top[1]+1.9-j*.54+rand()
-    beam(fork,[cx,cy,cz],.068,trunk)
-    put(cx,cy,cz,1.48,1.08,1.44,pick([0x364624,0x465926,0x37532b]),0,0,crown)
-    for(let n=0;n<54;n++){
-     const h=rand()*2-1,t=n*2.4,r=Math.sqrt(1-h*h)*(.71+rand()*.64)
-     const leafSize=.148+rand()*.153,leafTint=pick(h>0?[0x7c953c,0x849c54,0x527535,0x597831]:[0x324c21,0x456e33,0x355a2d])
-     for(let l=0;l<3;l++){
-      const a=t+l*2.095
-      put(cx+r*Math.cos(t)+.136*Math.sin(a),cy+h*.92+.116*Math.cos(a),cz+r*Math.sin(t)+.136*Math.cos(a),leafSize,.117,.35,leafTint,h*.64,a,foliage,a)
-     }
-    }
-   }
-  }
+  tree(0,0,5.31+rand()*.87,Math.abs(x*1271+Math.floor(z*327))||11,2.83)
  }
  for(let i=-3;i<=2;i++){
   frame(i*14,70+i*4,.31)
@@ -425,20 +414,9 @@ export function town(scene){
  // An Hội promenade opposite the balcony, following the mapped embankment.
  for(const [x,z] of [[57,97.53],[65,97.75],[75,100.78],[84,103.94],[94,109.03],[106,112.33],[116,115.09]]){
   frame(x,z,.341)
-  const trunk=0x69553b
   put(0,1.38,0,1.46,.36,1.39,0x907965)
   put(0,1.55,0,1.22,.085,1.22,0x453a27)
-  put(0,2.29,0,.281,1.46,.28,0xd9c99f,0,0,pole)
-  beam([0,2.85,0],[.17,4.7,0],.189,trunk)
-  for(let i=0;i<14;i++){
-   const a=i*2.4,r=1+rand(),u=r*Math.sin(a),v=r*Math.cos(a),h=4.7+rand()*1.7-r*.33
-   beam([.17,3.9,0],[u,h,v],.079,trunk)
-   put(u,h,v,1.91,1.36,1.69,pick([0x24451f,0x365029,0x3c612a]),0,0,crown)
-   for(let k=0;k<40;k++){
-    const t=k*2.4,b=k/20-1,radius=Math.sqrt(1-b*b)
-    put(u+.97*radius*Math.cos(t),h+.71*b,v+.92*radius*Math.sin(t),.27,.17,.49,pick([0x395e25,0x54782d,0x7c9035,0x396236]),k,a,foliage,t)
-   }
-  }
+  tree(0,0,5.32+rand()*.67,x*3271,2.44)
   for(let j of [-1,1]){
    lantern(j*1.18,3.49,-.87,0xff8131)
    beam([0,4.31,0],[j*1.18,3.75,-.87],.029,wood)
@@ -448,25 +426,28 @@ export function town(scene){
   }
  }
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
- oldtown({frame,put,beam,pole,ball,box,bloom,leaf:foliage,silk,glass,light,gable})
+ oldtown({tree,frame,put,beam,pole,ball,box,bloom,leaf:foliage,silk,glass,light,gable})
  studies({frame,put,beam,pole,ball,leaf:foliage,glass,lantern})
- const kit={frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}
+ const kit={tree,frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}
  waterfront(kit)
  sampan(kit)
  districts({...kit,lantern},data.axis,deck)
  lanes({...kit,festoon,lantern,flowers})
+ gardens(frame,tree)
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
   if(geo===foliage||geo.userData.tiles)material.side=T.DoubleSide
   material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
   if(geo===bloom){material.name='bracts';material.side=T.DoubleSide}
   if(geo.userData.tiles)material.name='clay'
+  if(geo===spray){material.name='spray';material.side=T.DoubleSide}
+  if(geo===bark)material.name='bark'
   const cells=new Map()
-  const grid=geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
+  const grid=geo===spray||geo===bark?48:geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/grid)+","+Math.floor(e[14]/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){
   const mesh=new T.InstancedMesh(geo,material,chunk.length)
-  if(geo===foliage||geo===bloom){
+  if(geo===foliage||geo===bloom||geo===spray){
    // Interleave clusters so that distant vines thin out evenly.
    for(let k=chunk.length-1;k>0;k--){
     const j=Math.floor(rand()*(k+1))
