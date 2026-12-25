@@ -1,3 +1,5 @@
+import {trellis} from './trellis'
+import {tiledPitch} from './ceramics'
 import {shopLots} from './waterfront'
 import {merchantDetail} from './carving'
 import {facade} from './facade'
@@ -26,7 +28,7 @@ export function retain(entry){
   return Math.abs(s)<b*.5+Math.min(w,d)*.38&&Math.abs(t)<l*.5+Math.min(w,d)*.38
  })
 }
-export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gable}){
+export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gable,bloom}){
  const ebony=0x2a201b,wood=0x4f372a,ivory=0xf1e5c8,iron=0x252c26,green=0x366555
  let seed=879
  const random=()=> (seed=seed*16807%2147483647)/2147483647
@@ -38,15 +40,12 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   for(let j of [-1,1]){
    const y=depth+h/2,z=front-d+j*d/2,len=Math.hypot(h,d)
    put(0,y,z,w,.12,len,0x4e3830,j*slope)
-   for(let k=0;k<Math.floor(w/.218);k++){
-    const x=(k+.5)*w/Math.floor(w/.218)-w/2
-    put(x,y+.075,z,.185,len,.185,pick(tile),Math.PI/2+j*slope,0,pole)
-    if(j>0){
-     for(let n=1;n<10;n++){
-      const t=n/10
-      put(x,depth+h*t+.08,front-d*t,.201,.052,.201,pick(tile),Math.PI/2+slope,0,pole)
-     }
-     put(x,depth+.063,front+.04,.184,.08,.184,0x857966,Math.PI/2,0,pole)
+   tiledPitch(put,0,y+.076,z,w,len,j*slope,()=>pick(tile))
+   if(j>0){
+    const n=Math.round(w/.277)
+    for(let k=1;k<n;k++){
+     const x=w*k/n-w/2
+     put(x,depth+.124,front+.034,.138,.077,.138,0x877c71,Math.PI/2,0,pole)
     }
    }
    for(const f of [-1,1])put(f*w*.5,y+.18,z,.17,.34,len+.15,0xa59981,j*slope)
@@ -193,15 +192,19 @@ export function oldtown({frame,put,beam,pole,ball,box,leaf,silk,glass,light,gabl
   for(let f of [-1,1])put(f*.369,3.56,.516,.17,.17,.085,0x9a6c47,0,0,ball)
   put(-2.67,2.56,.386,1.04,1.36,.14,0x893e21)
   for(let f of [-1,1])beam([-2.67,3.53,.46],[-2.67+f*.78,3.07,.46],.103,wood)
+  tiledPitch(put,0,4.492,.54,8.91,1.52,.22,()=>pick(tile))
   for(let k=0;k<72;k++){
    const x=(k-36)*.124
-   put(x,4.44,.54,.14,.14,1.52,pick(tile),.22)
+   put(x,4.39,.54,.14,.132,1.52,pick(tile),.22)
    for(let j=0;j<3;j++)put(x+random()*.08,4.41-random()*.077,1.22-random()*.4,.15,.095,.19,pick([0x6a812b,0x3a591e,0x4e6525]),k,j,leaf)
   }
  }
  for(const {x,z,a,w,h,type,bank} of rows){
   frame(x,z,a)
   facade({put,beam,pole,ball,leaf},w,h,type)
+  if([93,100,116.5,123.5,145,152,166,165,188].includes(x)&&type!=='white'&&type!=='lime'){
+   trellis({put,beam,leaf,bloom},w,type==='veranda'?5.26:4.49,type==='veranda'?1.83:1.29,Math.floor(x*13+Math.abs(z)*7),x%2?1:-1)
+  }
   const old=type==='old',col=old?0xcfa958:pick(paint)
   if(type==='timber'){
    put(0,(h+4.11)/2,-3.55,w,h-4.11,7.1,col)

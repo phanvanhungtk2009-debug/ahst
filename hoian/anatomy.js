@@ -31,12 +31,33 @@ export function headGeometry(){
  geometry.setIndex(faces);geometry.computeVertexNormals()
  return geometry
 }
-// Two-link gait. The swing ankle rises and the supporting shoe stays level.
+// A full gait covers two 48 cm steps at unit scale. The support foot
+// travels backwards at exactly the speed of the body, even on a slow frame.
+const tau=Math.PI*2
+export const gaitPhase=(metres,scale)=>tau*metres/(.96*scale)
+export const pelvis=t=>-.073+.043*Math.sin(t)**2
 export function stride(t,side){
- const phase=t+(side<0?Math.PI:0),forward=.286*Math.sin(phase)
- const swing=Math.max(0,Math.cos(phase))
- const drop=.791-.104*swing*swing
- const knee=Math.acos(Math.min(1,Math.hypot(forward,drop)/.811))
- const hip=Math.atan2(forward,drop)+knee
- return [hip,-2*knee,knee-Math.atan2(forward,drop)-.26*swing]
+ const phase=t/tau+(side<0?.5:0)
+ const u=2*(phase-Math.floor(phase))
+ const swing=Math.max(0,u-1)
+ const lift=Math.sin(Math.PI*swing)**2
+ // Hermite interpolation matches both velocity and position at heel strike.
+ const forward=.24-.48*u+.96*swing*swing*(3-2*swing)
+ const drop=.88+pelvis(t)-.0645-.09*lift
+ const a=.39,b=.407,r=Math.hypot(forward,drop)
+ const hip=Math.atan2(forward,drop)+Math.acos(Math.min(1,(r*r+a*a-b*b)/(2*r*a)))
+ const knee=-Math.acos(Math.min(1,(r*r-a*a-b*b)/(2*a*b)))
+ return [hip,knee,-hip-knee-.24*lift*Math.sin(Math.PI*1.52*swing)]
+}
+
+// Arc length of the quay loop. Its tangent rotates continuously at each end.
+const samples=[0],steps=512
+for(let n=1;n<=steps;n++){
+ const a=tau*(n-.5)/steps
+ samples[n]=samples[n-1]+Math.hypot(27*Math.sin(a),1.65*Math.cos(a))*tau/steps
+}
+export function quayWalk(t){
+ const u=t/tau,lap=Math.floor(u),index=(u-lap)*steps,i=Math.floor(index)
+ const dist=lap*samples[steps]+samples[i]+(samples[i+1]-samples[i])*(index-i)
+ return {u:49+27*Math.cos(t),v:-5.43+1.65*Math.sin(t),dir:Math.atan2(1.65*Math.cos(t),-27*Math.sin(t)),dist}
 }

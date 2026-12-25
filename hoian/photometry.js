@@ -32,7 +32,7 @@ export function photoFinish(s,maps){
   vec3 wallN=abs(normalize(cross(dFdx(site),dFdy(site))));
   float stone=float(abs(site.x-2.4)<10.&&abs(site.z+13.)<3.6&&site.y<2.58);
   float tiles=float(site.y>4.34&&wallN.y>.54&&wallN.y<.998&&diffuseColor.r>1.05*diffuseColor.b&&diffuseColor.r<.41);
-  float timber=float(diffuseColor.r<.29&&diffuseColor.r>diffuseColor.g*1.21&&stone<.5);
+  float timber=float(original.r<.29&&original.r>original.g*1.21&&stone<.5);
   vec2 uvWall=vec2(wallN.z>wallN.x?site.x:site.z,site.y);
   bool board=abs(site.x-196.)<4.4&&abs(site.z-55.5)<.41&&site.y<4.26;
   vec2 repeatUV=uvWall*.27;

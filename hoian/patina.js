@@ -20,32 +20,43 @@ export function pavingFinish(s,kind){
  s.fragmentShader=s.fragmentShader.replace('if(site.y>1.18&&site.y<1.25){','if(false){')
   .replace('// finish roughness',pavement?asphalt:stone)
 }
-export function patinaFinish(s){
- s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`
+// Project damage on the facade, independent of the size of each wall mesh.
+// Fine salt crusts sit above a slowly varying tide mark at the foot of the wall.
+export function patinaFinish(s,wet){
+ s.uniforms.rainfall=wet
+ s.fragmentShader='uniform float rainfall;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
   #include <emissivemap_fragment>
-  if(distance(site,cameraPosition)<56.){
+  float detail=1.-smoothstep(32.,62.,distance(site,cameraPosition));
+  if(detail>.0 && site.y<10.){
    vec2 face=tiles>.5?site.xz:uvWall;
-   float rough=wash(face*11.2)*.25+wash(face*3.74)*.38+wash(face*.79)*.37;
-   float waterline=1.-smoothstep(1.3,1.98,site.y+.78*(.49-rough));
-   float seam=wash(face*vec2(17.,.83)+.35*rough);
-   float damp=.47*rough+.29*seam+.24*patina;
+   vec2 warp=vec2(wash(face*2.83),wash(face*3.18+42.));
+   vec2 pos=face+.26*warp+.061*wash(face*12.1)+.039*stucco.r;
+   float field=.39*wash(pos*1.41)+.27*wash(pos*3.97)+.16*wash(pos*9.2)+.18*stucco.r;
+   float seams=wash(pos*vec2(13.1,.78));
    if(tiles>.5){
-    float groove=abs(sin(17.8*face.x+.37*rough));
-    float lichen=smoothstep(.58,.74,damp+.07*(1.-groove));
-    diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.22*groove),vec3(.072,.097,.032)*(.7+.55*patina),lichen*.73);
-   }else if(wallN.y<.32 && site.y<9.5){
+    float groove=abs(sin(17.8*face.x+.37*field));
+    float lichen=smoothstep(.62,.81,field+.07*(1.-groove));
+    diffuseColor.rgb=mix(diffuseColor.rgb*(.81+.2*groove),vec3(.072,.097,.032)*(.7+.55*patina),lichen*.64*detail);
+   }else if(wallN.y<.32 && stone<.5){
+    float height=site.y-1.24;
+    float foot=1.-smoothstep(.022,.84,height+.53*(.5-field)+.21*(.5-warp.y));
     if(timber>.5){
-     float fibre=wash((board?face.yx:face)*vec2(94.,1.63)+.52*rough);
-     diffuseColor.rgb*=.71+.39*fibre;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.166,.133,.099),.41*smoothstep(.63,.78,damp+.13*waterline));
-    }else{
-     float streak=exp(-2.23*abs(site.y-3.96))+.6*exp(-2.6*abs(site.y-6.94));
-     float scale=smoothstep(.61,.717,rough+.106*waterline+.055*seam);
-     float growth=smoothstep(.6,.77,damp+.193*waterline+.117*streak);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.285,.212)*(.59+.8*stucco.r),scale*.64);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.064,.02)*(.37+patina),growth*.71);
-     diffuseColor.rgb*=1.-.22*waterline-.23*streak*(.38+seam);
-     roughnessFactor=clamp(roughnessFactor+.16*scale-.24*waterline,.34,.98);
+     float fibre=wash((board?face.yx:face)*vec2(94.,1.63)+.52*field);
+     diffuseColor.rgb*=.84+.33*fibre;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.121,.088,.069),.35*detail*smoothstep(.56,.75,field+.11*foot));
+    }else if(original.r>.29 && original.g>.128){
+     float eaves=exp(-2.55*abs(site.y-4.24))+.82*exp(-2.98*abs(site.y-7.02));
+     float runoff=wash((face+.045*warp)*vec2(34.,1.19));
+     float drip=.38*seams+.23*runoff+.39*field;
+     float moisture=(.13+.46*foot+.34*eaves)*(.45+.92*drip);
+     float crust=smoothstep(.655,.756,field+.104*foot+.067*stucco.g);
+     float growth=smoothstep(.664,.824,field*.68+drip*.32+.19*moisture+.06*stucco.g);
+     vec3 render=vec3(.44,.395,.312)*(.59+.76*stucco.r);
+     diffuseColor.rgb=mix(diffuseColor.rgb,render,crust*detail*.81);
+     vec3 moss=mix(vec3(.038,.054,.017),vec3(.129,.154,.046),patina);
+     diffuseColor.rgb=mix(diffuseColor.rgb,moss,growth*detail*.87);
+     diffuseColor.rgb*=1.-(.26+.18*rainfall)*moisture-.13*eaves*seams;
+     roughnessFactor=clamp(roughnessFactor+.13*crust-.28*rainfall*moisture,.38,.97);
     }
    }
   }

@@ -1,10 +1,12 @@
+import {flowerSilk} from './trellis'
+import {fireClay} from './ceramics'
 import {patinaFinish,pavingFinish} from './patina'
 import {photoMaps,photoFinish} from './photometry'
 import {limewash} from './materials'
 import {leaves} from './foliage'
 import * as T from 'three'
 
-export function lighting(scene,bulbs,sky,sun,hemi,night){
+export function lighting(scene,bulbs,sky,sun,hemi,night,wet){
  const plaster=limewash()
  const photos=photoMaps()
  const seen=new Set()
@@ -31,6 +33,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
     }
    `+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
+    vec3 original=diffuseColor.rgb;
     vec2 q=abs(normalize(cross(dFdx(site),dFdy(site))).y)>.65?site.xz:vec2(site.x+site.z,site.y);
     vec3 stucco=texture2D(plaster,q*.33).rgb;
     float patina=wash(q*2.)*.55+wash(q*9.)*.33+.12*grain(floor(q*85.));
@@ -40,29 +43,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      diffuseColor.rgb=vec3(.244,.233,.209)*(.81+.36*patina);
      diffuseColor.rgb*=.8+.2*smoothstep(0.,.31,2.49-abs(streetZ));
     }
-    if(site.y>1.25&&site.y<8.9){
-     float stain=wash(q*1.7+wash(q*6.1)*.52)*.73+patina*.27;
-     float lime=smoothstep(.64,.74,stain);
-     if(diffuseColor.r>.41&&diffuseColor.g>.21){
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.37,.27),lime*.49);
-      float damp=1.-smoothstep(1.44,2.12+.8*wash(q*1.3),site.y);
-      float salt=stucco.g*(.24+.67*damp+.32*lime);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.47,.359)*(.58+.72*stucco.r),salt);
-      diffuseColor.rgb*=.91+.18*stucco.r;
-      float drip=wash(q*vec2(7.,.82))*.46+stain*.54;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.079,.034),damp*(.22+.68*smoothstep(.35,.68,drip)));
-      diffuseColor.rgb*=.66+.39*smoothstep(.22,.56,drip);
-     }else if(diffuseColor.r>diffuseColor.g*1.37){
-      float fibre=sin(111.*site.y+8.*wash(q*vec2(1.2,5.)));
-      if(abs(site.x-196.13)>4.56||site.y>4.22||abs(site.z-55.55)>.43)fibre=wash(q*vec2(68.,3.))*1.6-.8;
-      diffuseColor.rgb*=.93+.115*fibre+.22*stain;
-     }
+    if(${mat.name==="surface"?"true":"false"}&&site.y>1.25&&site.y<8.9){
+     if(original.r>.39&&original.g>.16)diffuseColor.rgb*=.96+.12*stucco.r;
      if(site.x>88.&&site.x<196.&&site.z<100.&&site.y>1.3){
       float shade=exp(-3.*abs(site.y-4.2))*.21+exp(-1.6*abs(site.y-6.84))*.25;
       diffuseColor.rgb*=1.-shade;
-     }
-     if(site.y>4.2&&!(site.x>97.&&site.x<112.&&site.z>52.&&site.z<68.&&site.y<7.1)&&abs(normalize(cross(dFdx(site),dFdy(site))).y)>.57){
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.091,.025),smoothstep(.55,.72,stain)*.68);
      }
     }
     if(site.y<2.13)diffuseColor.rgb*=mix(vec3(.48,.49,.42),vec3(1.),smoothstep(.96,1.99,site.y+.83*patina));
@@ -98,8 +83,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      float rib=.82+.18*cos(atan(localP.x,localP.z)*14.);
      totalEmissiveRadiance+=rib*(.14+night*2.25)*(diffuseColor.rgb+vec3(.22,.076,.004))*(1.-2.7*localP.y*localP.y);
     `:mat.name==='glass'?`
+     diffuseColor.rgb*=.22;
+     float pane=.8-.53*smoothstep(.18,.49,abs(localP.x))-.11*smoothstep(.29,.49,abs(localP.y));
+     float curtain=.43+.53*wash(vec2(site.x+site.z,site.y*.21)*11.);
      if(site.y<.33&&abs(site.x)<6.)totalEmissiveRadiance+=night*diffuseColor.rgb*2.18;
-     else totalEmissiveRadiance+=vec3(1.,.39,.091)*(.035+night*(.33+.38*wash(floor(site.xz))))*(.92+.6*localP.y);
+     else totalEmissiveRadiance+=vec3(1.,.39,.091)*(.018+night*(.42+.57*wash(floor(site.xz))))*(.92+.6*localP.y)*pane*curtain;
     `:`
      if(site.x>281.&&site.x<372.&&site.z>86.&&site.z<118.){
       float bx=dot(site.xz-vec2(280.14,108.99),vec2(.9964,.08469));
@@ -173,8 +161,10 @@ export function lighting(scene,bulbs,sky,sun,hemi,night){
      totalEmissiveRadiance+=night*diffuseColor.rgb*vec3(1.,.51,.18)*(.013+.32*lamps+bridge*(.11+.29*lamps));
     `}
    `)
+   if(mat.name==='clay')fireClay(s,wet)
    if(mat.name==="foliage")leaves(s)
-   if(mat.name==="surface"){photoFinish(s,photos);patinaFinish(s)}
+   if(mat.name==="bracts")flowerSilk(s)
+   if(mat.name==="surface"){photoFinish(s,photos);patinaFinish(s,wet)}
    if(mat.name.startsWith('street-'))pavingFinish(s,mat.name.slice(7))
   }
  })

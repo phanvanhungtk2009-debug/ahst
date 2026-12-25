@@ -1,7 +1,7 @@
 import {merchants,marketPaths} from './lanes'
 import {tailoring} from './fabric'
 import {bank as quayAxis,along as waterfrontAt} from './waterfront'
-import {headGeometry,stride} from './anatomy'
+import {headGeometry,stride,pelvis,gaitPhase,quayWalk} from './anatomy'
 import {market,at} from './sites'
 import {axisZ,riverZ} from './oldtown'
 import {lap,ridePose,bicycle} from './cycle'
@@ -40,9 +40,13 @@ export function life(scene,wakes,traffic={}){
  }
  function person(a,i,seated=false,row=false,cycling=false,guide=false,selling=false){
   // Torso, shoulders and head turn independently of the walking cycle.
-  const root=a
-  const torso=link(root,0,0,0,t=>seated||row?0:.021*Math.sin(t))
-  torso.yaw=t=>seated||row?0:.094*Math.cos(t)
+  const walking=a.walker
+  const root=link(a,0,0,0,()=>0)
+  if(walking)root.offset=pelvis
+  else if(!row&&!seated)root.offset=()=>-.019
+  const torso=link(root,0,0,0,t=>seated||row?0:walking?-.026+.005*Math.sin(2*t):.006*Math.sin(t))
+  torso.yaw=t=>seated||row?0:walking?-.077*Math.cos(t-.17):.032*Math.cos(t)
+  if(walking)torso.roll=t=>.018*Math.sin(t)
   a=torso
   const tan=skin[(i+1)%3],shirt=guide?0x9a1740:cycling?0x2373b9:row?0x2664a8:shirts[i%7],hip=seated?.4:.88,pants=guide?0xfff8df:i%2?ink:0x344859
   const dress=!seated&&!row&&i%4===1
@@ -168,16 +172,17 @@ export function life(scene,wakes,traffic={}){
     piece(wrist,ball,tan,0,-.36,0,.105,.129,.09)
     continue
    }
-   const leg=link(root,0,hip,j*.1,t=>guide?.02*j:seated?1.49:stride(t,j)[0])
+   const leg=link(root,0,hip,j*.1,t=>seated?1.49:walking?stride(t,j)[0]:.045*j+.016)
    piece(leg,trousers,pants,0,0,0,1,1,.94)
-   const shin=link(leg,0,-.39,0,t=>guide?-.03:seated?-1.55:stride(t,j)[1])
+   const shin=link(leg,0,-.39,0,t=>seated?-1.55:walking?stride(t,j)[1]:-.032)
    piece(shin,trousers,pants,0,0,0,.805,.94,.842)
-   const ankle=link(shin,0,-.407,0,t=>guide||seated?0:stride(t,j)[2])
+   const ankle=link(shin,0,-.407,0,t=>walking?stride(t,j)[2]:seated?0:.016-.045*j)
    piece(ankle,ball,0x281b17,.047,-.002,0,.254,.125,.135)
-   const arm=link(a,0,hip+.55,j*.205,t=>selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:-j*.37*Math.sin(t))
+   const arm=link(a,0,hip+.55,j*.205,t=>selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
    piece(arm,sleeve,shirt,0,0,0,1,1,.94)
+   if(walking)arm.roll=t=>-j*(.105+.02*Math.cos(2*t))
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
-   const wrist=link(arm,0,-.27,0,t=>selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:.24)
+   const wrist=link(arm,0,-.27,0,t=>selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
    piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
    if(dress)piece(wrist,rod,0xe7ae61,0,-.25,0,.096,.016,.092)
    if(!seated&&!row){
@@ -202,9 +207,8 @@ export function life(scene,wakes,traffic={}){
  const sellers=merchants.map((_,i)=>{const a=actor();person(a,i%15,false,false,false,false,true);return a})
  const walkers=[]
  for(let i=0;i<76;i++){
-  const a=actor();person(a,i)
+  const a=actor();a.walker=true;person(a,i)
   if(traffic.eye)piece(a,shadow,0x23150e,0,.022,0,.91,1,.631)
-  a.walker=true
   walkers.push(a)
  }
  const vendors=[]
@@ -305,6 +309,7 @@ export function life(scene,wakes,traffic={}){
   const mesh=new T.InstancedMesh(g,occlusion,items.length)
   mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   items.forEach((p,i)=>mesh.setColorAt(i,new T.Color(p.c)))
+  if(g===coat)g.setAttribute('swing',new T.InstancedBufferAttribute(new Float32Array(items.length),1).setUsage(T.DynamicDrawUsage))
   scene.add(mesh);shapes.get(g.id+':'+lit).mesh=mesh
  }
  function update(a,t){
@@ -319,6 +324,7 @@ export function life(scene,wakes,traffic={}){
   a.hidden=traffic.cull&&(distance>112||
     (a.walker&&distance<1.69&&Math.abs(traffic.eye.y-y)<2.52))
   if(a.hidden)return
+  if(a.walker)a.swing=Math.cos(t-.23)
   step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
  }
  return t=>{
@@ -351,32 +357,36 @@ export function life(scene,wakes,traffic={}){
    place(a,x,1.22,z,-heading,1,d)
   })
   walkers.forEach((a,i)=>{
-   const side=i%2?1:-1,quay=i>=22,phase=i*2.13+t*(i>=30?4.87:quay?4.43:5.54)
+   const side=i%2?1:-1,quay=i>=22
+   function walk(x,y,z,yaw,size,dist){
+    place(a,x,y,z,yaw,size,i*2.13+gaitPhase(dist,size))
+   }
    if(i>=56){
     const path=i<66?0:i<72?1:2
     const site=marketPaths[path],len=[43,60,35][path]
     const u=4+((i-56)*5.21+side*t*.82+len*1000)%len
     const [px,pz]=at(site,u,side*(1.12+.48*Math.sin(i*1.8)))
-    place(a,px,1.23,pz,(side<0?Math.PI:0)-site[2],.9+(i%4)*.025,phase)
+    walk(px,1.23,pz,(side<0?Math.PI:0)-site[2],.9+(i%4)*.025,.82*t)
     return
    }
    if(i>=51){
-    const u=49+27*Math.cos(t*.031+i*1.3),v=-5.43+1.39*side+.31*Math.sin(i*12.4)
+    const {u,v,dir,dist}=quayWalk(t*.031+i*1.3)
     const [px,pz]=waterfrontAt(u,v)
-    const direction=Math.sin(t*.031+i*1.3)>0?Math.PI:0
-    place(a,px,1.244,pz,direction-quayAxis[2],.94,phase);return
+    walk(px,1.244,pz,-dir-quayAxis[2],.94,dist);return
    }
    if(i>=42){
     const px=91+(i*8.12+side*t*.92+77000)%77
     const pz=axisZ(px)+side*(1.43+.24*(i%3))
-    place(a,px,1.23,pz,side<0?Math.PI+.05:.05,.94,phase);return
+    walk(px,1.23,pz,side<0?Math.PI+.05:.05,.94,.92*t*Math.hypot(1,.0496));return
    }
-   if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;place(a,106+u*.915-3.41,1.23,64+u*.402+7.75+side*.26,(side<0?Math.PI:0)-.414,.94,phase);return}
+   if(i>=30){const u=(i*3.71+side*t*.94+44000)%44-22;walk(106+u*.915-3.41,1.23,64+u*.402+7.75+side*.26,(side<0?Math.PI:0)-.414,.94,.94*t*Math.hypot(.915,.402));return}
    const x=quay?((i*3.73+side*t*.83+30000)%30)+10:((i*4.545+side*t*1.05+100000)%100)-17
    const z=quay?(x< -10?30+.28*(x+15):x<9?26:30.62+.52*(x-8.69))-1.6+side*.47:
     -12.27+(x-11.56)*(x<11.56?.077:.056)+side*(.7+.13*(i%3))
    const ground=quay?1.22:deck((x-2.465)*1.003)
-   place(a,x,ground+.032*Math.abs(Math.sin(phase)),z,(side<0?Math.PI:0)-(quay?.37:.06),.91+.024*(i%5),phase)
+   const slope=quay?.52:x<11.56?.077:.056
+   const dist=quay?.83*t*Math.hypot(1,.52):1.05*t*Math.hypot(1,.056)
+   walk(x,ground,z,(side<0?Math.PI:0)-Math.atan(slope),.91+.024*(i%5),dist)
   })
   hawkers.forEach(({a,x},i)=>place(a,106+x*Math.cos(.414)-5.39*Math.sin(.414),1.22,64+x*Math.sin(.414)+5.39*Math.cos(.414),-1.985,.92,.09*Math.sin(t+i)))
   vendors.forEach((a,i)=>place(a,14.36+i*6,1.23,27.78+i*3,-2.05,.93,.21*Math.sin(t+i)))
@@ -387,12 +397,15 @@ export function life(scene,wakes,traffic={}){
    place(a,x,.028*Math.sin(t*1.9+i),z,yaw,1,t*2+i,.027*Math.sin(t+i))
   })
   for(const {items,mesh} of shapes.values()){
+   const swing=mesh.geometry.attributes.swing
    let visible=0
    for(const {a,m,c} of items){
     if((a.root||a).hidden)continue
+    if(swing)swing.setX(visible,a.root?.swing??0)
     if(traffic.cull)mesh.setColorAt(visible,tint.setHex(c))
     mesh.setMatrixAt(visible++,world.multiplyMatrices(a.m,m))
    }
+   if(swing)swing.needsUpdate=true
    mesh.count=visible
    if(traffic.cull&&mesh.instanceColor)mesh.instanceColor.needsUpdate=true
    mesh.instanceMatrix.needsUpdate=true

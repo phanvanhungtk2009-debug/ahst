@@ -7,7 +7,8 @@ import {at,tanky,market,hall} from './sites'
 import frames from './frames.json'
 import {door} from './house'
 import {mapUI,places} from './map'
-import {freeWalk} from './free'
+import {freeWalk,floorAt} from './free'
+import {axisZ} from './oldtown'
 import {life} from './life'
 import {experience} from './experience'
 import {journey} from './journey'
@@ -21,7 +22,7 @@ document.body.prepend(r.domElement)
 const orbit=new OrbitControls(camera,r.domElement)
 orbit.maxPolarAngle=1.54;orbit.minDistance=3;orbit.maxDistance=185
 scene.background=new T.Color(0xffedc9);scene.fog=new T.FogExp2(0xffedce,.004)
-const night={value:1}
+const wet={value:1},night={value:1}
 const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({uniforms:{night},side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',fragmentShader:`uniform float night;varying vec3 p;
 ${sunset}
 void main(){
@@ -55,7 +56,8 @@ function detailLevel(){
   // Smallest parts are last. At street level, skip detail behind distant blocks.
   const high=eye.y>32
   mesh.visible=high||range<235||mesh.userData.skyline
-  if(mesh.material.name==='foliage'){
+  if(mesh.geometry.userData.tiles&&range>68){mesh.visible=false;continue}
+  if(mesh.material.name==='foliage'||mesh.material.name==='bracts'){
    const fraction=1-T.MathUtils.smoothstep(range,17,85)*.86
    mesh.count=Math.ceil(max*fraction)
    if(!high&&range>105)mesh.visible=false
@@ -77,7 +79,7 @@ roomLight.position.set(roomX,3.81,roomZ)
 const loftLight=new T.PointLight(0xffd99b,19,8,1.6)
 loftLight.position.set(roomX,6.92,roomZ)
 scene.add(roomLight,loftLight)
-const twilight=lighting(scene,bulbs,sky,sun,hemi,night)
+const twilight=lighting(scene,bulbs,sky,sun,hemi,night,wet)
 const sign=document.createElement('canvas')
 sign.width=512;sign.height=96
 const ink=sign.getContext('2d')
@@ -154,7 +156,15 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
  mirror.call(this,renderer,world,eye,...rest)
  lastLight=night.value;lastView.copy(eye.matrixWorld);lastProjection.copy(eye.projectionMatrix)
 }
-const updatePaving=paving(scene,river,night)
+const updatePaving=paving(scene,river,night,wet)
+const rain=document.getElementById('wet')
+function weather(enabled){
+ wet.value=enabled?1:0
+ rain.checked=enabled
+ lastLight=-1
+}
+rain.onchange=()=>weather(rain.checked)
+weather(true)
 const views=[
  ['Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13],
  ['Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61],
@@ -221,6 +231,7 @@ views.push(...frames)
 const bankView=views.length-1
 const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
 const postcards=new Map([
+ ['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
  ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
 const [firstView,firstLight]=postcards.get(location.hash)??[bankView,1]
@@ -288,6 +299,16 @@ free=freeWalk(camera,orbit,r.domElement,trip,go)
 const freeButton=document.getElementById('free')
 freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
+ // Step into a street photograph facing the same direction. From the
+ // rooftop overlook, descend to the centre of Trần Phú below the camera.
+ if([5,7,8,9,11,12,13].includes(current)){
+  const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):z
+  if(floorAt(x,groundZ,1.43)!=null){
+   e.stopImmediatePropagation()
+   free.start(x,groundZ,Math.atan2(v-z,u-x),1.43,.034,current)
+   return
+  }
+ }
  const site=places.find(([name])=>name===(current===bankView?'Bạch Đằng':views[current][0]))
  if(site&&current!==0){
   e.stopImmediatePropagation()
@@ -341,13 +362,14 @@ addEventListener('hashchange',()=>{
  const visit=postcards.get(location.hash)
  if(!visit||document.querySelector('dialog[open]'))return
  guided.close()
+ if(location.hash==='#sau-mua')weather(true)
  go(visit[0])
  document.querySelectorAll('aside button')[visit[1]].click()
 })
 r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}if(!orbit.enabled&&camera.position.x<900){
   const x=camera.position.x
   lightRegion(x<201?101:x>435?531:320)
- }updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera);r.render(scene,camera)})
+ }updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return

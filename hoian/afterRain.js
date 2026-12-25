@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {market,at} from './sites'
-import {bank,along} from './waterfront'
+import {bank} from './waterfront'
 
 const noise=`
  float hash21(vec2 p){
@@ -42,74 +42,110 @@ export const sunset=`
  }
 `
 
-// A separate planar reflection for damp stone, at the height of the quay.
-// Never render two mirrors into one another. Reuse the pavement pass at rest.
-export function paving(scene,river,night){
+// A single flat reflector covers the actual triangulated streets, rather
+// than extending wet rectangles through buildings or over the river.
+function pavement(scene){
+ const xy=[],uv=[],finish=[]
+ function point(x,z,u,v,k){
+  xy.push(x,-z,0);uv.push(u,v);finish.push(k)
+ }
+ const materials={'street-asphalt':0,'street-gutter':1,'street-plates':2,'street-concrete':3,'street-pavers':4}
+ for(const o of scene.children){
+  const k=materials[o.material?.name]
+  if(k===undefined)continue
+  const a=o.geometry.attributes.position
+  for(let i=0;i<a.count;i++)point(a.getX(i),a.getZ(i),a.getX(i),a.getZ(i),k)
+ }
+ function quay(site,cx,cz,w,d){
+  for(const [i,j] of [[-1,1],[1,1],[1,-1],[1,-1],[-1,-1],[-1,1]]){
+   const u=i*w*.5,v=j*d*.5
+   point(...at(site,cx+u,cz+v),u,v,5)
+  }
+ }
+ quay(bank,44,-3.34,87.7,6.28)
+ quay(market,0,4.48,19.15,10.86)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(xy,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setAttribute('finish',new T.Float32BufferAttribute(finish,1))
+ return geo
+}
+export function paving(scene,river,night,wet){
  const shader={
   uniforms:{color:{value:null},textureMatrix:{value:null},tDiffuse:{value:null}},
   vertexShader:`
+   attribute float finish;
    uniform mat4 textureMatrix;
    varying vec4 mirrorCoord;
    varying vec2 p;
+   varying float kind;
    void main(){
-    p=position.xy*vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
+    p=uv;kind=finish;
     mirrorCoord=textureMatrix*vec4(position,1.);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
    varying vec4 mirrorCoord;
    varying vec2 p;
+   varying float kind;
    uniform sampler2D tDiffuse;
-   uniform float night, asphalt;
+   uniform float night,elapsed;
    ${noise}
+   // A residual drop from the eaves spreads out into a damped ripple.
+   vec2 drops(vec2 x){
+    vec2 cell=floor(x),f=fract(x)-.5;
+    float seed=hash21(cell);
+    vec2 q=f+.137*sin(seed*vec2(72.,151.));
+    float t=mod(elapsed+9.13*seed,3.26);
+    float d=length(q)-.36*t;
+    return q*sin(159.*d)*exp(-28.*abs(d))*(1.-smoothstep(.35,.96,t));
+   }
    void main(){
-    vec2 tiles=p*vec2(1.12,1.87);
-    tiles.x+=.5*mod(floor(tiles.y),2.);
-    float block=mix(hash21(floor(tiles)),.46,asphalt);
+    vec2 tiles=p*(kind>4.5?vec2(1.12,1.87):kind>3.5?vec2(2.36,4.85):vec2(.524,.66));
+    if(kind>3.5)tiles.x+=.5*mod(floor(tiles.y),2.);
+    float paving=float(kind>3.5||abs(kind-2.)<.4);
+    float block=mix(.49,hash21(floor(tiles)),paving);
     vec2 edge=.5-abs(fract(tiles)-.5);
     float dist=min(edge.x,edge.y*.63);
-    float aa=min(.025,max(.002,fwidth(dist)));
-    float grit=hazeNoise(p*34.)*.63+hazeNoise(p*94.)*.37;
-    float wet=hazeNoise(p*.51)*.48+.33*hazeNoise(p*1.31)+.19*grit;
-    float bevel=mix(smoothstep(.001,.024+aa,dist+grit*.012),1.,asphalt);
-    float puddle=smoothstep(.27,.63,wet);
-    float relief=grit*.013+block*.012+bevel*.042;
+    float aa=min(.022,max(.002,fwidth(dist)));
+    float grit=hazeNoise(p*37.)*.62+hazeNoise(p*113.)*.38;
+    float bevel=mix(1.,smoothstep(.001,.017+aa,dist+grit*.01),paving);
+    float wetness=hazeNoise(p*vec2(.5,.74))*.51+.28*hazeNoise(p*1.86)+.15*hazeNoise(p*5.65)+.06*grit;
+    float puddle=smoothstep(.46,.605,wetness);
+    float relief=grit*.021+block*.012+bevel*.042;
     vec2 delta=vec2(dFdx(relief),dFdy(relief));
     vec2 coord=mirrorCoord.xy/mirrorCoord.w;
-    vec2 uv=coord+delta*vec2(.133,.54)+.009*(block-.5)+.005*(grit-.5);
-    vec2 fuzz=vec2(.001,.005)*(.7+grit+.51*(1.-puddle));
-    vec3 ref=texture2D(tDiffuse,uv).rgb*.3;
+    float depth=max(1.,mirrorCoord.w);
+    vec2 rings=drops(p*.87)*puddle*(1.-smoothstep(4.,18.,depth));
+    vec2 uv=coord+delta*vec2(.087,.61)*(1.15-.85*puddle)+.006*(block-.5)+.089*rings;
+    vec2 fuzz=vec2(.0015,.012)*(.34+.56*grit)*(1.24-.96*puddle);
+    vec3 ref=texture2D(tDiffuse,uv).rgb*.31;
     for(int i=1;i<=3;i++){
-      vec2 offset=fuzz*float(i);
-      ref+=(texture2D(tDiffuse,uv+offset).rgb+texture2D(tDiffuse,uv-offset).rgb)*.1166667;
+     vec2 shift=fuzz*float(i);
+     ref+=(texture2D(tDiffuse,uv+shift).rgb+texture2D(tDiffuse,uv-shift).rgb)*.115;
     }
-    float grazing=1.-clamp(abs(cameraPosition.y-1.225)/max(1.,mirrorCoord.w),.0,1.);
-    float fresnel=.105+.56*pow(grazing,3.);
-    vec3 stone=mix(vec3(.256,.219,.171),vec3(.022,.023,.04),min(1.,night*1.84));
-    stone*=.46+block*.39+.41*grit;
-    stone*=mix(1.,.62+.13*grit,asphalt);
-    fresnel*=mix(1.,.54+.37*puddle,asphalt);
-    float seam=mix(.39,1.,bevel);
-    vec3 lit=mix(stone,ref,fresnel*(.42+.57*puddle)*(.38+.62*bevel));
-    lit+=vec3(1.,.59,.265)*max(0.,-delta.y)*.54;
-    lit*=mix(.56,1.,1.-smoothstep(3.9,6.,p.y));
-    gl_FragColor=vec4(lit*seam,1.);
+    float grazing=1.-clamp(abs(cameraPosition.y-1.225)/depth,.0,1.);
+    float fresnel=.14+.53*pow(grazing,3.);
+    vec3 base=mix(vec3(.163,.144,.121),vec3(.014,.016,.03),min(1.,night*1.77));
+    if(kind<.5)base*=vec3(.55,.62,.69);
+    base*=.52+block*.35+.39*grit;
+    float film=clamp(fresnel*(.38+.87*puddle)*(.43+.57*bevel),.04,.91);
+    vec3 col=mix(base,ref,film);
+    col+=min(vec3(.35),max(vec3(0.),ref-.54))*.41;
+    col*=mix(.47,1.,bevel);
+    gl_FragColor=vec4(col,clamp(.57+.32*puddle+.14*night+.12*paving,0.,.99));
     #include <colorspace_fragment>
    }`
  }
  const mobile=innerWidth<700
- const floor=new Reflector(new T.PlaneGeometry(87.7,11.3),{shader,textureWidth:mobile?400:768,textureHeight:mobile?512:492,multisample:0})
+ const floor=new Reflector(pavement(scene),{shader,textureWidth:mobile?432:840,textureHeight:mobile?560:508,multisample:0})
  floor.material.uniforms.night=night
- floor.material.uniforms.asphalt={value:0}
- // Only one of the distant quarters can be seen at street level. Move
- // the same target between them instead of allocating four extra mirrors.
- const areas=[
-  [...along(44,-3.53),bank[2],87.7,6.81,87,82],
-  [49,-10.164,.05594,62,4.58,33,9],
-  [129.38,-10.78,-.04956,80,4.58,46,10],
-  [...at(market,0,5.51),market[2],18.99,12.35,17,18]
- ]
- let active=-1
+ floor.material.uniforms.elapsed={value:0}
+ floor.material.transparent=true
+ floor.material.depthWrite=false
+ floor.renderOrder=-1
+ floor.position.set(0,1.225,0)
+ floor.rotation.x=-Math.PI/2
  scene.add(floor)
  const mirror=floor.onBeforeRender,water=river.onBeforeRender
  const lastView=new T.Matrix4(),projection=new T.Matrix4()
@@ -117,7 +153,7 @@ export function paving(scene,river,night){
  floor.onBeforeRender=function(renderer,world,eye,...args){
   if(eye===river.camera)return
   const t=performance.now()
-  if(preset===night.value&&lastView.equals(eye.matrixWorld)&&projection.equals(eye.projectionMatrix)&&t-when<650)return
+  if(preset===night.value&&lastView.equals(eye.matrixWorld)&&projection.equals(eye.projectionMatrix)&&t-when<115)return
   when=t;preset=night.value;lastView.copy(eye.matrixWorld);projection.copy(eye.projectionMatrix)
   const show=river.visible
   river.visible=false
@@ -128,17 +164,10 @@ export function paving(scene,river,night){
   floor.visible=false
   try{water.call(this,renderer,world,eye,...args)}finally{floor.visible=show}
  }
- return eye=>{
-  const i=areas.findIndex(([x,z,a,w,d,xr,zr])=>Math.abs(eye.position.x-x)<xr&&Math.abs(eye.position.z-z)<zr)
-  // Streets inside the block are fully occluded from the water below.
-  river.visible=!(i>=1&&eye.position.y<6.4)
-  floor.visible=i>=0
-  if(!floor.visible||active===i)return
-  const [x,z,a,w,d]=areas[i]
-  floor.position.set(x,1.224,z)
-  floor.rotation.set(-Math.PI/2,-a,0,'YXZ')
-  floor.scale.set(w/87.7,d/11.3,1)
-  floor.material.uniforms.asphalt.value=i===1||i===2?1:0
-  active=i;when=-Infinity
+ return (eye,t)=>{
+  const {x,y,z}=eye.position
+  river.visible=!(x>16&&x<620&&z<-.31&&y<6.4)
+  floor.material.uniforms.elapsed.value=t*.001
+  floor.visible=wet.value>0&&y>1.227&&y<60&&x<900
  }
 }

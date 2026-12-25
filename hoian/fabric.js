@@ -5,14 +5,15 @@ export function tailoring(mat,kind,time,night){
   s.uniforms.clothTime=time
   s.uniforms.dusk=night
   const hem=kind==='coat'
-  s.vertexShader='varying vec3 tailoringP;uniform float clothTime;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  s.vertexShader=(hem?'attribute float swing;':'')+'varying vec3 tailoringP;uniform float clothTime;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    tailoringP=position;
    ${hem?`
     float drop=1.-smoothstep(-.44,.09,position.y);
     float ripple=sin(41.*position.z+position.y*5.+clothTime*3.2+instanceMatrix[3].x);
-    transformed.x+=drop*(.021*ripple-.056+.046*sin(clothTime*3.+instanceMatrix[3].z));
-    transformed.y+=drop*(.017*ripple+.029*abs(position.z)*3.);
+    float sweep=swing*clamp(position.z*6.,-1.,1.);
+    transformed.x+=drop*(.024*ripple-.023+.11*sweep+.016*sin(clothTime*3.+instanceMatrix[3].z));
+    transformed.y+=drop*(.031*abs(sweep)+.017*ripple+.029*abs(position.z)*3.);
    `:''}
   `)
   s.fragmentShader='varying vec3 tailoringP;uniform float dusk;\n'+s.fragmentShader

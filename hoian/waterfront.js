@@ -1,3 +1,4 @@
+import {tiledPitch} from './ceramics'
 // Local x follows the straight section of the north bank in the OSM water polygon.
 // The houses' proportions and finishes are a study of the riverfront at dusk.
 import * as T from 'three'
@@ -14,7 +15,7 @@ export const frontage=[
  [58.72,9.24,5.68,false,11.43],[75.1,6.71,6.95,true,11.23],[81.81,6.1,5.1,false,11.22]
 ].map(([u,w,h,b,d])=>[u,w,h,b,d+2.8])
 export const shopLots=frontage.map(([start,w,,,d])=>[...along(start+w/2,-d-4.55),w,9.1,bank[2]])
-export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,box,shade}){
+export function waterfront({frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}){
  frame(...bank)
  const dark=0x31211c,wood=0x613620,edge=0x856247,plaster=0xd6b98f
  let seed=49517
@@ -30,20 +31,16 @@ export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,b
   put(u,y-.607*k,z,.049,.184*k,.049,0xa12f24,0,0,pole)
   put(u,y-.53*k,z,.058,.042,.058,0xf29447,0,0,pole)
  }
- function roof(x,w,y,z,run,rise,both,detail){
+ function roof(x,w,y,z,run,rise,both){
   const len=Math.hypot(run,rise),a=Math.atan2(rise,run)
   for(const j of both?[-1,1]:[1]){
    const mid=z-run+j*run/2
    put(x,y+rise/2,mid,w,.17,len,dark,a*j)
-   const count=Math.round(w/.223)
-   for(let l=0;l<count;l++){
-    const u=x-w/2+(l+.5)*w/count
-    put(u,y+.11+rise/2,mid,.182,len,.182,choose(clay),Math.PI/2+j*a,0,pole)
-    if(j===1){
-     put(u,y+.11,z,.171,.064,.171,0xab9581,Math.PI/2,0,pole)
-     if(detail)for(let t=.22;t<len;t+=.49)
-      put(u,y+.117+t*Math.sin(a),z-t*Math.cos(a),.191,.036,.191,choose(clay),Math.PI/2+a,0,pole)
-    }
+   tiledPitch(put,x,y+.099+rise/2,mid,w,len,a*j,()=>choose(clay))
+   const count=Math.round(w/.277)
+   if(j===1)for(let l=1;l<count;l++){
+    const u=x-w/2+l*w/count
+    put(u,y+.135,z+.03,.14,.064,.14,0xab9581,Math.PI/2,0,pole)
    }
    for(const f of [-1,1])put(x+f*(w/2-.075),y+.14+rise/2,mid,.18,.29,len+.06,0x948478,j*a)
   }
@@ -65,12 +62,12 @@ export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,b
    for(let k of [-1,1])put(p+k*.26,y,z+.232,.059,h+.14,.076,wood)
   }
  }
- const vine=bougainvillea({put,beam,foliage},rand)
+ const vine=bougainvillea({put,beam,foliage,bloom},rand)
  for(const [n,[start,w,h,balcony,d]] of frontage.entries()){
   const x=start+w*.5,z=-d,paint=[0xe9a337,0xf4ad30,0xe6a03d,0xec9524,0xffbe47,0xcf8633][n%6]
   put(x,(h+1.2)/2,z-4.55,w-.015,h-1.2,9.1,paint)
   for(const j of [-1,1])put(x+j*(w*.5-.009),h-.021,z-4.55,.02,2.51,9.09,paint,0,0,gable)
-  roof(x,w,h,z+.98,5.53,2.57,true,n<3)
+  roof(x,w,h,z+.98,5.53,2.57,true)
   put(x,1.395,z+.09,w,.37,.23,0x756449)
   put(x,1.288,z+.41,w,.13,.86,0x987e66)
   put(x,1.38,z+.58,2.34,.117,1.02,0xb3967e)
@@ -109,7 +106,7 @@ export function waterfront({frame,put,beam,light,foliage,glass,pole,ball,gable,b
     put(u,5.29,z+1.87,.157,.42,.157,0xf7e5cd,0,0,ball)
     put(u,5.04,z+1.87,.157,.12,.157,plaster)
    }
-   roof(x,w,h-.38,z+2.53,2.02,.64,false,n<4)
+   roof(x,w,h-.38,z+2.53,2.02,.64,false)
    vine(x+w*.28,5.89,z+2.17,n===1?1.43:.87)
    if(n===1){
     vine(x+w*.043,5.73,z+2.03,.86)
@@ -204,7 +201,7 @@ export function sampan({frame,put,beam,light,pole,shade}){
  put(x+3.47,1.43,-.19,.233,.059,.233,dark,0,0,pole)
 }
 
-export function bougainvillea({put,beam,foliage},rand){
+export function bougainvillea({put,beam,foliage,bloom},rand){
  const choose=a=>a[Math.floor(rand()*a.length)]
  // Branches follow the weight of clusters of papery bracts.
  return function vine(x,y,z,size){
@@ -218,8 +215,10 @@ export function bougainvillea({put,beam,foliage},rand){
     for(let q=0;q<9;q++){
      const f=q*2.4+b,rx=u+.29*Math.sin(f),ry=v+.35*rand()-.17,rz=w+.25*Math.cos(f)
      put(rx,ry,rz,.16,.134,.268,choose([0x254d21,0x567522,0x3e5926,0x769136]),rand()*3,f,foliage,f)
-     if(q%2===0&&rand()>.17)for(let m=0;m<3;m++)
-      put(rx+.04*Math.sin(m*2.09),ry+.041*Math.cos(m*2.09),rz+.139,.122,.117,.158,choose([0xf80c8d,0xfd3ea1,0xff88c0,0xc41063,0xee25a1]),1.15+rand(),m*2.09,foliage,f)
+     if(q%2===0&&rand()>.22){
+      const h=.121+.102*rand()
+      put(rx,ry,rz+.121,h,h,h,choose([0xd40763,0xfe4d92,0xff99b4,0xc3105d,0xf32382]),rand()-.59,f,bloom,Math.cos(f))
+     }
     }
    }
   }

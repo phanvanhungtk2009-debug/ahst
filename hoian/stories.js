@@ -80,5 +80,8 @@ export const stories=[
  'ăn gì ở Hội An|đặc sản|nên ăn gì|cao lầu là gì|món gì nổi tiếng|món ăn|cơm gà|ẩm thực|đặc sản Hội An|chợ có gì ăn|bánh vạc'],
  ['Bến Bạch Đằng',17,null,
   'Đây là góc phố Bạch Đằng ven sông Hoài, được dựng theo phối cảnh hoàng hôn. Bạn có thể chọn Dạo bến để đi sát dãy nhà vàng, Ngồi thuyền để nhìn lên ban công hoặc So ảnh mẫu để đối chiếu với ảnh Firefly.',
-  'Bạch Đằng|Bến Bạch Đằng ở đâu|đường Bạch Đằng|so ảnh mẫu|ảnh Firefly|ngắm hoàng hôn ở đâu|cách dạo bến|dạo bến|bến thuyền mới|xem ảnh mẫu|hoàng hôn trên sông Hoài|dạo bờ sông']
+  'Bạch Đằng|Bến Bạch Đằng ở đâu|đường Bạch Đằng|so ảnh mẫu|ảnh Firefly|ngắm hoàng hôn ở đâu|cách dạo bến|dạo bến|bến thuyền mới|xem ảnh mẫu|hoàng hôn trên sông Hoài|dạo bờ sông'],
+ ['Phố sau mưa',13,null,
+  'Chọn Hoàng hôn hoặc Đêm rồi nhấn biểu tượng giọt nước bên cạnh nút Đêm. Khi giọt nước có nền xanh, mặt đường ướt sẽ phản chiếu đèn lồng. Nhấn lần nữa để xem phố lúc đường khô.',
+  'sau mưa|phố sau mưa|bật sau mưa|tắt sau mưa|biểu tượng giọt nước|tại sao đường ướt|mặt đường khô|bóng đèn lồng trên đường|xem phản chiếu|hiệu ứng sau mưa']
 ]

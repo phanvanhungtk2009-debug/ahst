@@ -1,3 +1,5 @@
+import {blossom} from './trellis'
+import {tiledPitch} from './ceramics'
 import {lanes} from './lanes'
 import {streetscape,shopHouses} from './streets'
 import {districts,areca} from './districts'
@@ -23,7 +25,7 @@ export function town(scene){
  const wood=0x602e20,red=0x99392a,black=0x372321,mortar=0xd3ba96,gold=0xe7ad4a
  const tile=[0x59483e,0x785341,0x67473a,0x895943,0x564940]
  const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,7),pole=new T.CylinderGeometry(.5,.5,1,10)
- const foliage=blade(),shade=silkProfile()
+ const foliage=blade(),shade=silkProfile(),bloom=blossom()
  const leaf=new T.OctahedronGeometry(.5),crown=new T.IcosahedronGeometry(.5,0)
  const gable=new T.BufferGeometry()
  gable.setAttribute("position",new T.Float32BufferAttribute([0,0,-.5,0,1,0,0,0,.5,0,0,.5,0,1,0,0,0,-.5],3));gable.computeVertexNormals()
@@ -155,7 +157,7 @@ export function town(scene){
   put(0,2.96,0,7.54,3.54,.24,wall)
   put(0,2.67,.155,3.96,2.89,.09,0x291f1c)
   put(0,4.46,.66,7.8,.21,1.84,wood,.42)
-  for(let q=-24;q<=24;q++)put(q*.16,4.61,.66,.132,.155,1.93,tile[(q+25)%5],.42,0,box)
+  tiledPitch(put,0,4.59,.66,7.8,1.93,.42,()=>pick(tile))
   for(const j of [-1,1]){
    put(j*2.84,2.88,.18,1.07,1.73,.1,0x203c38)
    for(let k=0;k<9;k++)put(j*2.84,2.14+k*.18,.27,1,.068,.08,0x42605a,.43)
@@ -446,23 +448,25 @@ export function town(scene){
   }
  }
  quay({frame,put,beam,lantern,flowers,leaf,pole,ball,glass,silk,box,light})
- oldtown({frame,put,beam,pole,ball,box,leaf:foliage,silk,glass,light,gable})
+ oldtown({frame,put,beam,pole,ball,box,bloom,leaf:foliage,silk,glass,light,gable})
  studies({frame,put,beam,pole,ball,leaf:foliage,glass,lantern})
- const kit={frame,put,beam,light,foliage,glass,pole,ball,gable,box,shade}
+ const kit={frame,put,beam,light,foliage,bloom,glass,pole,ball,gable,box,shade}
  waterfront(kit)
  sampan(kit)
  districts({...kit,lantern},data.axis,deck)
  lanes({...kit,festoon,lantern,flowers})
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
-  if(geo===foliage)material.side=T.DoubleSide
+  if(geo===foliage||geo.userData.tiles)material.side=T.DoubleSide
   material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
+  if(geo===bloom){material.name='bracts';material.side=T.DoubleSide}
+  if(geo.userData.tiles)material.name='clay'
   const cells=new Map()
-  const grid=geo===foliage?20:geo===box||geo===pole?37:62
+  const grid=geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/grid)+","+Math.floor(e[14]/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
   for(const chunk of cells.values()){
   const mesh=new T.InstancedMesh(geo,material,chunk.length)
-  if(geo===foliage){
+  if(geo===foliage||geo===bloom){
    // Interleave clusters so that distant vines thin out evenly.
    for(let k=chunk.length-1;k>0;k--){
     const j=Math.floor(rand()*(k+1))
