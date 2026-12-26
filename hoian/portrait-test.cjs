@@ -17,7 +17,7 @@ const p=new T.Vector3(),q=new T.Vector3()
 root.position.set(-4.57,1.23,106)
 root.rotation.y=3.03
 for(let i=0;i<32;i++){
- const state={dress:[i%5,i%2,i%2,i%2],lamp:[i%2,i%4,i%2,i%2],yaw:i/16-1,hatOn:i%2===0,pose:i%3,carry:i%4>0}
+ const state={dress:[i%6,i%2,i%2,i%2],lamp:[i%2,i%4,i%2,i%2],yaw:i/16-1,hatOn:i%2===0,pose:i%3,carry:i%4>0}
  pose(i*.19,state,i%2)
  root.updateMatrixWorld(true)
  for(const b of rig)assert(b.matrixWorld.elements.every(Number.isFinite))

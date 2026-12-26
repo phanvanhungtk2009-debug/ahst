@@ -7,7 +7,8 @@ import {lanes} from './lanes'
 import {streetscape,shopHouses} from './streets'
 import {districts,areca} from './districts'
 import {waterfront,silkProfile,sampan} from './waterfront'
-import {bridgeDetail} from './carving'
+import {embankment} from './canal'
+import {laiVien} from './laiVien'
 import {studies} from './heritage'
 import {blade} from './foliage'
 import {oldtown,retain} from './oldtown'
@@ -194,42 +195,11 @@ export function town(scene,registerTrunk){
   for(let j of [-1,1])put(0,3.53,j*4.1,.1,4.67,.1,black)
   festoon([0,5.84,-4.1],[0,5.84,4.1],8,.89)
  }
- // Seven bays and the attached northern shrine
+ // The covered crossing and the attached northern shrine
  const [[x,z],[u,v]]=data.axis
  frame((x+u)/2,(z+v)/2,Math.atan2(v-z,u-x))
  const H=deck
- const bays=[-9.1,-7,-4.9,-1.65,1.65,4.9,7,9.1]
- for(const x of bays){
-  let y=H(x)
-  for(let j of [-1,1]){
-   for(let row=0;row<9;row++){
-    put(x,(row+.5)*y/9,j*1.96,.73-.014*row,y/9-.012,.87-.018*row,[0x756d55,0x89806b,0x706a58][row%3])
-   }
-   put(x,y-.53,j*1.96,.95,.23,1.02,0x887e65)
-   put(x,y-.34,j*1.96,1.28,.19,1.09,0xa29780)
-   put(x,y+1.48,j*1.86,.31,3.22,.31,red,0,0,pole)
-   put(x,y+.12,j*1.86,.41,.3,.41,mortar)
-   for(let q=0;q<3;q++)put(x,y+2.32+q*.19,j*1.86,.52+q*.29,.16,.49+q*.25,q===1?red:wood)
-   beam([x,y+2,j*1.86],[x,y+2.77,j*2.73],.14,wood)
-  }
-  put(x,y-.24,0,.4,.32,5.41,wood)
-  put(x,y+2.83,0,.26,.24,5.86,black)
- }
- for(let k=1;k<bays.length;k++){
-  let a=bays[k-1],b=bays[k],m=(a+b)/2,l=b-a,y=H(m)
-  for(let x=a;x<b-.01;x+=.18)put(x+.09,H(x)-.1,0,.18,.2,4.93,pick([wood,0x814932,0x76432e]))
-  for(let j of [-1,1]){
-   for(let h of [-.19,.18,.92,2.69])beam([a,H(a)+h,j*2.04],[b,H(b)+h,j*2.04],h<0?.29:.14,h<0?black:wood)
-   for(let x=a+.2;x<b;x+=.22)put(x,H(x)+.53,j*2.04,.087,.83,.09,wood)
-   for(let h of [-.4,-.22,-.07])beam([a,H(a)+h,j*2.36],[b,H(b)+h,j*2.36],.18,h===-.22?0x776c56:0xa69578)
-   if(Math.abs(m)>5){
-    put(m,2.51,j*2.32,l,4.05,.51,0xc95426)
-    for(let n=0;n<19;n++)put(m,.65+n*.21,j*2.35,l,.013,.018,0xb3532d)
-    put(m,.68,j*2.14,l,1.36,1.04,0x97816b)
-    put(m,4.58,j*2.32,l,.38,.61,0x6a4230)
-   }
-  }
- }
+ laiVien({put,beam,ball,pole,H,lantern})
  put(0,2.83,-6.76,8.43,.43,7.18,0x927d67)
  for(let x of [-3.71,-1.68,1.68,3.71])for(let z of [-9.89,-6.72,-3.59]){
   put(x,1.28,z,.57,2.7,.66,0x766a56)
@@ -259,99 +229,6 @@ export function town(scene,registerTrunk){
   }
  }
  roof(0,-6.85,5.12,9.6,4.3)
- for(let j of [-1,1])roof(j*7.26,0,4.76,5.04,3.06)
- roof(0,0,5.77,10.55,3.16)
- // Ridge ornaments, timber brackets and carved transoms
- for(let j of [-1,1]){
-  for(let f of [-1,1]){
-   for(let n=0;n<12;n++){
-    const t=n/11,px=j*(4.29+1.31*t),py=7.9+.71*t*t
-    put(px,py,f*.16,.19,.21,.2,n%3?0xbcb194:0x767e70,0,0,ball)
-   }
-   for(let x of [1.65,4.9]){
-    let y=H(x)
-    for(let k of [-1,1]){
-     beam([j*x,y+1.82,f*2.07],[j*x+k*.89,y+2.61,f*2.07],.113,wood)
-     put(j*x+k*.33,y+2.38,f*2.09,.24,.24,.14,gold,0,.785)
-    }
-    put(j*x,y+.91,f*2.04,.21,.1,.23,gold)
-   }
-   // Glazed ceramic scrolls and a central sun disc
-   if(j===1){
-    put(0,8.24,.17*f,.69,.69,.15,0xc4d5c9,0,0,ball)
-    put(0,8.24,.24*f,.43,.43,.076,0xc56b39,0,0,ball)
-    for(let n=-4;n<=4;n++){
-     let a=n*.33
-     beam([.37*Math.sin(a),8.24+.37*Math.cos(a),.15*f],[.55*Math.sin(a),8.24+.55*Math.cos(a),.15*f],.069,0xaae0e1)
-    }
-   }
-   for(let q=0;q<6;q++){
-    const x=.51+q*.77,h=7.94+.1*Math.cos(q*2.4)
-    const curve=t=>[j*(x+t*.77),h+.13*Math.sin(6.28*t)+.09*t,f*.17]
-    for(let n=0;n<8;n++)beam(curve(n/8),curve((n+1)/8),.091,0x99b6ba)
-    put(j*x,7.75,f*.206,.76,.145,.08,0xc36638)
-    if(q===0||q>2){
-     const curl=t=>[j*(x+.19+.19*Math.cos(5.9*t)),h+.32+.19*Math.sin(5.9*t),f*.18]
-     for(let n=0;n<10;n++)beam(curl(n/10),curl((n+1)/10),.068,0xbcd4d1)
-     beam(curl(.25),[j*(x+.5),h+.67,f*.18],.079,0x94b4bc)
-    }
-   }
-   for(let q=0;q<28;q++){
-    const x=j*(q+.5)*.182
-    put(x,5.69+.69*(Math.abs(x)/5.28)**8,f*3.13,.132,.135,.29,0xc1a678,.2*f,0,pole)
-   }
-  }
-  for(let x of [-4.34,-1.83,1.83,4.34])lantern(x,H(x)+2.17,j*2.4,0xffdd96)
-  for(let n=0;n<17;n++){
-   let x=(n-8)*.56
-   put(x,H(x)+.51,j*2.13,.24,.24,.045,wood,0,.785)
-   put(x,H(x)+.51,j*2.17,.11,.11,.045,gold,0,.785)
-  }
-  put(0,5.48,j*2.16,2.74,.59,.11,black)
-  for(let h of [5.25,5.71])put(0,h,j*2.23,2.62,.035,.03,gold)
-  for(let x of [-1.27,1.27])put(x,5.48,j*2.23,.034,.48,.03,gold)
- }
- // Blue ceramic tile ends, pierced ridge bands and tapered masonry.
- for(const f of [-1,1]){
-  for(let i=-28;i<=28;i++){
-   const x=i*.18,y=5.77+.69*(Math.abs(x)/5.275)**8
-   put(x,y,f*3.19,.151,.096,.151,0xe4dec4,Math.PI/2,0,pole)
-   put(x,y,f*3.249,.094,.026,.094,0x264d88,Math.PI/2,0,pole)
-  }
-  for(let n=-19;n<=19;n++){
-   const x=n*.247
-   put(x,7.764,f*.238,.164,.164,.041,0xf8d39a,0,.785)
-   put(x,7.764,f*.265,.091,.091,.03,0x7b4026,0,.785)
-   put(x,H(x)+.98,f*2.04,.101,.148,.1,wood,0,.785)
-  }
-  for(let k=-6;k<=6;k++){
-   put(k*.186,2.916,f*2.477,.134,.134,.044,gold,0,.785)
-   put(k*.186,2.916,f*2.509,.082,.082,.025,black,0,.785)
-  }
-  for(const j of [-1,1]){
-   const m=j*3.275
-   for(let k=0;k<21;k++){
-    const a=(k+.5)*Math.PI/21,x=m+1.26*Math.cos(a),y=H(x)-.56-.81*(1-Math.sin(a))
-    put(x,y,f*1.94,.218,.33,1.034,[0x84765c,0xa39774,0x827864][k%3],0,a-Math.PI/2)
-    const h=H(x)-.38-y
-    put(x,y+h/2,f*1.94,.2,h,.992,0x857b63)
-   }
-   for(const base of [1.65,4.9]){
-    const x=j*base
-    for(let k=0;k<14;k++){
-     const h=(H(x)-.38)/14,w=1.09-.017*k
-     for(let q=0;q<2;q++)put(x+(q-.5)*w*.5,(k+.5)*h,f*1.96,w*.49,h-.009,1.08-.013*k,[0x816f50,0x897c5e,0x827455,0x998764][(k+q)%4])
-    }
-   }
-   for(const x of [1.64,4.71,7.6]){
-    const y=x>6?6.91:7.99
-    const arc=t=>[j*(x+.43*Math.cos(t*5.31)*t),y+.4+.43*Math.sin(t*5.31)*t,f*.29]
-    for(let k=0;k<18;k++)beam(arc(k/18),arc((k+1)/18),.09,0xb3c4be)
-    for(let k=-1;k<=1;k++)beam([j*x,y+.13,f*.27],[j*(x+.23*k),y+.83-.18*Math.abs(k),f*.29],.064,0x8dadae)
-   }
-  }
- }
- bridgeDetail({put,beam,ball,pole,H})
  // Stone seats and paired guardian figures at the portals
  for(let j of [-1,1])for(let f of [-1,1]){
   const x=j*8.53,z=f*1.49,c=0x897860
@@ -364,9 +241,11 @@ export function town(scene,registerTrunk){
   }
   put(x+j*.23,2.74,z,j>0?.28:.14,.14,.21,c,0,0,ball)
  }
+ embankment({frame,put,beam,lantern,pole,ball,foliage,bloom,light,glass})
  // Areca palms and masonry lining beside the canal
- for(let side of [-1,1])for(let k=0;k<4;k++){
-  frame(2+side*6.94-.066*k*4,-6+k*4)
+ for(let side of [-1,1])for(let k=0;k<3;k++){
+  if(side>0&&k>0)continue
+  frame(2+side*7.25-.066*k*6,-7.91+k*7.92)
   areca({put,beam,pole,foliage},side,k)
  }
  // River quays follow the two OSM shorelines

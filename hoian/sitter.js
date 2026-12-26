@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {headGeometry} from './anatomy'
 import {hairCap,shoe} from './portraits'
-import {complexion} from './likeness'
+import {brocade,festivalFace,portraitFinish} from './festival'
 import {shops} from './shops'
 
 const V=(...a)=>new T.Vector3(...a)
 const tau=2*Math.PI,step=T.MathUtils.smoothstep
 // Bind pose faces +Z. Joint centres and garment measurements are in metres.
-export function sitter(){
+export function sitter(style='braid'){
+ const male=style==='crop'
  const root=new T.Group(),rig=[],limbs=[],tail=[],skinParts=[]
  function group(parent,x=0,y=0,z=0){
   const o=new T.Group()
@@ -22,52 +23,37 @@ export function sitter(){
  const spine=bone(pelvis,'Spine',0,.229,0)
  const chest=bone(spine,'Chest',0,.196,0)
  const neck=bone(chest,'Neck',0,.152,0)
- const head=bone(neck,'Head',0,.099,0)
+ const head=bone(neck,'Head',0,.132,0)
  const wash={value:0},lit={value:1},small={value:0}
  const mat=(color,roughness=.51)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide})
- const skin=mat(0xd99874,.62),hair=mat(0x27181b),gold=mat(0xe6b55b,.31)
+ const skin=mat(male?0xcf8a61:0xedaa83,.551),hair=mat(male?0x281918:0x35201e,.457),gold=mat(0xe6b55b,.31)
  gold.metalness=.4;gold.emissive.setHex(0x583515)
- const pearl=mat(0xffe8ce,.35),shoeMat=mat(0x69212c),straw=mat(0xeac488)
- const silk=mat(0xac1634,.39),thread=mat(0xeddabb),face=skin.clone()
- const expression={value:new T.Vector4(1,.8,0,1)}
+ const pearl=mat(0xffe8ce,.35),shoeMat=mat(male?0x39271d:0x75321c),straw=mat(0xeac488)
+ const silk=mat(0xac1634,.39),thread=mat(male?0x352b2a:0xffead6),face=skin.clone()
+ const expression={value:new T.Vector4(1,.8,0,male?0:1)}
  for(const [i,m] of [skin,hair,gold,pearl,shoeMat,straw,silk,thread,face].entries()){
   m.customProgramCacheKey=()=> 'sitter'+i
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{expression,nightPortrait:wash,tiny:small,lit})
    s.vertexShader='varying vec3 localPoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalPoint=position;')
    let motif=''
-   if(m===face)motif='vec3 p=localPoint;\n'+complexion
+   if(m===face)motif='vec3 p=localPoint;\n'+festivalFace
    if(m===hair)motif='float phi=atan(localPoint.x,localPoint.z);diffuseColor.rgb*=.78+.23*cos(121.*phi+localPoint.y*16.)+.16*sin(57.*phi+localPoint.y*29.);'
    if(m===straw)motif='float r=length(localPoint.xz);diffuseColor.rgb*=.93+.095*sin(872.*r)-.31*smoothstep(.72,.998,sin(r*280.))-.15*smoothstep(.93,1.,sin(atan(localPoint.z,localPoint.x)*38.));'
-   if(m===silk)motif=[
-    'vec3 p=localPoint; float u=p.x, v=p.y;',
-    'float w=sin(233.*u+11.*sin(v*34.))*sin(754.*v);',
-    'diffuseColor.rgb*=.92+.053*w+.08*sin(68.*u+1.7*sin(14.*v));',
-    'float a=.128*sin(3.86*v+.51)+.031*sin(v*7.);',
-    'float f=abs(u-a); float stem=1.-smoothstep(.0004,.0027+fwidth(u),f);',
-    'float n=floor(10.*v+.5), y=n*.1;',
-    'vec2 p0=vec2(u-.128*sin(3.86*y+.51)-.031*sin(7.*y)-.026*cos(23.*n),v-y);',
-    'float r=length(p0), k=atan(p0.y,p0.x)+2.4*n;',
-    'float rr=.025-.008*tiny+.004*sin(n*9.)+.008*cos(k*5.);',
-    'float flower=1.-smoothstep(rr-.002,rr+.0015,r);',
-    'float leaf=1.-smoothstep(.007,.011,length(vec2(p0.x*.39,p0.y-.032+p0.x*.42)));',
-    'float zone=smoothstep(.08,.107,abs(p.z))*step(.193,v)*step(v,1.39);',
-    'vec3 petal=mix(vec3(.963,.319,.195),vec3(1.,.85,.48),smoothstep(.002,.032,r));',
-    'petal+=.13*cos(15.*k);',
-    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.46,.11),zone*max(stem,.73*leaf));',
-    'diffuseColor.rgb=mix(diffuseColor.rgb,petal,flower*zone);',
-    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.82,.23),zone*(1.-smoothstep(.002,.006,r)));'
-   ].join('\n')
+   if(m===silk)motif=brocade
    s.fragmentShader='varying vec3 localPoint;uniform vec4 expression;uniform float nightPortrait,tiny,lit;\n'+s.fragmentShader
     .replace('#include <color_fragment>','#include <color_fragment>\n'+motif)
     .replace('#include <emissivemap_fragment>',[
      '#include <emissivemap_fragment>',
+     m===face?'diffuseColor.rgb*=1.18;totalEmissiveRadiance+=diffuseColor.rgb*vec3(.197,.141,.138);':'',
+     m===silk?'totalEmissiveRadiance+=diffuseColor.rgb*.061+vec3(.134,.082,.039)*pow(1.-abs(dot(normal,normalize(vViewPosition))),1.53);':'',
      'float soft=clamp(dot(normal,normalize(vec3(-.47,.62,.84))),0.,1.);',
      'float glow=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);',
      'totalEmissiveRadiance+=diffuseColor.rgb*(.092+.16*soft+nightPortrait*(.14+.42*soft))*vec3(1.,.81,.69);',
-     'totalEmissiveRadiance+=vec3(.21,.112,.052)*glow*(.32+nightPortrait);',
-     'totalEmissiveRadiance+=diffuseColor.rgb*lit*vec3(.23,.073,.012)*max(0.,normal.x);'
+     'totalEmissiveRadiance+=vec3(.21,.112,.052)*glow*(.22+.44*nightPortrait);',
+     'totalEmissiveRadiance+=diffuseColor.rgb*lit*vec3(.214,.109,.033)*max(0.,normal.x);'
     ].join('\n'))
+   portraitFinish(s,i)
   }
  }
  function put(o,g,m,x=0,y=0,z=0){
@@ -119,7 +105,7 @@ export function sitter(){
  }
  const panels=[[.157,.226,.168],[.173,.23,.17],[.264,.227,.162],[.415,.215,.156],[.63,.198,.144],[.769,.176,.138],[.849,.171,.134],[.91,.164,.127],[1.018,.131,.095],[1.065,.124,.091],[1.146,.142,.103],[1.215,.159,.128],[1.262,.164,.133],[1.299,.166,.119],[1.351,.192,.096],[1.38,.19,.085],[1.402,.136,.068],[1.427,.063,.055],[1.474,.056,.05]]
  for(const short of [0,1]){
-  const g=fabric(panels,0,64,(y,a)=>{
+  const g=fabric(panels.map(([y,w,d])=>[y,male&&y<1.4?Math.max(w,.169):w,d]),0,64,(y,a)=>{
    const slack=1-step(y,.31,.887)
    const fold=(.0022+.011*slack)*Math.sin(a*11+y*2.75)+.0031*Math.sin(7*a-6*y)
    const lift=.021*slack*Math.abs(Math.sin(a))**6
@@ -136,18 +122,54 @@ export function sitter(){
  cyl(neck,skin,0,.055,.001,.052,.114,.048)
  const model=group(head,0,-.003,0)
  model.rotation.y=-Math.PI/2
- model.scale.set(.916,.913,.867)
+ model.scale.set(1.074,1.094,male?1.054:1.119)
  const scalp=group(model,.003,-.812,0)
- put(scalp,headGeometry(),face,.014)
- put(scalp,hairCap(-1),hair)
+ const skull=headGeometry()
+ const cheeks=skull.attributes.position
+ for(let i=0;i<cheeks.count;i++){
+  const x=cheeks.getX(i),y=cheeks.getY(i),z=cheeks.getZ(i)
+  const cheek=Math.exp(-(((y-.778)/.048)**2))
+  const d=(Math.abs(z)-.038)/.029
+  const sockets=Math.exp(-d*d-((y-.817)/.019)**2)*step(x,.031,.073)
+  cheeks.setXYZ(i,x-.004*sockets,y+.005*cheekd(y),z*(1+cheek*.051))
+ }
+ function cheekd(y){return 1-step(y,.695,.744)}
+ skull.computeVertexNormals()
+ put(scalp,skull,face,.014).name='Festival face'
+ const hairline=hairCap(male?1:-1)
+ const fringe=hairline.attributes.position
+ for(let i=0;i<fringe.count;i++){
+  const x=fringe.getX(i),y=fringe.getY(i),z=fringe.getZ(i)
+  const part=Math.abs(z+(male?.048:.017))
+  const front=step(x,.018,.097)
+  fringe.setXYZ(i,x*(1-.076*front),y+front*(.017+.011*Math.cos(37*part))*(1-step(y,.855,.991)),z*1.016)
+ }
+ hairline.computeVertexNormals()
+ put(scalp,hairline,hair)
+ // Combed locks meet at a curved part instead of a straight fringe.
+ for(const side of [-1,1])for(let i=0;i<13;i++){
+  const f=i/12,offset=male?-.045:-.026
+  const sweep=male&&side>0?.021:0
+  tube(scalp,hair,[[.121-.072*f,.891+.069*f,offset],[.119-.056*f,.893+.063*f+sweep,offset+.036*side],
+    [.089-.056*f,.862+.068*f+sweep,.077*side],[.03-.051*f,.823+.066*f,.104*side],[-.073,.797+.047*f,.082*side]],.0125,28)
+ }
+ if(style==='loose'){
+  for(let i=0;i<19;i++){
+   const a=(i-9)/9
+   tube(scalp,hair,[[-.07,.861,.074*a],[-.105,.746,.114*a],[-.138,.57,.147*a],[-.174,.33+.048*Math.cos(i),.157*a]],.022,17)
+  }
+ }
+ if(!male){
  oval(scalp,hair,-.114,.786,0,.09,.102,.113)
  oval(scalp,hair,-.182,.764,0,.088,.095,.083)
  for(let i=0;i<17;i++){
   const q=(i-8)/8
   tube(scalp,hair,[[.069,.912,.062*q],[.009,.977-.028*q*q,.057*q],[-.102,.889,.057*q],[-.154,.811,.044*q]],.0029,16)
  }
+ }
  for(const j of [-1,1]){
   oval(scalp,skin,.002,.801,.098*j,.02,.037,.014)
+  if(male)continue
   oval(scalp,gold,.013,.777,.112*j,.006)
   oval(scalp,pearl,.014,.758,.113*j,.009,.014,.009)
   tube(scalp,hair,[[.013,.91,.075*j],[.054,.858,.093*j],[.046,.805,.094*j],[.062,.762,.084*j]],.003)
@@ -158,9 +180,29 @@ export function sitter(){
  put(hat,new T.ConeGeometry(.334,.218,72),straw)
  for(let j=0;j<13;j++)ring(hat,j%4?straw:gold,0,-.109+.016*j,0,.332-.02455*j,.0026)
  for(const j of [-1,1])tube(hat,silk,[[.018,-.108,.183*j],[.014,-.201,.117*j],[.041,-.304,.077*j],[.06,-.343,0]],.007)
- const pin=group(scalp,-.083,.827,-.103)
+ const pin=group(scalp,.079,.87,.089)
+ pin.rotation.y=1.02;pin.scale.setScalar(.76)
+ pin.visible=!male
  for(let i=0;i<6;i++)oval(pin,pearl,.017*Math.sin(i*1.047),.017*Math.cos(i*1.047),0,.012)
  oval(pin,gold,0,0,-.007,.012)
+ if(style==='braid'){
+  // The braid falls across the right shoulder, anchored to the upper body.
+  for(let j=0;j<3;j++){
+   const strand=[[-.014,.301,-.124],[.089,.246,-.081],[.149,.175,.021],[.142,.139,.105]]
+   for(let i=0;i<=56;i++){
+    const t=i/56,a=t*24+j*tau/3
+    strand.push([.125-.04*t+.017*Math.sin(a),.127-.344*t,.136+.014*Math.sin(4.12*t)+.012*Math.cos(a)])
+   }
+   tube(chest,hair,strand,.0155,92)
+  }
+  ring(chest,gold,.087,-.216,.125,.0245,.004)
+  oval(chest,hair,.084,-.245,.121,.023,.045,.019)
+  for(let k=0;k<3;k++){
+   const t=.15+k*.274
+   for(let j=0;j<5;j++)oval(chest,pearl,.138-.041*t+.009*Math.sin(j*1.257),.12-.344*t+.009*Math.cos(j*1.257),.182,.005,.006,.004)
+   oval(chest,gold,.138-.041*t,.12-.344*t,.185,.004)
+  }
+ }
  const down=V(0,-1,0),sleeves=[]
  for(const j of [-1,1]){
   const hip=bone(pelvis,'Hip '+j,.086*j,.01,0)
@@ -178,8 +220,8 @@ export function sitter(){
   const wrist=bone(elbow,'Wrist '+j,0,-.256,0)
   const hand=bone(wrist,'Palm '+j,0,0,0)
   limbs.push({j,shoulder,elbow,wrist,hip,knee,ankle,hand})
-  const arm=[[.793,.029],[.814,.036],[.875,.041],[.957,.048],[1.012,.047],[1.041,.044],[1.058,.048],[1.079,.047],[1.114,.046],[1.217,.055],[1.301,.063],[1.345,.065],[1.377,.053],[1.396,.021],[1.4,.002]]
-  const weights=y=>y<.942?[wrist,elbow,step(y,.81,.921)]:[elbow,shoulder,step(y,1.007,1.117)]
+  const arm=[[.803,.042],[.818,.043],[.867,.045],[.957,.051],[1.012,.049],[1.041,.046],[1.058,.049],[1.079,.048],[1.095,.05],[1.109,.05],[1.129,.048],[1.151,.055],[1.217,.057],[1.301,.062],[1.335,.061],[1.36,.054],[1.378,.041],[1.389,.024],[1.394,.002]]
+  const weights=y=>y<.942?[wrist,elbow,step(y,.789,.839)]:[elbow,shoulder,step(y,1.029,1.131)]
   for(let n=0;n<2;n++){
    const g=fabric(arm.slice(n?3:0).map(([y,r])=>[y,r,r*1.04]),.177*j,32,(y,a)=>[.0033*Math.sin(a*5+y*13)+.002*Math.sin(162*y+3*Math.cos(a*2)),0,0])
    sleeves.push([skinMesh(g,silk,weights),n])
@@ -191,20 +233,35 @@ export function sitter(){
    const x=j*(.023-.0154*n)
    const tip=-.121+.005*Math.abs(n-1)
    const finger=bone(hand,'Finger '+j+' '+n,x,-.081,.015)
-   const line=j===1?[[0,.008,0],[0,tip+.082,.012],[0,tip+.078,.034],[0,-.022,.039]]:
+   const line=j===1||style==='braid'?[[0,.008,0],[0,tip+.082,.012],[0,tip+.078,.034],[0,-.022,.039]]:
     [[0,.008,0],[0,-.032,0],[.002,-.057,.006],[.004,tip+.041,.012]]
    tube(finger,skin,line,.0078,10)
    oval(finger,skin,...line.at(-1),.0079)
   }
-  tube(hand,skin,[[-.027*j,-.029,.013],[-.042*j,-.05,.029],[-.025*j,-.075,.051],[-.005*j,-.079,.052]],.011)
+  tube(hand,skin,[[-.027*j,-.029,.013],[-.039*j,-.05,.029],[-.025*j,-.075,.051],[-.01*j,-.079,.04]],.011)
  }
  const skeleton=new T.Skeleton(rig)
  root.updateMatrixWorld(true);skeleton.calculateInverses()
  for(const m of skinParts)m.bind(skeleton)
  // A handle parented to the grasp, with gravity resolved in the root frame.
- const lantern=group(limbs[1].hand,0,-.087,.042)
+ const palmHat=group(chest,.012,-.466,.254)
+ palmHat.visible=style==='loose'
+ palmHat.rotation.x=1.4
+ put(palmHat,new T.ConeGeometry(.251,.147,56),straw)
+ ring(palmHat,gold,0,-.073,0,.249,.004)
+ const pivot=group(limbs[1].hand,0,-.087,.042)
+ const lantern=group(pivot)
  const paper=mat(0xdf2211,.42),cord=mat(0x981834)
- tube(lantern,gold,[[-.023,-.189,0],[-.078,-.066,0],[-.055,-.012,0],[0,0,0],[.055,-.012,0],[.078,-.066,0],[.023,-.189,0]],.004)
+ paper.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   float cosView=abs(dot(normal,normalize(vViewPosition)));
+   totalEmissiveRadiance*=.19+1.13*pow(cosView,3.);
+   totalEmissiveRadiance+=vec3(.72,.44,.171)*pow(cosView,5.);
+   diffuseColor.rgb*=.36;
+  `)
+ }
+ tube(lantern,gold,[[-.023,-.189,0],[-.078,-.066,0],[-.061,-.004,0],[0,0,0],[.061,-.004,0],[.078,-.066,0],[.023,-.189,0]],.004)
  for(const y of [-.184,-.512]){
   cyl(lantern,hair,0,y,0,.043,.021)
   for(const s of [-1,1])ring(lantern,gold,0,y+s*.009,0,.044,.003)
@@ -220,7 +277,7 @@ export function sitter(){
   put(body,new T.LatheGeometry(outline,64),paper)
   for(let i=0;i<16;i++){
    const a=tau*i/16
-   tube(body,gold,outline.map(v=>[Math.sin(a)*v.x,v.y,Math.cos(a)*v.x]),.0019,22)
+   tube(body,shoeMat,outline.map(v=>[Math.sin(a)*v.x,v.y,Math.cos(a)*v.x]),.00225,22)
   }
   // Gold-thread plum blossoms, wrapped to the fitted silk.
   for(let k=0;k<6;k++){
@@ -247,7 +304,7 @@ export function sitter(){
  }),0,.012,.013)
  shadow.rotation.x=-Math.PI/2
  const warm=new T.Color(),rotation=new T.Quaternion(),arm=new T.Quaternion()
- const colors=[...shops[1].variants,['Đỏ son',0xb31435]]
+ const colors=[...shops[1].variants,['Đỏ son',0xb31435],['Hồng đào',0xe79488]]
  const bulbs=shops[0].variants
  function pose(t,state,dusk){
   const {dress,lamp,hatOn,pose:mode,yaw}=state
@@ -263,7 +320,7 @@ export function sitter(){
   cord.color.setHex(lamp[2]?0xf5ab38:0xb6191a)
   cord.emissive.copy(cord.color).multiplyScalar(.26)
   globes.forEach((g,i)=>g.visible=i===lamp[0])
-  silk.color.setHex(colors[dress[0]][1])
+  silk.color.setHex(male?0xe3bf95:style==='loose'?0x0c8296:colors[dress[0]][1])
   for(const [o,i] of sleeves)o.visible=i===dress[2]
   for(const [i,{obj,bind}] of tail.entries()){
    obj.visible=i===dress[1]
@@ -279,24 +336,26 @@ export function sitter(){
   pelvis.rotation.y=yaw
   spine.rotation.z=.016*sway+(mode===1?-.042:.012)
   chest.rotation.y=.031*Math.cos(t*.89)
-  head.rotation.set(mode===2?.126:.019,-yaw*.81+(mode===1?-.167:mode===2?.37:0),.043+.026*sway)
-  expression.value.set(1-.78*Math.exp(-(((t%4.35)-3.93)**2)/.001),mode===1?1.32:1.1,.00064*sway,1)
+  head.rotation.set(mode===2?.126:-.004,-yaw*.81+(male?-.148:style==='loose'?.218:mode===1?-.167:mode===2?.37:.224),.043+.026*sway)
+  expression.value.set(1-.94*Math.exp(-(((t%4.35)-3.93)**2)/.001),mode===1?1.18:1.02,.00115*sway,male?0:1)
   for(const {j,shoulder,elbow,wrist,hip,knee,ankle} of limbs){
-   hip.rotation.x=j*.031;knee.rotation.x=.029;ankle.rotation.x=-.029-j*.031
+   hip.rotation.x=j*.095;knee.rotation.x=.049;ankle.rotation.x=-.049-j*.095
+   const front=mode===0&&!male
    const raised=j===1&&state.carry
-   const upper=raised?V(.121,-.243,.082):V(j*.041,-.268,.055)
-   const lower=raised?[V(.096,.125,.18),V(.13,.194,.057),V(-.045,.076,.244)][mode]:
+   const upper=front?V(j*.031,-.264,.073):raised?V(.121,-.243,.082):V(j*.041,-.268,.055)
+   const lower=front?V(-j*(style==='loose'?.087:.177),style==='loose'?-.023:.044,.212):raised?[V(.096,.125,.18),V(.13,.194,.057),V(-.045,.076,.244)][mode]:
      mode===1?V(.009,-.23,.097):V(-j*.164,-.045,.141)
-   lower.y+=sway*.019
+   lower.y+=sway*(front?.005:.019)
    shoulder.quaternion.setFromUnitVectors(down,upper.normalize())
    arm.setFromUnitVectors(down,lower.normalize())
    elbow.quaternion.copy(shoulder.quaternion).invert().multiply(arm)
-   wrist.quaternion.copy(arm).invert().multiply(rotation.setFromEuler(new T.Euler(raised?-.58:-.18,raised?.13:.26,raised?.21:-j*(mode===1?.33:1.18))))
+   wrist.quaternion.copy(arm).invert().multiply(rotation.setFromEuler(new T.Euler(front?-.49:raised?-.58:-.18,front?-.11*j:raised?.13:.26,front?-j*.21:raised?.21:-j*(mode===1?.33:1.18))))
   }
   // Cancel the hand's roll so the pendant always hangs from the handle.
-  lantern.parent.getWorldQuaternion(rotation)
-  lantern.quaternion.copy(rotation).invert().multiply(root.quaternion)
-  lantern.rotateZ(.071*Math.sin(t*2.36))
+  lantern.position.x=mode===0?-.037:0
+  pivot.parent.getWorldQuaternion(rotation)
+  pivot.quaternion.copy(rotation).invert().multiply(root.quaternion)
+  pivot.rotateZ((mode===0?.019:.071)*Math.sin(t*2.36))
  }
  return {root,pose,colors,bulbs,rig}
 }

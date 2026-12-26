@@ -43,6 +43,11 @@ void main(){
  float sunlit=pow(max(0.,dot(a,normalize(vec3(1.,.286,.023)))),21.);
  day=mix(day,vec3(1.,.972,.878),sunlit*.94);
  dusk=evening(a);
+ float nearSpan=1.-smoothstep(26.,68.,length(cameraPosition.xz-vec2(2.465,-12.975)));
+ float sunSide=smoothstep(-.72,.65,a.x);
+ vec3 ivory=mix(vec3(.987,.831,.675),vec3(.59,.704,.79),smoothstep(-.065,.225,a.y));
+ day=mix(day,mix(ivory,vec3(1.,.958,.853),sunSide*.59+.19*f),nearSpan);
+ dusk=mix(dusk,mix(vec3(.984,.722,.552),vec3(.26,.374,.609),smoothstep(-.038,.32,a.y))+.061*f,nearSpan*.93);
  vec3 dark=mix(vec3(.115,.12,.21),vec3(.018,.038,.14),h);
  vec2 st=a.xz/(.3+max(0.,a.y))*112.;
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
@@ -61,6 +66,7 @@ function detailLevel(){
  const eye=camera.position
  const facingIn=activeShop&&eye.z<activeShop.site[1]-.45&&camera.getWorldDirection(sight).z<-.54
  scene.fog.density=.004-.00123*T.MathUtils.smoothstep(eye.y,10,73)
+ scene.fog.density+=.0106*(1-night.value)*(1-T.MathUtils.smoothstep(Math.hypot(eye.x-2.4,eye.z+13),22,41))
  for(const mesh of batches){
   const range=Math.max(0,eye.distanceTo(mesh.boundingSphere.center)-mesh.boundingSphere.radius)
   if(facingIn&&range>39){
@@ -124,8 +130,8 @@ sign.width=512;sign.height=96
 const ink=sign.getContext('2d')
 ink.font='bold 74px serif';ink.fillStyle='#ffd37a';ink.textAlign='center'
 ink.fillText('橋  遠  來',256,74)
-const plaque=new T.Mesh(new T.PlaneGeometry(2.39,.46),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
-plaque.position.set(2.29,5.48,-10.735);plaque.rotation.y=-.077;scene.add(plaque)
+const plaque=new T.Mesh(new T.PlaneGeometry(2.32,.345),new T.MeshBasicMaterial({map:new T.CanvasTexture(sign),transparent:true}))
+plaque.position.set(2.316,5.06,-11.06);plaque.rotation.y=-.077;scene.add(plaque)
 const shader={...Reflector.ReflectorShader}
 const wakes=Array.from({length:9},()=>new T.Vector4())
 shader.vertexShader='varying vec2 riverXZ;\n'+shader.vertexShader.replace('vUv = textureMatrix','riverXZ=(modelMatrix*vec4(position,1.)).xz; vUv = textureMatrix')
@@ -288,7 +294,7 @@ const postcards=new Map([
  ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
  ['#mac-ao-dai',[24,2]],['#cho-dem-nguyen-hoang',[24,2]],['#gieng-co',[25,0]],
  ['#mua-pho-co',[13,1]],['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
- ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
+ ['#ao-dai-chua-cau',[26,0]],['#chua-cau',[26,0]],['#chua-cau-dem',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
 const [firstView,firstLight]=postcards.get(location.hash)??[bankView,1]
 let current=firstView
@@ -340,18 +346,20 @@ function go(i){
 
  if(i===bankView)document.getElementById('hint').textContent=''
  if(shop)document.getElementById('hint').textContent='Kéo để nhìn quanh · Chọn Tự do để đi bộ'
+ if(i===26)document.getElementById('hint').textContent='Chùa Cầu · Kéo để nhìn quanh, cuộn để đến gần'
  if(i===24)document.getElementById('hint').textContent='Chợ đêm Nguyễn Hoàng · Chọn Tự do để dạo chợ'
  if(i===19)document.getElementById('hint').textContent='Kiệt Trần Phú · Chọn Tự do để đi vào sân bên phải'
  if(!framing&&i>1&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
  stores?.update()
- document.querySelectorAll('#spots button').forEach((b,k)=>b.setAttribute('aria-pressed',shortcuts[k]===i))
+ document.querySelectorAll('#spots button').forEach((b,k)=>b.setAttribute('aria-pressed',shortcuts[k]===i||i===26&&k===0))
 }
 shortcuts.forEach(i=>{
  const b=document.createElement('button')
  b.textContent=i===bankView?'Bạch Đằng':views[i][0]
  b.onclick=()=>{
+  if(i===0&&night.value<.95){go(26);weather(false);return}
   go(i)
   if(i>=standard)document.querySelectorAll('aside button')[views[i][8]].click()
  }
@@ -407,7 +415,7 @@ for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEvent
 chat({guided,go,getView:()=>{
  const shop=insideShop(camera.position)
  if(shop)return shop.view
- if(orbit.enabled)return current
+ if(orbit.enabled)return current===26?0:current
  const {x,z}=camera.position
  if(!document.getElementById('levels').hidden)return 6
  if(x>543&&z<0)return 16
@@ -431,6 +439,7 @@ function openRoute(){
  return true
 }
 function enterCraft(){
+ if(location.hash==='#ao-dai-chua-cau')portrait.festival()
  if(location.hash==='#mac-ao-dai')portrait.open()
  if(shops.some(s=>recipe(s)[1]===location.hash))document.getElementById('make').click()
 }

@@ -130,12 +130,27 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field,displayTint){
      if(abs(br.x)<10.4&&abs(br.y)<4.1){
       float x=abs(br.x),z=abs(br.y);
       float base=1.-smoothstep(2.42,2.85,site.y);
-      float pier=min(abs(x-1.65),abs(x-4.9));
-      float lamp=min(abs(x-1.83),abs(x-4.34));
+      if(site.y>4.67&&site.y<7.34&&z<3.22&&z>.38)diffuseColor.rgb*=vec3(1.37,1.48,1.47);
+      float pier=min(abs(x-1.89),min(abs(x-3.63),abs(x-5.54)));
+      float lamp=min(abs(x-1.89),abs(x-3.63));
       float wet=1.-smoothstep(.13,1.+.21*patina,site.y);
       float moss=wash(q*vec2(6.1,2.9))*.26+.54*patina+.2*wash(q*1.74);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.081,.022),base*.74*smoothstep(.54,.72,moss+wet*.154));
       diffuseColor.rgb*=1.-wet*.49;
+      // Mineral streaks collect in the lime coat above the stone base.
+      if(x>5.5&&x<9.22&&z>2.56&&site.y>1.5&&site.y<4.8){
+       vec2 face=vec2(br.x,site.y);
+       float damp=wash(face*vec2(3.5,1.1))*.38+.23*wash(face*vec2(12.,3.1))+.22*patina+.17*stucco.r;
+       float edge=.127*exp(-2.8*(site.y-1.54))+.15*step(4.12,site.y);
+       float crust=smoothstep(.48,.63,damp+edge);
+       diffuseColor.rgb=mix(vec3(.71,.235,.131),vec3(.37,.119,.071),damp);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.153,.088,.044),crust*.73);
+       diffuseColor.rgb+=vec3(.082,.07,.058)*(1.-smoothstep(.012,.054,abs(damp-.354)));
+       diffuseColor.rgb*=.72+.56*stucco.r;
+      }
+      float archShade=1.-smoothstep(1.76,2.52,z);
+      diffuseColor.rgb*=1.-archShade*(.61+.21*base);
+      if(site.y<2.88)diffuseColor.rgb*=.62+.55*patina+.22*stucco.r;
       float foot=exp(-2.4*abs(z-2.5)-2.96*pier*pier-.52*abs(site.y-1.06));
       float altar=exp(-.9*abs(z-1.98)-.88*lamp-.67*abs(site.y-4.97+.02*x*x));
       float portal=exp(-.77*abs(x-6.82)-.74*abs(site.y-2.25)-1.9*abs(z-2.61));

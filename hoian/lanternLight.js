@@ -83,13 +83,15 @@ export function lightRig(renderer,camera,sun,night){
  return ()=>{
   camera.getWorldDirection(dir)
   const aerial=camera.position.y>20,indoors=camera.position.x>900
-  const size=indoors?16:aerial?148:34
+  const bridge=!aerial&&Math.hypot(camera.position.x-2.46,camera.position.z+12.975)<31
+  const size=indoors?16:aerial?148:bridge?20:34
   aim.copy(camera.position).addScaledVector(dir,aerial?96:10)
   const lowSun=night.value>.15?1:0
   if(size===extent&&previous===lowSun&&Math.hypot(aim.x-focusX,aim.z-focusZ)<size*.41)return
   focusX=aim.x;focusZ=aim.z;previous=lowSun;extent=size
   sun.target.position.set(focusX,3,focusZ)
-  sun.position.set(focusX+156,lowSun?49:101,focusZ+(lowSun?23:51))
+  if(bridge)sun.position.set(focusX+98,lowSun?54:104,focusZ+134)
+  else sun.position.set(focusX+156,lowSun?49:101,focusZ+(lowSun?23:51))
   Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
   sun.shadow.bias=aerial?-.00027:-.000078;sun.shadow.normalBias=aerial?.083:.028
   sun.shadow.camera.updateProjectionMatrix()

@@ -21,7 +21,7 @@ for n,g in enumerate(json.load(open('/tmp/hoian.json'))):
    x,y,z=m@p;vs.append((x,-z,y))
   for i in range(0,len(idx),3):
    fs.append(tuple(start+j for j in idx[i:i+3]));colors.append(fc[i//3] if fc else col)
- mesh=b.data.meshes.new('Hoi An '+str(n));mesh.from_pydata(vs,[],fs)
+ mesh=b.data.meshes.new(g.get('name','Hoi An '+str(n)));mesh.from_pydata(vs,[],fs)
  for c in palette:mesh.materials.append(mats[c])
  mesh.polygons.foreach_set('material_index',colors)
  b.context.collection.objects.link(b.data.objects.new(mesh.name,mesh))
@@ -38,6 +38,7 @@ sc.world.color=(.41,.48,.57)
 sc['notes']='Photographic studies with approximate locations. Camera 04 is framed vertically on the web.'
 frames=json.loads(Path(__file__).with_name('frames.json').read_text())
 frames.extend([
+ ('Áo dài bên Chùa Cầu',8.42,2.541,11.79,8.581,2.485,8.86,50.42,1),
  ('Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13,46,2),
  ('Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61,55,1),
  ('Dọc phố Nguyễn Hoàng',-4.67,2.86,107.8,-7.08,2.79,131.3,59,2),
@@ -50,7 +51,7 @@ for index,(name,x,y,z,u,v,w,fov,light) in enumerate(frames):
  camera.data.sensor_fit='VERTICAL'
  camera.data.lens=camera.data.sensor_height/(2*math.tan(math.radians(fov)/2))
  camera.rotation_euler=(mu.Vector((u,-w,v))-camera.location).to_track_quat('-Z','Y').to_euler()
- if name=='Bến Bạch Đằng':sc.camera=camera
+ if name=='Chùa Cầu · Nắng trên mái ngói':sc.camera=camera
 # Match the timber front sign in the web edition.
 # Three interior viewpoints use the same local axes as the web tour.
 for i,(name,u,v,h,yaw,pitch) in enumerate([('Cầu thang',3.28,-.87,3.01,-math.pi/2,.29),('Tầng 2',.57,-6.42,6.12,math.pi/2+.095,-.093),('Ban công',0,1.31,6.12,math.pi/2+.199,-.257)]):
@@ -113,4 +114,4 @@ gate.data.extrude=.012
 gate.data.materials.append(gold)
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-2.0.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-2.1.blend'),compress=True)

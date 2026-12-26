@@ -30,7 +30,7 @@ export function photoFinish(s,maps){
  uniform float loaded;
  `+s.fragmentShader.replace('// finish roughness',`
   vec3 wallN=abs(normalize(cross(dFdx(site),dFdy(site))));
-  float stone=float(abs(site.x-2.4)<10.&&abs(site.z+13.)<3.6&&site.y<2.58);
+  float stone=float(abs(site.x-2.4)<6.04&&abs(site.z+13.)<3.6&&site.y<2.61);
   float tiles=float(site.y>4.34&&wallN.y>.54&&wallN.y<.998&&diffuseColor.r>1.05*diffuseColor.b&&diffuseColor.r<.41);
   float timber=float(original.r<.29&&original.r>original.g*1.21&&stone<.5);
   vec2 uvWall=vec2(wallN.z>wallN.x?site.x:site.z,site.y);
