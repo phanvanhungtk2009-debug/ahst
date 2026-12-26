@@ -23,7 +23,7 @@ Trên **Bản đồ**, **Dãy cửa tiệm** đưa bạn ra phố đối diện 
 
 ### Kiểm tra bản 1.8
 
-Từ thư mục gốc, chạy `npm ci`, `node build.cjs`, sau đó `node hoian/shop-test.cjs` để kiểm tra lối đi, mặt sàn, vật cản, tầm nhìn và vật liệu đổi màu. Chạy `node hoian/ask-test.cjs` để kiểm tra 52 câu hỏi. Phục vụ bản web bằng `python -m http.server 8711 -d public`. Từ một cửa sổ lệnh khác chạy `node hoian/visit-test.cjs` và `node hoian/weather-test.cjs` với Chromium. Đặt biến môi trường CHROMIUM nếu trình duyệt nằm ngoài /usr/bin/chromium.
+Từ thư mục gốc, chạy `npm ci`, `node build.cjs`, sau đó `node hoian/shop-test.cjs` để kiểm tra lối đi, mặt sàn, vật cản, tầm nhìn và vật liệu đổi màu. Chạy `node hoian/ask-test.cjs` để kiểm tra 52 câu hỏi. Phục vụ bản web bằng `python -m http.server 8711 -d public`. Từ một cửa sổ lệnh khác chạy `node hoian/visit-test.cjs`, `node hoian/palette-test.cjs` và `node hoian/weather-test.cjs` với Chromium. Đặt biến môi trường CHROMIUM nếu trình duyệt nằm ngoài /usr/bin/chromium.
 
 ## Kiệt nhỏ Trần Phú và quạt lụa · 1.7
 

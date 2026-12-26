@@ -1,11 +1,20 @@
 import {shops,insideShop,seat} from './shops'
 import {at} from './sites'
-import {Color} from 'three'
 
 export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint}){
  const el=id=>document.getElementById(id)
  const menu=el('workshops'),panel=el('shopping'),actions=el('samples'),label=el('sampleName')
- const selection=new Map(),swatch=new Color()
+ // The matching pair always shares one colour. Update the material uniform
+ // directly, even if Three already uploaded instance data in a shadow pass.
+ const selection=new Map(),finishes=new Map()
+ for(const m of batches){
+  const id=m.geometry.userData.tint
+  if(!id)continue
+  if(!finishes.has(id))finishes.set(id,new Set())
+  finishes.get(id).add(m.material)
+  m.getColorAt(0,m.material.color)
+  m.instanceColor=null
+ }
  let current=null,seated=false
  for(const [i,s] of shops.entries()){
   const button=document.createElement('button')
@@ -33,12 +42,8 @@ export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint}
   selection.set(s,k)
   label.textContent=s.legend+' · '+name
   for(const [i,b] of Array.from(actions.children).entries())b.setAttribute('aria-pressed',i===k)
-  swatch.setHex(hex)
-  if(s.view===21)displayTint.value.copy(swatch)
-  for(const m of batches)if(m.geometry.userData.tint===s.view){
-   for(let n=0;n<m.instanceMatrix.count;n++)m.setColorAt(n,swatch)
-   m.instanceColor.needsUpdate=true
-  }
+  if(s.view===21)displayTint.value.setHex(hex)
+  for(const material of finishes.get(s.view))material.color.setHex(hex)
  }
  function selectShop(s){
   actions.replaceChildren()
