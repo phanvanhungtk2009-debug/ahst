@@ -1,3 +1,4 @@
+import {salon} from './courtyard'
 import {upperGallery,stair,rise} from './upstairs'
 // A walkable interpretation of a two-storey riverside trading house.
 const a=.414,c=Math.cos(a),s=Math.sin(a)
@@ -30,6 +31,7 @@ export function houseFloor(x,z,height=1.43){
 export function tradingHouse({put,beam,lantern,pole,ball,glass}){
  const timber=0x522c1b,dark=0x311c17,brass=0xe3aa4d,wash=0xf2bf59,ivory=0xe4cfaa
  const p=(x,...args)=>put(x-4.1,...args)
+ salon({p,ball,pole})
  upperGallery({p,beam,pole,ball,glass,lantern})
  p(0,2.91,-7.85,9.6,3.18,.25,wash)
  p(0,4.17,-.13,2,.45,.26,wash)

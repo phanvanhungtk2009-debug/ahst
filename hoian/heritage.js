@@ -1,3 +1,4 @@
+import {well} from './courtyard'
 import {hall,market,at} from './sites'
 // Only the model courtyard is outside the street map.
 export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
@@ -79,10 +80,12 @@ export function studies({frame,put,beam,pole,ball,leaf,glass,lantern}){
   lantern(x,3.86,-3.29,0xf1a31b)
  }
  eaves(8.8,4.68,-3.15);eaves(9,7.4,-3.3)
- put(0,1.42,0,2.6,.44,1.56,0x645c4e)
- put(0,1.648,0,2.4,.02,1.38,0x265350)
- for(let i=0;i<17;i++)put(rnd()*2-1,1.67,rnd()-.5,.31,.024,.31,0x64882d,0,0,pole)
- for(let i=0;i<6;i++)put(.48+.09*Math.sin(i),1.814,.15+.09*Math.cos(i),.096,.259,.095,0xff91a1,.42,i,leaf,i)
+ put(1.76,1.23,.15,1.25,.093,1.24,0x265350)
+ for(const j of [-1,1]){
+  put(1.76+j*.644,1.29,.15,.068,.151,1.32,0x92745b)
+  put(1.76,1.29,.15+j*.647,1.334,.151,.068,0x92745b)
+ }
+ well({put,beam,pole,ball,leaf})
  // Three portals and tiered glazed ridges.
  base(hall)
  for(let j of [-1,1]){

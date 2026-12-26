@@ -12,10 +12,10 @@ export function branchlet(){
    const dir=j%2?-1:1
    const t=.068+j*.053
    const phi=a+dir*(j===6?.04:.7+rand()*.63)
-   const size=.143+.127*rand(),roll=rand()*1.5-.673,dy=tilt+.59*rand()-.43
+   const size=.117+.135*rand(),roll=rand()*1.5-.673,dy=tilt+.59*rand()-.43
    const base=xyz.length/3
    for(const [u,v,r] of [[0,0,0],[-.81,.225,-.08],[-1,.52,-.074],[-.68,.773,-.053],[0,1,0],[.76,.731,-.072],[1,.419,-.092],[.59,.19,-.056],[0,.485,.053]]){
-    const x=u*.299*size,z=size*v
+    const x=u*(.217+.073*Math.sin(2.4*j))*size,z=size*v
     xyz.push(t*Math.sin(a)+z*Math.sin(phi)+x*Math.cos(phi),
      tilt*t+dy*z+x*roll+size*(r-.17*v*v),
      t*Math.cos(a)+z*Math.cos(phi)-x*Math.sin(phi))
@@ -33,7 +33,12 @@ export function branchlet(){
 export const venation=`
  float centre=abs(blade.x);
  float thin=1.-smoothstep(.026,.071+fwidth(centre),centre);
- float veins=1.-smoothstep(.0,.097+fwidth(blade.y),abs(fract(blade.y*7.-centre*1.47)-.5));
+ float anatomy=blade.y*7.-centre*1.37-.42*centre*centre;
+ float veins=1.-smoothstep(.0,.097+fwidth(blade.y),abs(fract(anatomy)-.5));
+ float speckle=sin(99.*blade.x+8.*cos(49.*blade.y))*cos(106.*blade.y);
+ float tawny=smoothstep(.6,.83,blade.y*.62+centre*.23+.14*speckle);
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.48,.88,.59),tawny);
+ diffuseColor.rgb*=1.+.08*speckle*(1.-smoothstep(.01,.08,fwidth(blade.y)));
  float pixel=1.-smoothstep(.02,.237,fwidth(blade.y));
  diffuseColor.rgb*=.69+.43*blade.y+.137*centre;
  diffuseColor.rgb*=1.+pixel*(thin*.59+veins*.144);

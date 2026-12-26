@@ -71,6 +71,11 @@ export function patinaFinish(s,wet){
      vec3 brick=mix(vec3(.252,.104,.058)*(.46+.67*grain(floor(courses))),lime*.88,mortar);
      diffuseColor.rgb=mix(diffuseColor.rgb,brick,lift*bare*.66*detail);
      diffuseColor.rgb*=1.-branchCrack*.47*smoothstep(.46,.68,age)*detail;
+     float grit=wash(pos*vec2(27.,6.)+.28*warp);
+     float limeChip=smoothstep(.51,.69,.41*field+.21*grit+.28*seams+.21*foot);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.509,.37)*(.75+.37*crumb),.62*detail*limeChip);
+     float dampLine=1.-smoothstep(.04,.41,height-.187*seams);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.083,.028),dampLine*.74*detail*smoothstep(.32,.67,grit+.21*field));
      float runoff=wash((face+.045*warp)*vec2(34.,1.19));
      float drip=.38*seams+.23*runoff+.39*field;
      float moisture=(.13+.46*foot+.34*eaves)*(.45+.92*drip);

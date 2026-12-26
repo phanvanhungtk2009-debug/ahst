@@ -22,7 +22,10 @@ export function flowerSilk(s){
   #include <begin_vertex>
   vec3 root=instanceMatrix[3].xyz;
   float gust=sin(dot(root.xz,vec2(.73,.41))+windTime*1.42);
-  transformed.x+=.104*gust+.09*sin(root.y*4.+windTime*2.7)*length(position.xy);
+  float flutter=sin(root.y*4.+windTime*2.7);
+  transformed.x+=.104*gust+.09*flutter*length(position.xy);
+  transformed.y+=.075*flutter*position.x;
+  transformed.z+=.073*sin(root.x*2.+windTime*3.14)*position.y;
   transformed.z+=.135*gust*length(position.xy);
  `)
  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`

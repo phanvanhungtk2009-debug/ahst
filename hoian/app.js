@@ -1,3 +1,5 @@
+import {studio} from './studio'
+import {gate,booths} from './nightMarket'
 import {shower} from './monsoon'
 import {workshop,recipe} from './craft'
 import {visit} from './visit'
@@ -264,6 +266,8 @@ function labelStudy(text,site,y,z,w,h,x=0){
  const [u,v]=at(site,x,z)
  o.position.set(u,y,v);o.rotation.y=-site[2]
 }
+labelStudy('CHỢ ĐÊM  ·  HỘI AN',gate,4.94,.283,4.159,.667)
+for(const b of booths)labelStudy(b.name,b.frame,1.838,1.207,1.981,.326)
 for(const s of shops){
  labelStudy(s.sign,s.site,3.839,.255,1.826,.359)
  labelStudy(['ĐÈN LỤA','LỤA HỘI AN','CÀ PHÊ PHIN'][s.view-21],s.site,3.437,-6.416,1.85,.372)
@@ -282,6 +286,7 @@ const postcards=new Map([
  ...shops.map(s=>['#'+s.key,[s.view,s.light]]),
  ['#kiet-tran-phu',[19,0]],['#quat-lua',[20,0]],['#tan-ky',[8,0]],
  ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
+ ['#mac-ao-dai',[24,2]],['#cho-dem-nguyen-hoang',[24,2]],['#gieng-co',[25,0]],
  ['#mua-pho-co',[13,1]],['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
  ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
@@ -335,6 +340,7 @@ function go(i){
 
  if(i===bankView)document.getElementById('hint').textContent=''
  if(shop)document.getElementById('hint').textContent='Kéo để nhìn quanh · Chọn Tự do để đi bộ'
+ if(i===24)document.getElementById('hint').textContent='Chợ đêm Nguyễn Hoàng · Chọn Tự do để dạo chợ'
  if(i===19)document.getElementById('hint').textContent='Kiệt Trần Phú · Chọn Tự do để đi vào sân bên phải'
  if(!framing&&i>1&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
@@ -353,14 +359,21 @@ shortcuts.forEach(i=>{
 })
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
-const craft=workshop(r)
+const portrait=studio({scene,camera,orbit,traffic,night,weather,refresh:()=>{
+ lastLight=-1;r.shadowMap.needsUpdate=true
+},capture:()=>snapshot.click()})
+const craft=workshop(r,portrait)
+document.getElementById('marketBtn').onclick=()=>{
+ go(24);weather(true)
+ document.querySelectorAll('aside button')[2].click()
+}
 stores=visit({craft,camera,orbit,go,free,batches,night,roomLight,displayTint})
 const freeButton=document.getElementById('free')
 freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
  // Step into a street photograph facing the same direction. From the
  // rooftop overlook, descend to the centre of Trần Phú below the camera.
- if([5,7,8,9,10,11,12,13,18,19,20,21,22,23].includes(current)){
+ if([5,7,8,9,10,11,12,13,18,19,20,21,22,23,24].includes(current)){
   const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):current===10?riverZ(x)-3:z
   if(floorAt(x,groundZ,1.43)!=null){
    e.stopImmediatePropagation()
@@ -390,7 +403,7 @@ for(const id of ['walk','cyclo'])document.getElementById(id).addEventListener('c
  if(id==='walk'||!trip.active())go(0)
 },true)
 const guided=guidedTour(go,views,traffic,camera,orbit)
-for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14)go(standard)},true)
+for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14||current===25)go(standard)},true)
 chat({guided,go,getView:()=>{
  const shop=insideShop(camera.position)
  if(shop)return shop.view
@@ -401,6 +414,7 @@ chat({guided,go,getView:()=>{
  if(x>459&&x<536&&z<0)return 15
  if(Math.hypot(x-196,z-55)<17)return 8
  if(x>274&&x<370&&z>83)return 17
+ if(z>101&&z<157&&booths.some(({frame:[u,v]})=>Math.hypot(u-x,v-z)<8))return 24
  if(z>20)return 2
  return x<12?0:1
 }})
@@ -417,13 +431,14 @@ function openRoute(){
  return true
 }
 function enterCraft(){
+ if(location.hash==='#mac-ao-dai')portrait.open()
  if(shops.some(s=>recipe(s)[1]===location.hash))document.getElementById('make').click()
 }
 onresize()
 openRoute()
 enterCraft()
 addEventListener('hashchange',()=>{
- craft.close()
+ portrait.close();craft.close()
  if(!document.querySelector('dialog[open]')&&openRoute())return
  const visit=postcards.get(location.hash)
  if(!visit||document.querySelector('dialog[open]'))return
@@ -437,6 +452,7 @@ addEventListener('hashchange',()=>{
 let sceneTime=0
 function renderTown(t){
  const showering=drizzle.before(t)
+ if(portrait.active())glow.visible=false
  try{r.render(scene,camera)}finally{drizzle.after(showering)}
 }
 r.setAnimationLoop(t=>{
@@ -444,7 +460,9 @@ r.setAnimationLoop(t=>{
  sceneTime=t
  breeze.value=t*.001*(drops.checked?1.68:1)
  if(!document.querySelector('dialog[open]')){trip.tick(t);extras.tick(t);free.tick(t)}
- shopLight();stores.update();aimLight();updateMap(t);updateLife(t*.001)
+ if(portrait.active())portrait.frame(t*.001)
+ else{stores.update();updateMap(t)}
+ shopLight();aimLight();updateLife(t*.001)
  river.material.uniforms.tick.value=t*.001
  detailLevel();updatePaving(camera,t);renderTown(t)
 })
@@ -459,6 +477,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 const snapshot=document.getElementById('snapshot')
 snapshot.onclick=()=>{
  renderTown(sceneTime)
+ const inStudio=portrait.active()
  const canvas=document.createElement('canvas')
  canvas.width=r.domElement.width;canvas.height=r.domElement.height
  const ctx=canvas.getContext('2d')
@@ -473,7 +492,7 @@ snapshot.onclick=()=>{
   if(!blob)return
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download='Hoi-An-'+Date.now()+'.jpg'
+  a.download=(inStudio?'Dang-pho-Hoi-':'Hoi-An-')+Date.now()+'.jpg'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  },'image/jpeg',.95)

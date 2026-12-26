@@ -40,7 +40,7 @@ frames=json.loads(Path(__file__).with_name('frames.json').read_text())
 frames.extend([
  ('Chùa Cầu',5.51,2.61,5.4,2.43,3.97,-13,46,2),
  ('Trần Phú',22.52,2.71,-10.48,33,3.33,-13.61,55,1),
- ('Chợ đêm Nguyễn Hoàng',-4.67,2.86,107.8,-7.08,2.79,131.3,59,2),
+ ('Dọc phố Nguyễn Hoàng',-4.67,2.86,107.8,-7.08,2.79,131.3,59,2),
  ('Trên cầu An Hội',48.46,2.83,64.31,44.3,2.94,96.4,54,2)
 ])
 for index,(name,x,y,z,u,v,w,fov,light) in enumerate(frames):
@@ -101,6 +101,16 @@ sign.data.align_y='CENTER'
 sign.data.size=.56
 sign.data.extrude=.012
 sign.data.materials.append(mats['502c1e'])
+a=math.atan2(39.30,-4.18)
+b.ops.object.text_add(location=(-4.09+4.977*math.cos(a),-102.79-4.977*math.sin(a),4.94),rotation=(math.pi/2,0,-a-math.pi/2))
+gate=b.context.object
+gate.data.font=obj.data.font
+gate.data.body='CHỢ ĐÊM · HỘI AN'
+gate.data.align_x='CENTER'
+gate.data.align_y='CENTER'
+gate.data.size=.378
+gate.data.extrude=.012
+gate.data.materials.append(gold)
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.9.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-2.0.blend'),compress=True)

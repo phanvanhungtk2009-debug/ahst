@@ -1,3 +1,4 @@
+import {booths,along as lanePoint} from './nightMarket'
 import {artisanSleeve,sideLocks} from './artisan'
 import {shops} from './shops'
 import {lightFromLanterns} from './lanternLight'
@@ -259,6 +260,14 @@ export function life(scene,wakes,traffic={}){
   if(traffic.eye)piece(a,shadow,0x23150e,0,.024,0,.87,1,.62)
   return a
  })
+ const customers=booths.filter((_,i)=>i%3!==0).map((b,i)=>{
+  const actorAtStall=actor()
+  actorAtStall.photo=i%4===0
+  person(actorAtStall,[9,4,2,15,6,21,11][i%7])
+  const [x,z]=at(b.frame,.47,1.937)
+  if(traffic.eye)piece(actorAtStall,shadow,0x23150e,0,.025,0,.748,1,.685)
+  return {a:actorAtStall,x,z,yaw:Math.PI/2-b.frame[2]}
+ })
  const sellers=merchants.map((_,i)=>{const a=actor();person(a,i%15,false,false,false,false,true);return a})
  const walkers=[]
  for(let i=0;i<76;i++){
@@ -403,6 +412,7 @@ export function life(scene,wakes,traffic={}){
   const distance=traffic.eye?Math.hypot(x-traffic.eye.x,z-traffic.eye.z):0
   a.hidden=traffic.cull&&(distance>112||
     (a.walker&&distance<1.69&&Math.abs(traffic.eye.y-y)<2.52))
+  if(traffic.portrait&&distance<4.98)a.hidden=true
   if(a.hidden)return
   if(a.walker)a.swing=Math.cos(t-.23)
   step.position.set(x,y,z);step.rotation.set(roll,yaw,0,'YXZ');step.scale.setScalar(scale);step.updateMatrix();a.m.copy(step.matrix);update(a,t)
@@ -417,6 +427,9 @@ export function life(scene,wakes,traffic={}){
   }
   const pos=traffic.host
   place(host,pos?.x??0,pos?.y??-40,pos?.z??0,pos?.yaw??0,pos?.scale??1,t)
+  customers.forEach(({a,x,z,yaw},i)=>{
+   place(a,x,1.23,z,yaw+.23*Math.sin(.68*t+i),.908+i%5*.019,t*.73+i)
+  })
   sellers.forEach((a,i)=>{
    const [x,z,yaw]=merchants[i]
    place(a,x,1.23,z,yaw,.96,t*.94+i)
@@ -457,8 +470,9 @@ export function life(scene,wakes,traffic={}){
     const path=i<66?0:i<72?1:2
     const site=marketPaths[path],len=[43,60,35][path]
     const u=4+((i-56)*5.21+side*t*.82+len*1000)%len
-    const [px,pz]=at(site,u,side*(1.12+.48*Math.sin(i*1.8)))
-    walk(px,1.23,pz,(side<0?Math.PI:0)-site[2],.9+(i%4)*.025,.82*t)
+    const edge=side*(.94+.35*Math.sin(i*1.8))
+    const [px,pz,angle]=path===0?lanePoint(u,edge):[...at(site,u,edge),site[2]]
+    walk(px,1.23,pz,(side<0?Math.PI:0)-angle,.9+(i%4)*.025,.82*t)
     return
    }
    if(i>=51){

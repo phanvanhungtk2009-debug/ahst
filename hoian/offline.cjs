@@ -6,4 +6,4 @@ for(const file of fs.readdirSync('hoian/textures')){
 }
 const ref='data:image/png;base64,'+fs.readFileSync('hoian/bach-dang.png').toString('base64')
 const page=fs.readFileSync('public/hoian/index.html','utf8').replace('data-source="/hoian/bach-dang.png"',()=> 'data-source="'+ref+'"').replace('href="/"','href="https://danang-dragon-3d.vercel.app/"')
-fs.writeFileSync(process.argv[2]||'HoiAn-1.9.html',page.replace('<script>',()=>'<script>window.hoiAnMaps='+JSON.stringify(maps)+';<\/script><script>'))
+fs.writeFileSync(process.argv[2]||'HoiAn-2.0.html',page.replace('<script>',()=>'<script>window.hoiAnMaps='+JSON.stringify(maps)+';<\/script><script>'))

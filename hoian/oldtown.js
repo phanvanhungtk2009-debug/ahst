@@ -1,4 +1,4 @@
-import {coping,louvre,streetCornice} from './conservation'
+import {architraves,coping,louvre,streetCornice} from './conservation'
 import {passage,screen} from './passage'
 import {doorway,turnedSpindle,parapet,warehouse} from './joinery'
 import {trellis} from './trellis'
@@ -241,6 +241,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
   }else{
    if(type==='white'||type==='veranda')balcony(w,h,type==='white')
    else if(type==='terrace'&&h>6.2){
+    architraves({put,beam},w)
     put(0,4.22,.47,w,.21,1.07,wood)
     for(let j of [-1,0,1])shutters(j*w*.308,5.66,1.16,1.71)
     for(let y of [4.39,h-.24])put(0,y,.082,w,.138,.29,ivory)

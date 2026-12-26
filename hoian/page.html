@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hội An 3D 1.9 · Dạo phố cổ</title><style>
+<!doctype html><html lang="vi"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hội An 3D 2.0 · Dạo phố cổ</title><style>
 body{margin:0;background:#162e29;color:#fff8db;font:14px system-ui;overflow:hidden}canvas{position:fixed;inset:0}
 header,footer{position:fixed;left:0;right:0;padding:24px 4%;pointer-events:none}header{top:0;background:linear-gradient(#11241fcc,transparent);padding-bottom:65px}small{letter-spacing:3px;font-weight:bold;font-size:10px}h1{font:italic 48px Georgia;margin:4px 0}a,button,nav{pointer-events:auto;color:inherit}header a{float:right;text-decoration:none;border:1px solid #fff8;border-radius:25px;padding:9px 15px;background:#11241f66}
 footer{bottom:0;text-align:center;background:linear-gradient(transparent,#10231ff0);padding:58px 0 10px}nav{display:flex;justify-content:center;background:#142a25eb;border:1px solid #ffeaad55;border-radius:36px;padding:5px;width:max-content;margin:12px auto}button{font:600 14px system-ui;background:none;border:none;padding:12px 20px;border-radius:30px;cursor:pointer}button[aria-pressed=true]{color:#291b10;background:#ffcf7a}button:hover{box-shadow:inset 0 0 0 1px #ffcf7a}footer a{font-size:11px} @media(max-width:570px){button{padding:11px 2.15vw;font-size:3.2vw}h1{font-size:36px}header{padding-top:16px}footer{font-size:12px}}
@@ -326,7 +326,79 @@ body:has(#craft[open])> :not(canvas,#craft){visibility:hidden!important}
 }
 @media(max-width:800px),(max-height:510px){.weather span{display:none}}
 @media(max-width:372px){aside button{padding:7px 8px}}
-</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  1.9</small><h1>Hội An</h1><button id="guide" title="An · Hướng dẫn viên ảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zM21 14h-4v6h2a2 2 0 0 0 2-2z"/></svg>Thuyết minh</button><button id="ask" aria-haspopup="dialog"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>Hỏi An</button><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng và thời tiết"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button><label class="weather" title="Bật hoặc tắt phản chiếu sau mưa"><input id="wet" type="checkbox" checked aria-label="Sau mưa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M8.3 15a4 4 0 0 0 3.7 3.7"/></svg><span>Sau mưa</span></label><label class="weather" title="Mưa rơi"><input type="checkbox" id="shower" aria-label="Mưa rơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 2 7M9 13l-2 4m7-4-4 8m8-6-2 4"/></svg><span>Mưa</span></label></aside><footer><div class="cameraRow"><button id="shopsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 9ZM9 21v-6h6v6M9 9l1-6m5 6-1-6"/></svg>Ghé tiệm</button> <select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select> <button id="sourceBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M2 16l6-6 4 5m3-1 3-3 4 5"/></svg>So ảnh mẫu</button></div><div id="shopping" hidden role="group" aria-label="Trải nghiệm trong tiệm">
+#features20{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin:0 4px 4px}
+#features20 button,#tryOn{background:#173b34f2;color:#ffebc7;border:1px solid #edd8a068;padding:9px 13px;font-size:13px}
+#features20 #wear,#craft #tryOn{background:#922f25;color:#fff4d4;border:1px solid #ffa66b}
+#features20 svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+@media(max-width:760px){#features20{display:flex;justify-content:center;margin:0 auto 5px}#features20 button{font-size:12px;padding:7px 14px}}
+@media(max-height:510px){#features20{display:inline-flex}#features20 svg{display:none}#features20 button{padding:5px 9px}}
+@media(max-width:370px){#craft #souvenir button{padding:7px;font-size:11px}}
+body:has(#portrait[open])> :not(canvas,#portrait){visibility:hidden!important}
+#portrait{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;color:#fff7e1}
+#portrait::backdrop{background:transparent}
+#turnVisitor{position:absolute;inset:7% 278px 12% 0;touch-action:none;cursor:grab}
+#turnVisitor:active{cursor:grabbing}
+#turnVisitor:focus-visible{outline:1px solid #ffe7b1;outline-offset:-6px}
+#photoCaption{position:absolute;left:0;top:0;width:100%;padding:24px 3% 80px;background:linear-gradient(160deg,#101813d9,transparent 62%);text-shadow:0 2px 11px #151209;pointer-events:none}
+#photoCaption small,#outfit label,#dyes strong{font:700 11px system-ui;letter-spacing:1.8px;text-transform:uppercase;color:#ffdc99}
+#photoName{font:italic clamp(26px,3.1vw,40px) Georgia,serif;margin:4px 0}
+@media(max-width:1000px) or (max-aspect-ratio:7/5){
+ #photoCaption{padding:12px 2% 45px}
+ #photoCaption small{font-size:9px}
+ #portrait #photoPlace{display:none}
+}
+@media(max-width:660px) and (orientation:landscape){
+ #photoCaption{display:none}
+}
+#photoPlace{font:500 14px system-ui}
+#portrait button{font-size:13px;padding:10px 13px;border:1px solid #eedcaa66}
+#leavePhoto{position:absolute;right:24px;top:20px;background:#112921e6}
+#outfit{position:absolute;right:24px;top:51%;transform:translateY(-50%);box-sizing:border-box;width:252px;display:flex;flex-direction:column;gap:13px;padding:21px;background:#122c25f5;border:1px solid #edc18996;box-shadow:0 8px 32px #150a0640;border-radius:19px}
+#backdrop{display:block;width:100%;background:#24423a;border:1px solid #e7c7935e;color:#fff7e1;font:600 13px system-ui;padding:10px 7px;border-radius:10px}
+#dyes{display:flex;flex-direction:column;gap:13px}
+#dressPaint,#lampPaint,#accessories{display:flex;gap:9px;margin-top:9px}
+#portrait #dyes button{background:var(--dye);width:31px;height:31px;padding:0;border:1px solid #fffb}
+#portrait #dyes button[aria-pressed=true]{outline:2px solid #ffda93;outline-offset:2px}
+#accessories button{flex:1;padding:9px 4px}
+#turnHint{font-size:12px;color:#faeccbbb;text-align:center}
+#photoControls{position:absolute;bottom:26px;left:calc(50% - 139px);transform:translateX(-50%);text-align:center}
+#portrait #shutter{background:#ffdd99;color:#2d1c0b;box-shadow:0 3px 21px #1309007a;border:1px solid #fff4d2;font-size:15px;padding:12px 25px;white-space:nowrap}
+#shutter svg{vertical-align:-5px;margin-right:4px}
+#photoNotice:not(:empty){display:block;margin-bottom:9px;font-size:12px;border-radius:16px;background:#132820d9;padding:6px}
+#portrait>a{position:absolute;bottom:3px;left:10px;font-size:10px;text-shadow:0 1px 4px black}
+@media(max-width:760px) and (orientation:portrait){
+ #photoCaption{padding:16px 4% 52px}
+ #photoCaption small{font-size:9px}
+ #photoName{font-size:28px}
+ #photoPlace,#turnHint,#outfit label{display:none}
+ #portrait #leavePhoto{right:4%;top:16px;font-size:12px}
+ #turnVisitor{inset:60px 0 234px}
+ #outfit{width:min(96%,440px);top:auto;left:50%;bottom:max(17px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:1fr auto;gap:9px;padding:12px}
+ #backdrop,#dyes{grid-column:1/3}
+ #backdrop{padding:6px}
+ #dyes{flex-direction:row;gap:6px;justify-content:space-between}
+ #dressPaint,#lampPaint{gap:7px;margin-top:6px}
+ #portrait #dyes button{width:min(6.6vw,28px);height:min(6.6vw,28px)}
+ #accessories{margin:0;gap:5px}
+ #outfit button{padding:6px;font-size:12px}
+ #portrait #pose{padding:6px 9px;font-size:12px}
+ #photoControls{bottom:191px;left:50%}
+ #portrait #shutter{padding:8px 18px;font-size:14px}
+}
+@media(max-height:535px) and (orientation:landscape){
+ #outfit{width:205px;right:10px;top:55%;gap:6px;padding:12px}
+ #turnHint,#outfit label,#photoPlace{display:none}
+ #turnVisitor{inset:1% 212px 12% 0}
+ #dyes{gap:4px}
+ #dressPaint,#lampPaint{gap:9px;margin-top:6px}
+ #portrait #dyes button{width:23px;height:23px}
+ #portrait button,#backdrop,#portrait #shutter{padding:5px 10px;font-size:12px}
+ #photoControls{left:calc(50% - 105px);bottom:14px}
+ #photoName{font-size:23px}
+ #leavePhoto{top:5px;right:12px}
+ #photoCaption{padding:10px 2%}
+}
+</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  2.0</small><h1>Hội An</h1><button id="guide" title="An · Hướng dẫn viên ảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zM21 14h-4v6h2a2 2 0 0 0 2-2z"/></svg>Thuyết minh</button><button id="ask" aria-haspopup="dialog"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>Hỏi An</button><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng và thời tiết"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button><label class="weather" title="Bật hoặc tắt phản chiếu sau mưa"><input id="wet" type="checkbox" checked aria-label="Sau mưa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M8.3 15a4 4 0 0 0 3.7 3.7"/></svg><span>Sau mưa</span></label><label class="weather" title="Mưa rơi"><input type="checkbox" id="shower" aria-label="Mưa rơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 2 7M9 13l-2 4m7-4-4 8m8-6-2 4"/></svg><span>Mưa</span></label></aside><footer><div class="cameraRow"><span id="features20"><button id="marketBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 4h8M8 18h8M12 18v5M10 19v3m4-3v3"/><ellipse cx="12" cy="11" rx="8" ry="7"/><ellipse cx="12" cy="11" rx="3.5" ry="7"/></svg>Chợ đêm</button><button id="wear" aria-haspopup="dialog">Mặc áo dài · Chụp ảnh</button></span><button id="shopsBtn"  aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 9ZM9 21v-6h6v6M9 9l1-6m5 6-1-6"/></svg>Ghé tiệm</button> <select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select> <button id="sourceBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M2 16l6-6 4 5m3-1 3-3 4 5"/></svg>So ảnh mẫu</button></div><div id="shopping" hidden role="group" aria-label="Trải nghiệm trong tiệm">
  <div aria-live="polite"><strong id="shopTitle"></strong><span id="sampleName"></span></div>
  <div id="samples"></div><div><button id="make" aria-haspopup="dialog"></button><button id="nextShop" aria-haspopup="dialog">Tiệm khác</button><button id="toStreet">Ra phố →</button></div></div>
 <div id="levels" hidden role="group" aria-label="Tham quan nhà cổ"><button id="ground">Tầng 1</button><button id="stairs">Cầu thang</button><button id="upper">Tầng 2</button><button id="balcony">Ban công</button></div><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
@@ -370,7 +442,31 @@ body:has(#craft[open])> :not(canvas,#craft){visibility:hidden!important}
   <div id="craftHead"><span id="stageLabel"></span><span id="fourSteps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
   <div aria-live="polite"><h3 id="stepTitle"></h3><p id="instruction"></p></div>
   <div id="how"><div id="swatches"></div><div id="act"><input type="range" min="0" max="100" value="0" id="finishStep"><button id="work"></button></div></div>
-  <div id="souvenir" hidden><button id="saveWork">Lưu ảnh</button><button id="again">Làm lại</button></div>
+  <div id="souvenir" hidden><button id="tryOn" hidden>Chụp ảnh</button><button id="saveWork">Lưu ảnh</button><button id="again">Làm lại</button></div>
  </section>
+</dialog>
+<dialog id="portrait" aria-labelledby="photoName">
+ <div id="turnVisitor" tabindex="0" role="group" aria-label="Kéo ngang để xoay người hoặc dùng hai phím mũi tên trái và phải"></div>
+ <div id="photoCaption"><small>HỘI AN &nbsp; / &nbsp; ẢNH LƯU NIỆM</small><h2 id="photoName">Dáng phố Hội</h2><span id="photoPlace"></span></div>
+ <button id="leavePhoto">Trở về ×</button>
+ <section id="outfit">
+  <label for="backdrop">Điểm chụp</label>
+  <select id="backdrop" aria-label="Điểm chụp"></select>
+  <div id="dyes">
+   <div><strong>Áo dài</strong><div id="dressPaint"></div></div>
+   <div><strong>Đèn lồng</strong><div id="lampPaint"></div></div>
+  </div>
+  <div id="accessories"><button id="hat">Nón lá</button><button id="carry">Cầm đèn</button></div>
+  <button id="pose">Đổi dáng</button>
+  <span id="turnHint">Kéo ngang để xoay người</span>
+ </section>
+ <div id="photoControls">
+  <span id="photoNotice" role="status"></span>
+  <button id="shutter" aria-label="Chụp và tải ảnh JPEG">
+   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+   Chụp ảnh
+  </button>
+ </div>
+ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
 </dialog>
 <script>APP_HERE</script></body></html>

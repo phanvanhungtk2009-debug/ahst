@@ -1,6 +1,17 @@
-# Hội An 3D 1.9
+# Hội An 3D 2.0
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Dáng phố Hội · 2.0
+
+- [Dạo chợ đêm Nguyễn Hoàng](https://danang-dragon-3d.vercel.app/hoian/#cho-dem-nguyen-hoang). Nhấn **Tự do** để đi qua cổng đèn và hai dãy quầy. Dùng phím mũi tên, WASD hoặc cần điều khiển trên màn hình. Có 16 sạp với đèn lụa, gốm, bánh mì, quạt giấy, chè bắp và lụa. Hai đoạn đường bám theo trục OpenStreetMap. Cổng, sạp và người trong chợ là phối cảnh minh họa.
+- [Mặc áo dài · Chụp ảnh](https://danang-dragon-3d.vercel.app/hoian/#mac-ao-dai). Chọn một trong bốn điểm chụp ở chợ đêm, phố Trần Phú, bến Bạch Đằng hoặc sân trời. Thử 5 màu áo, 4 màu đèn, nón lá và 3 dáng đứng. Kéo ngang để xoay nhân vật hoặc chọn vùng xoay rồi dùng phím trái và phải. Nút **Chụp ảnh** lưu ảnh JPEG trên thiết bị, có ghi nguồn bản đồ. Nhấn **Trở về** hoặc Esc để quay lại cảnh trước.
+- Để dùng mẫu tự làm, chọn **Ghé tiệm**, may xong áo rồi nhấn **Mặc thử**. Quay ra phố và làm đèn, chọn **Cầm đèn** để kết hợp với áo vừa may. Có thể làm theo thứ tự ngược lại. Lựa chọn được giữ đến khi tải lại trang. Chế độ này dùng nhân vật 3D với 29 khớp, chuyển động mắt và tay cầm quai đèn. Trang không dùng camera cá nhân hay tải ảnh lên máy chủ.
+- [Giếng sân trời](https://danang-dragon-3d.vercel.app/hoian/#gieng-co) nằm trong phối cảnh nhà cổ dựng riêng ngoài bản đồ. Quan sát thành giếng xây gạch, tời kéo, mái che và bể sen. Ngoài phố, xem kỹ vệt vôi trên tường vàng, phào cửa, gân lá, mảng địa y trên thân cây và giàn hoa giấy chuyển động theo gió.
+
+### Kiểm tra bản 2.0
+
+Từ thư mục gốc, chạy `npm ci`, `node build.cjs` và `node hoian/portrait-test.cjs`. Phục vụ thư mục `public` ở cổng 8711 rồi chạy `node hoian/studio-test.cjs http://localhost:8711/hoian/` với Chromium có WebGL 2. Đặt biến CHROMIUM nếu cần chỉ định đường dẫn trình duyệt. Bài thử kiểm tra lối đi, ranh giới quầy, bộ xương nhân vật, đổi dáng, chuyển mẫu từ hai tiệm, tải ảnh, trở về và bố cục ở 7 kích thước màn hình.
 
 ## Tự tay làm một món quà của phố Hội · 1.9
 
@@ -169,12 +180,12 @@ Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay tr�
 
 Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
 
-Trong bản Blender 1.9 có 24 camera đánh số 01–24. Chùa Cầu và Trần Phú lần lượt nằm ở góc 18 và 19. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+Bản Blender 2.0 có 26 camera đánh số 01–26. Chợ đêm, giếng sân trời, Chùa Cầu và Trần Phú lần lượt nằm ở góc 18, 19, 20 và 21. Chế độ mặc áo dài và chụp ảnh chỉ có trên web. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
 
 ## Tham quan
 
 Chọn một trong chín góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.9 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 2.0 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -194,12 +205,12 @@ Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license)
 ## Tạo lại từ thư mục gốc
 
 - Kiểm tra ba cảnh và di chuyển bằng `node hoian/districts-test.cjs http://localhost:8711/hoian/ ../kiem-tra` sau khi chạy máy chủ tại cổng 8711.
-- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.9.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-2.0.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
 - Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2.1 trở lên. Chạy lần lượt `python hoian/map.py map.osm`, `python hoian/streets.py map.osm` và `python hoian/walk-route.py map.osm`. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.9.blend. Bản Blender 1.9 có 24 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-2.0.blend. Bản Blender 2.0 có 26 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 

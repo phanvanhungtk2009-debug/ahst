@@ -2,13 +2,14 @@ const assert=require('node:assert/strict')
 const js=require('esbuild').buildSync({entryPoints:['hoian/answer.js'],bundle:true,write:false,format:'cjs'}).outputFiles[0].text
 const {answer}=Function('module',js+';return module.exports')({exports:{}})
 const tests=[
+ ['Chụp ảnh áo dài',24],['Đây là đâu',25,25],['Giếng sân trời',25],['Đây là đâu',24,24],
  ['Làm đèn lồng',21],['May áo dài',22],['Pha cà phê phin',23],['Bật mưa rơi',13],
  ['Tiệm may',22],['Cửa hàng đèn lồng',21],['Quán cà phê',23],
  ['Đây là đâu?',21,21],['Ở đây có gì?',22,22],['Chỗ này',23,23],
  ['Đây là đâu?',19,19],['Kiệt Trần Phú',19],['Đây là đâu?',18,20],
  ['Đây là đâu?',18,18],['Áo dài bên hiên',18],['Cô gái mặc áo dài',18],
  ['Cách bật Sau mưa?',13],['Biểu tượng giọt nước là gì?',13],['Cách tắt sau mưa?',13],
- ['Chợ đêm Nguyễn Hoàng',1],['Tuyến đi bộ có mấy chặng?',1],
+ ['Chợ đêm Nguyễn Hoàng',24],['Tuyến đi bộ có mấy chặng?',1],
  ['Cách dạo bến?',17],['Đây là đâu?',17,17],['Bến Bạch Đằng ở đâu?',17],['so anh mau',17],
  ['Đường đến chợ?',1],['ăn gì ở Hội An',16],['Hội An ở đâu',3],['Từ Chùa Cầu tới Phúc Kiến bao xa?',15],['Chợ',16],['Cầu thờ ai?',0],['Tôi muốn tham quan bằng xích lô',1],
  ['Ai đã xây dựng Chùa Cầu?',0],['Lai Viễn Kiều là tên của đâu?',0],

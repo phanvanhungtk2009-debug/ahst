@@ -1,18 +1,16 @@
+import {axis as silks,booths} from './nightMarket'
 import {at} from './sites'
 
 // Metre offsets along the mapped road axes. Leave the La Hối junction open.
-const silks=[-4.09,102.79,Math.atan2(39.3,-4.18)]
 const produce=[580.47,-51.05,Math.atan2(75.72,7.09)]
 const promenade=[40.5,113.8,Math.atan2(-11.01,-44.59)]
 export const marketPaths=[silks,produce,promenade]
 const shops=[]
-for(const side of [-1,1]){
- for(const u of [7,12.25,17.5,23.3,28.6,34,45,50.2])shops.push([silks,u,side*3.93])
-}
+for(const b of booths)shops.push([b.frame,0,0])
 for(const u of [7,12,18,23,28,33.5,38.5,44,55.5,61,67])shops.push([produce,u,3.61])
 for(const u of [7,14.3,27,34])shops.push([promenade,u,-4.12])
 export const kiosks=shops.map(([site,u,v])=>[...at(site,u,v),4.24,2.21,site[2]])
-export const merchants=shops.flatMap(([site,u,v],i)=>i%3===1?[]:[[...at(site,u-.57,v-.22*Math.sign(v)),Math.sign(v)*Math.PI/2-site[2]]])
+export const merchants=shops.flatMap(([site,u,v],i)=>i%3===1?[]:[[...at(site,u-.57,v-.22*Math.sign(v||-1)),Math.sign(v||-1)*Math.PI/2-site[2]]])
 export function lanes({frame,put,pole,beam,ball,foliage,light,lantern,shade,festoon,flowers}){
  const palette=[0xed442a,0xffb638,0xdf2253,0xffd496,0x29b59c,0xf67221,0x934090]
  const awning=[0x96452d,0x486d67,0xc67c28,0x773441,0x344845]
@@ -38,11 +36,12 @@ export function lanes({frame,put,pole,beam,ball,foliage,light,lantern,shade,fest
   put(0,1.69,.86,4.21,.88,.52,wood)
   put(0,2.15,.86,4.35,.064,.62,bamboo)
   for(let i=-9;i<=9;i++)put(i*.219,1.71,1.13,.163,.78,.04,i%2?0x835031:0x694026)
-  if(site===silks){
+  if(k<booths.length){
+   if(booths[k].type!==0)continue
    for(let i=0;i<9;i++){
     const cx=(i-4)*.438
     for(let l=0;l<3;l++)silk(cx,1.829+.633*l,-.57,palette[(i+3*l+2*k)%7],.27+(i+l)%3*.057,.38+.084*((i+k)%2))
-    if(i%2===0){
+    if(i%2===0&&Math.abs(i-4)<4){
      const y=3.08-.104*((i/2+k)%3)
      beam([cx,h-.23,1.14],[cx,y,1.14],.016,wood)
      silk(cx,y,1.14,palette[(k+i)%7],.48,.6)

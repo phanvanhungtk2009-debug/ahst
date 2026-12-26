@@ -55,3 +55,22 @@ export function streetCornice({put,beam,ball,pole},w,h,type){
   }
  }
 }
+
+// Shallow segmental arches with staggered clay voussoirs and a lime ledge.
+export function architraves({put,beam},w){
+ for(const j of [-1,1]){
+  const x=j*w*.317
+  for(const f of [-1,1]){
+   put(x+f*.724,2.726,.089,.085,2.063,.146,0xe6c38b)
+   put(x+f*.725,3.726,.112,.197,.106,.199,0xf3dfbc)
+  }
+  put(x,1.751,.15,1.84,.125,.33,0xded0b2)
+  const edge=a=>[x+.79*Math.sin(a),2.792+1.29*Math.cos(a),.133]
+  for(let i=-9;i<=9;i++){
+   const a=i*.066
+   put(x+.779*Math.sin(a),2.77+1.209*Math.cos(a),.119,.056,.163,.121,i%2?0xac5636:0xc58048,0,-a)
+   beam(edge(a-.033),edge(a+.033),.055,0xf4d8a2)
+  }
+  put(x,3.989,.187,.119,.203,.119,0xe6cc95)
+ }
+}

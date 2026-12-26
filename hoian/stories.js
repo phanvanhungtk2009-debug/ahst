@@ -99,5 +99,14 @@ export const stories=[
   'tiệm may|nhà may|đổi màu áo dài|chọn vải|may áo dài|thợ may|chọn màu vải|xem tiệm may'],
  ['Quán cà phê',23,null,
   'Hãy chọn Ngồi ngắm phố để nhìn ra đường Trần Phú từ bàn bên cửa. Trên tách là phin pha cà phê. Chọn Đứng dậy để trở về lối vào. Chọn Pha cà phê phin để đong bột, đặt nắp gài, châm nước và chờ cà phê nhỏ giọt.',
-  'quán cà phê|cafe|quán cafe|cà phê phin|ngồi ngắm phố|uống cà phê|pha cà phê|pha cà phê phin|vào quán cà phê']
+  'quán cà phê|cafe|quán cafe|cà phê phin|ngồi ngắm phố|uống cà phê|pha cà phê|pha cà phê phin|vào quán cà phê'],
+ ['Chợ đêm Nguyễn Hoàng',24,null,
+  'Qua cầu An Hội, bạn có thể dạo phố Nguyễn Hoàng. Trong bản 3D, hãy chọn Chợ đêm rồi nhấn Tự do để xem hàng gốm, quạt giấy, chè bắp và đèn lụa. Các sạp được sắp đặt minh họa.',
+  'chợ đêm|chợ đêm Nguyễn Hoàng|chợ đêm ở đâu|dạo chợ đêm|quầy gốm|quạt giấy|chè bắp'],
+ ['Giếng sân trời',25,null,
+  'Sân trời đưa nắng và gió vào giữa nhà ống. Góc này minh họa giếng gạch với tời gỗ, hồ sen và hai hành lang bên sân.',
+  'giếng sân trời|giếng gạch|giếng cổ|giếng nước trong nhà'],
+ ['Chụp ảnh áo dài',24,null,
+  'Chọn Mặc áo dài · Chụp ảnh rồi chọn địa điểm, màu áo, đèn, nón và dáng đứng. Kéo ngang để xoay người, sau đó chọn Chụp ảnh để lưu JPEG. Bạn có thể dùng áo vừa may và đèn vừa làm ở các tiệm Trần Phú.',
+  'mặc áo dài|cầm đèn lồng|chụp ảnh với đèn|mặc thử|chụp ảnh áo dài|chụp ảnh lưu niệm']
 ]

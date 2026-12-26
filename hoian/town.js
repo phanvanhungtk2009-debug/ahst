@@ -1,3 +1,4 @@
+import {nightMarket} from './nightMarket'
 import {nursery,branches,gardens} from './trees'
 import {northBackdrop} from './roofscape'
 import {blossom} from './trellis'
@@ -433,6 +434,7 @@ export function town(scene,registerTrunk){
  sampan(kit)
  districts({...kit,lantern},data.axis,deck)
  lanes({...kit,festoon,lantern,flowers})
+ nightMarket({...kit,lantern})
  gardens(frame,tree)
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()

@@ -22,7 +22,7 @@ const lessons=[
  ]]
 ]
 export const recipe=s=>lessons[s.view-21]
-export function workshop(renderer){
+export function workshop(renderer,studio){
  const el=id=>document.getElementById(id)
  const panel=el('craft'),slider=el('finishStep'),start=el('work'),options=el('swatches')
  let bench,piece,shop,lesson,step,choices,apply,auto,spin,drag,last=0
@@ -59,7 +59,14 @@ export function workshop(renderer){
  function next(){
   auto=null
   step++
-  if(step===4&&shop.variants)apply(choices[shop.view===21?1:0])
+  if(step===4){
+   el('tryOn').hidden=!shop.variants
+   if(shop.variants){
+    apply(choices[shop.view===21?1:0])
+    studio.complete(shop,choices)
+    el('tryOn').textContent=shop.view===21?'Cầm đèn':'Mặc thử'
+   }
+  }
   controls()
  }
  // Commit only on release. Holding a pointer beyond the right edge
@@ -104,6 +111,7 @@ export function workshop(renderer){
  }
  panel.oncancel=e=>{e.preventDefault();close()}
  el('backShop').onclick=close
+ el('tryOn').onclick=()=>{close();studio.open()}
  function draw(t,photo=false){
   if(!panel.open)return false
   last=t
