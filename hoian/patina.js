@@ -48,6 +48,7 @@ export function patinaFinish(s,wet){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.121,.088,.069),.35*detail*smoothstep(.56,.75,field+.11*foot));
     }else if(original.r>.29 && original.g>.128){
      float eaves=exp(-2.55*abs(site.y-4.24))+.82*exp(-2.98*abs(site.y-7.02));
+     // Mineral bloom and old brick exposed under fractured layers of ochre.
      float sea=1.-smoothstep(.05,1.42,height+.54*(field-.41));
      float age=wash(pos*.82)*.28+patina*.244+field*.476;
      float crumb=wash(face*48.+.46*warp);
@@ -60,6 +61,16 @@ export function patinaFinish(s,wet){
      float fault=abs(wash(face*1.57+warp*.169+.071*field+.017*crumb)-.462);
      float fine=(1.-smoothstep(.0007,.0054+fwidth(fault)*.63,fault))*smoothstep(.56,.678,age);
      diffuseColor.rgb*=1.-.46*fine*detail;
+     float gap=abs(wash(pos*2.17+warp*.086)-.476);
+     float branchCrack=1.-smoothstep(.0004,.0038+fwidth(gap)*.45,gap);
+     float lift=smoothstep(.595,.68,age+.068*foot+.033*(crumb-.5));
+     vec2 courses=face*vec2(4.36,11.4)+warp*.033;
+     courses.x+=.5*mod(floor(courses.y),2.);
+     vec2 joints=abs(fract(courses)-.5);
+     float mortar=smoothstep(.405,.488,max(joints.x,joints.y));
+     vec3 brick=mix(vec3(.252,.104,.058)*(.46+.67*grain(floor(courses))),lime*.88,mortar);
+     diffuseColor.rgb=mix(diffuseColor.rgb,brick,lift*bare*.66*detail);
+     diffuseColor.rgb*=1.-branchCrack*.47*smoothstep(.46,.68,age)*detail;
      float runoff=wash((face+.045*warp)*vec2(34.,1.19));
      float drip=.38*seams+.23*runoff+.39*field;
      float moisture=(.13+.46*foot+.34*eaves)*(.45+.92*drip);

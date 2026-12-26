@@ -1,7 +1,8 @@
+import {recipe} from './craft'
 import {shops,insideShop,seat} from './shops'
 import {at} from './sites'
 
-export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint}){
+export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint,craft}){
  const el=id=>document.getElementById(id)
  const menu=el('workshops'),panel=el('shopping'),actions=el('samples'),label=el('sampleName')
  // The matching pair always shares one colour. Update the material uniform
@@ -21,7 +22,7 @@ export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint}
   button.dataset.shop=s.key
   const title=document.createElement('strong'),note=document.createElement('span')
   title.textContent=s.name
-  note.textContent=['Đổi màu đôi đèn lụa','Chọn vải cho áo dài','Ngồi bên cửa nhìn ra phố'][i]
+  note.textContent=recipe(s)[0]
   button.append(title,note)
   button.onclick=()=>{
    menu.close()
@@ -46,6 +47,8 @@ export function visit({camera,orbit,go,free,batches,night,roomLight,displayTint}
   for(const material of finishes.get(s.view))material.color.setHex(hex)
  }
  function selectShop(s){
+  el('make').textContent=recipe(s)[0]
+  el('make').onclick=()=>craft.open(s,selection.get(s)??0,k=>colour(s,k))
   actions.replaceChildren()
   el('shopTitle').textContent=s.name
   if(s.variants){

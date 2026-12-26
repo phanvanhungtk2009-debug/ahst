@@ -83,8 +83,8 @@ export const stories=[
   'Đây là góc phố Bạch Đằng ven sông Hoài, được dựng theo phối cảnh hoàng hôn. Bạn có thể chọn Dạo bến để đi sát dãy nhà vàng, Ngồi thuyền để nhìn lên ban công hoặc So ảnh mẫu để đối chiếu với ảnh Firefly.',
   'Bạch Đằng|Bến Bạch Đằng ở đâu|đường Bạch Đằng|so ảnh mẫu|ảnh Firefly|ngắm hoàng hôn ở đâu|cách dạo bến|dạo bến|bến thuyền mới|xem ảnh mẫu|hoàng hôn trên sông Hoài|dạo bờ sông'],
  ['Phố sau mưa',13,null,
-  'Chọn Hoàng hôn hoặc Đêm rồi nhấn biểu tượng giọt nước bên cạnh nút Đêm. Khi giọt nước có nền xanh, mặt đường ướt sẽ phản chiếu đèn lồng. Nhấn lần nữa để xem phố lúc đường khô.',
-  'sau mưa|phố sau mưa|bật sau mưa|tắt sau mưa|biểu tượng giọt nước|tại sao đường ướt|mặt đường khô|bóng đèn lồng trên đường|xem phản chiếu|hiệu ứng sau mưa'],
+  'Chọn Hoàng hôn hoặc Đêm rồi nhấn biểu tượng giọt nước bên cạnh nút Đêm. Khi giọt nước có nền xanh, mặt đường ướt sẽ phản chiếu đèn lồng. Chọn biểu tượng đám mây để bật mưa rơi. Tắt mây để mưa tạnh, tắt giọt nước để mặt phố khô.',
+  'mưa rơi|bật mưa|mưa phố cổ|sau mưa|phố sau mưa|bật sau mưa|tắt sau mưa|biểu tượng giọt nước|tại sao đường ướt|mặt đường khô|bóng đèn lồng trên đường|xem phản chiếu|hiệu ứng sau mưa'],
  ['Áo dài bên hiên',18,null,
   'Bạn đang ở góc phố Trần Phú dưới giàn hoa giấy. Cô gái mặc áo dài đỏ, đội nón lá và cầm quạt tròn là nhân vật minh họa. Chọn Tự do để đi dọc hiên, hoặc chọn Ban công trắng trong danh sách góc máy để nhìn lên tầng hai.',
   'áo dài|áo dài bên hiên|nón lá|người cầm quạt|cô gái áo đỏ|cô gái mặc áo dài|quạt tròn|xem áo dài ở đâu|chân dung bên hiên'],
@@ -92,12 +92,12 @@ export const stories=[
   'Chọn Tự do và đi qua hai hàng đèn lồng. Bạn có thể rẽ phải vào sân có cây xanh. Trục kiệt dài khoảng 22 m theo OpenStreetMap. Cổng gỗ, hoa giấy và sân trong được dựng minh họa.',
   'kiệt nhỏ|kiệt Trần Phú|kiệt nhỏ Trần Phú|ngõ nhỏ|hẻm nhỏ|ngõ đèn lồng|sân trong ở đâu|vào kiệt'],
  ['Tiệm đèn lồng',21,null,
-  'Đây là tiệm đèn lồng mô phỏng trên đường Trần Phú. Chọn một trong bốn màu để đổi lụa trên đôi đèn lớn. Thử chuyển từ Ngày sang Đêm để nhìn ánh đèn hắt lên quầy gỗ.',
-  'tiệm đèn lồng|cửa hàng đèn lồng|ghé tiệm đèn|đổi màu đèn lụa|vào tiệm đèn lồng|xem đèn lụa'],
+  'Đây là tiệm đèn lồng mô phỏng trên đường Trần Phú. Chọn một trong bốn màu để đổi lụa trên đôi đèn lớn. Chọn Làm đèn lồng để uốn nan, bọc lụa, kết tua rồi thắp sáng.',
+  'tiệm đèn lồng|cửa hàng đèn lồng|ghé tiệm đèn|đổi màu đèn lụa|vào tiệm đèn lồng|xem đèn lụa|làm đèn lồng|kết tua'],
  ['Tiệm may',22,null,
-  'Trong gian may mô phỏng, bạn có thể chọn màu vải cho hai chiếc áo dài. Đến gần quầy để xem máy may tay quay và thước dây của người thợ. Cửa hàng đèn lồng và quán cà phê ở hai bên tiệm.',
+  'Trong gian may mô phỏng, bạn có thể chọn màu vải cho hai chiếc áo dài. Đến gần quầy để xem máy may tay quay và thước dây của người thợ. Chọn May áo dài để ráp thân, may tà, tra tay và thêu hoa.',
   'tiệm may|nhà may|đổi màu áo dài|chọn vải|may áo dài|thợ may|chọn màu vải|xem tiệm may'],
  ['Quán cà phê',23,null,
-  'Hãy chọn Ngồi ngắm phố để nhìn ra đường Trần Phú từ bàn bên cửa. Trên tách là phin pha cà phê. Chọn Đứng dậy để trở về lối vào. Đây là một quán dựng minh họa cho chuyến đi.',
-  'quán cà phê|cafe|quán cafe|cà phê phin|ngồi ngắm phố|uống cà phê|vào quán cà phê']
+  'Hãy chọn Ngồi ngắm phố để nhìn ra đường Trần Phú từ bàn bên cửa. Trên tách là phin pha cà phê. Chọn Đứng dậy để trở về lối vào. Chọn Pha cà phê phin để đong bột, đặt nắp gài, châm nước và chờ cà phê nhỏ giọt.',
+  'quán cà phê|cafe|quán cafe|cà phê phin|ngồi ngắm phố|uống cà phê|pha cà phê|pha cà phê phin|vào quán cà phê']
 ]

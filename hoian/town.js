@@ -436,7 +436,7 @@ export function town(scene,registerTrunk){
  gardens(frame,tree)
  for(const [geo,list] of batches){
   const material=new T.MeshStandardMaterial()
-  if(geo===foliage||geo.userData.tiles)material.side=T.DoubleSide
+  if(geo===foliage||geo.userData.tiles||geo.userData.finish==="fired")material.side=T.DoubleSide
   material.name=geo===foliage?"foliage":geo===shade?"lantern":geo===silk?'silk':geo===glass?'glass':'surface'
   if(geo===bloom){material.name='bracts';material.side=T.DoubleSide}
   if(geo.userData.tiles)material.name='clay'

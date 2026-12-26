@@ -12,12 +12,22 @@ export function headGeometry(){
   [.893,.096,-.1,.091],[.92,.078,-.084,.077],[.939,.054,-.067,.061],
   [.954,.02,-.042,.033],[.959,-.009,-.011,.001]
  ]
- const vertices=[],faces=[],n=40
+ // Extra rings resolve the mouth and the lower eyelid at portrait distance.
+ for(const h of [.743,.75,.753,.759,.77,.817,.821,.824]){
+  const k=rows.findIndex(r=>r[0]>h),a=rows[k-1],b=rows[k]
+  rows.splice(k,0,a.map((v,j)=>T.MathUtils.lerp(v,b[j],(h-a[0])/(b[0]-a[0]))))
+ }
+ const vertices=[],faces=[],n=56
  for(const [i,[y,front,back,r]] of rows.entries()){
   for(let k=0;k<n;k++){
    const phi=k*2*Math.PI/n,a=phi-.43*Math.sin(phi),z=r*Math.sin(a),c=Math.cos(a)
    let x=(front+back)/2+(front-back)*.5*c
    if(c>0){
+    const lip=.752+.002*(z/.025)**2
+    const mouth=Math.exp(-((z/.025)**2))
+    x+=mouth*(.0048*Math.exp(-(((y-lip+.004)/.004)**2))+.0031*Math.exp(-(((y-lip-.004)/.003)**2))-.0013*Math.exp(-(((y-lip)/.002)**2)))
+    const socket=((Math.abs(z)-.036)/.021)**2
+    x+=.004*Math.exp(-socket-((y-.82)/.006)**2)-.003*Math.exp(-socket-((y-.831)/.011)**2)
     x+=.006*Math.exp(-((Math.abs(z)-.043)**2/.00079+(y-.8)**2/.00035))
     x+=.013*Math.exp(-(z*z/.000161+(y-.81)**2/.00149))
     x+=.019*Math.exp(-(z*z/.000203+(y-.79)**2/.000134))

@@ -35,11 +35,13 @@ export function photoFinish(s,maps){
   float timber=float(original.r<.29&&original.r>original.g*1.21&&stone<.5);
   vec2 uvWall=vec2(wallN.z>wallN.x?site.x:site.z,site.y);
   bool board=abs(site.x-196.)<4.4&&abs(site.z-55.5)<.41&&site.y<4.26;
+  // End grain on timber sills and weathered balcony handrails.
+  bool flatPlank=timber>.5&&wallN.y>.7;
   vec2 repeatUV=uvWall*.27;
   vec2 cell=vec2(0.);
   if(tiles>.5){cell=vec2(1.);repeatUV=site.xz*vec2(.46,.51);}
   else if(stone>.5){cell=vec2(0.,1.);repeatUV=uvWall*.37;}
-  else if(timber>.5){cell=vec2(1.,0.);repeatUV=(board?uvWall.yx:uvWall)*vec2(.86,.34);}
+  else if(timber>.5){cell=vec2(1.,0.);repeatUV=(flatPlank?site.zx:board?uvWall.yx:uvWall)*vec2(.69,.39);}
   vec2 lookup=.5*(cell+.002+.996*fract(repeatUV));
   vec2 su=dFdx(repeatUV)*.498,sv=dFdy(repeatUV)*.498;
   float strength=loaded*(1.-smoothstep(19.,63.,distance(site,cameraPosition)));

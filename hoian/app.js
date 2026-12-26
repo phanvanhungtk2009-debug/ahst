@@ -1,3 +1,5 @@
+import {shower} from './monsoon'
+import {workshop,recipe} from './craft'
 import {visit} from './visit'
 import {shops,insideShop} from './shops'
 import {lanternField,lightRig} from './lanternLight'
@@ -26,7 +28,7 @@ const orbit=new OrbitControls(camera,r.domElement)
 orbit.maxPolarAngle=1.54;orbit.minDistance=3;orbit.maxDistance=185
 scene.background=new T.Color(0xffedc9);scene.fog=new T.FogExp2(0xffedce,.004)
 const wet={value:1},night={value:1}
-const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({uniforms:{night},side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',fragmentShader:`uniform float night;varying vec3 p;
+const sky=new T.Mesh(new T.SphereGeometry(510,32,16),new T.ShaderMaterial({uniforms:{night,overcast:{value:0}},side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',fragmentShader:`uniform float night,overcast;varying vec3 p;
 ${sunset}
 void main(){
  vec3 a=normalize(p);
@@ -44,6 +46,7 @@ void main(){
  float star=fract(sin(dot(floor(st),vec2(43.82,18.2)))*7123.);
  dark+=step(.994,star)*smoothstep(.0,.38,a.y)*max(0.,1.-length(fract(st)-.5)*3.)*.54;
  gl_FragColor=vec4(mix(mix(day,dusk,min(1.,night/.45)),dark,max(0.,(night-.45)/.55)),1.);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.56,.618,.681)*(.91+.21*f)*(1.-night*.89),overcast*.8);
 }`}))
 // The vertex shader puts the sky around the camera even east of its original sphere.
 sky.frustumCulled=false
@@ -193,9 +196,12 @@ river.onBeforeRender=function(renderer,world,eye,...rest){
 }
 const updatePaving=paving(scene,river,night,wet)
 const rain=document.getElementById('wet')
+const drops=document.getElementById('shower')
+drops.onchange=()=>{if(drops.checked)weather(true)}
 function weather(enabled){
  wet.value=enabled?1:0
  rain.checked=enabled
+ if(!enabled)drops.checked=false
  lastLight=-1
 }
 rain.onchange=()=>weather(rain.checked)
@@ -223,6 +229,7 @@ const glow=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  }`
 }))
 glow.renderOrder=999;glow.frustumCulled=false;scene.add(glow)
+const drizzle=shower(scene,camera,sky,sun,hemi,glow)
 const picker=document.getElementById('perspective')
 const standard=views.length
 frames.forEach(([name],i)=>picker.add(new Option(name,i+standard)))
@@ -271,15 +278,17 @@ views.push(...frames)
 const bankView=views.findIndex(v=>v[0]==='Bến Bạch Đằng')
 const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
 const postcards=new Map([
+ ...shops.map(s=>[recipe(s)[1],[s.view,s.light]]),
  ...shops.map(s=>['#'+s.key,[s.view,s.light]]),
  ['#kiet-tran-phu',[19,0]],['#quat-lua',[20,0]],['#tan-ky',[8,0]],
  ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
- ['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
+ ['#mua-pho-co',[13,1]],['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
  ['#chua-cau',[0,2]],['#tran-phu',[1,1]],['#cho-hoi-an',[shortcuts[standard],1]],['#bach-dang',[bankView,1]]
 ])
 const [firstView,firstLight]=postcards.get(location.hash)??[bankView,1]
 let current=firstView
 if(firstLight===0)weather(false)
+drops.checked=location.hash==='#mua-pho-co'
 document.querySelectorAll('aside button')[firstLight].click()
 
 let extras,free,stores
@@ -344,7 +353,8 @@ shortcuts.forEach(i=>{
 })
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
-stores=visit({camera,orbit,go,free,batches,night,roomLight,displayTint})
+const craft=workshop(r)
+stores=visit({craft,camera,orbit,go,free,batches,night,roomLight,displayTint})
 const freeButton=document.getElementById('free')
 freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
@@ -394,7 +404,7 @@ chat({guided,go,getView:()=>{
  if(z>20)return 2
  return x<12?0:1
 }})
-onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled){go(current);guided.anchor()}}
+onresize=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(orbit.enabled&&!craft.active()){go(current);guided.anchor()}}
 function openRoute(){
  if(location.hash==='#cho-dem'){
   follow(stages[7].end-33.17)
@@ -406,18 +416,38 @@ function openRoute(){
  follow(found?stages[Number(found[1])-1].begin:0,!found)
  return true
 }
+function enterCraft(){
+ if(shops.some(s=>recipe(s)[1]===location.hash))document.getElementById('make').click()
+}
 onresize()
 openRoute()
+enterCraft()
 addEventListener('hashchange',()=>{
+ craft.close()
  if(!document.querySelector('dialog[open]')&&openRoute())return
  const visit=postcards.get(location.hash)
  if(!visit||document.querySelector('dialog[open]'))return
  guided.close()
- if(location.hash==='#sau-mua')weather(true)
+ drops.checked=location.hash==='#mua-pho-co'
+ if(drops.checked||location.hash==='#sau-mua')weather(true)
  go(visit[0])
  document.querySelectorAll('aside button')[visit[1]].click()
+ enterCraft()
 })
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}shopLight();stores.update();aimLight();updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
+let sceneTime=0
+function renderTown(t){
+ const showering=drizzle.before(t)
+ try{r.render(scene,camera)}finally{drizzle.after(showering)}
+}
+r.setAnimationLoop(t=>{
+ if(craft.draw(t))return
+ sceneTime=t
+ breeze.value=t*.001*(drops.checked?1.68:1)
+ if(!document.querySelector('dialog[open]')){trip.tick(t);extras.tick(t);free.tick(t)}
+ shopLight();stores.update();aimLight();updateMap(t);updateLife(t*.001)
+ river.material.uniforms.tick.value=t*.001
+ detailLevel();updatePaving(camera,t);renderTown(t)
+})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return
@@ -428,7 +458,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remov
 // Copy the rendered buffer in this event so WebGL can discard it between frames.
 const snapshot=document.getElementById('snapshot')
 snapshot.onclick=()=>{
- r.render(scene,camera)
+ renderTown(sceneTime)
  const canvas=document.createElement('canvas')
  canvas.width=r.domElement.width;canvas.height=r.domElement.height
  const ctx=canvas.getContext('2d')

@@ -53,7 +53,12 @@ export function fireClay(s,wet){
    float pan=1.-smoothstep(.14,.47,abs(localP.x));
    float edge=1.-smoothstep(.0,.155,rim);
    float chips=wash(st*vec2(21.,14.))*.24+.56*clay+.2*patina;
-   float moss=smoothstep(.64,.805,chips+pan*.105+edge*.065);
+   float trail=wash(vec2(9.7*site.x+site.z,course*.15));
+   float soot=pow(1.-smoothstep(.0,.34,rim),2.)*.34;
+   float moss=smoothstep(.641,.802,chips+pan*.092+edge*.076+.125*(trail-.43));
+   float salt=1.-smoothstep(.004,.03,abs(chips+pan*.102-.663));
+   diffuseColor.rgb*=1.-soot-.19*pan*trail;
+   diffuseColor.rgb+=vec3(.031,.027,.016)*salt;
    diffuseColor.rgb*=mix(.72,1.41,firing)*(1.12-.36*pan)*(1.-.35*edge)*(.77+.47*clay);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.219,.137,.077),.44*smoothstep(.86,.99,rim));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.058,.091,.025)*(.48+.83*patina),moss*.89);

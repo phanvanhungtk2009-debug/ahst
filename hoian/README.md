@@ -1,6 +1,26 @@
-# Hội An 3D 1.8
+# Hội An 3D 1.9
 
 [Tham quan trên web](https://danang-dragon-3d.vercel.app/hoian/)
+
+## Tự tay làm một món quà của phố Hội · 1.9
+
+Chọn **Ghé tiệm** rồi vào gian hàng và nhấn nút màu vàng. Có thể mở thẳng bàn thực hành bằng ba liên kết sau.
+
+| Bàn thực hành | Bốn bước trong cảnh 3D |
+| --- | --- |
+| [Làm đèn lồng](https://danang-dragon-3d.vercel.app/hoian/#lam-den-long) | Uốn nan theo dáng tròn hoặc quả trám, bọc lụa, buộc tua rồi chọn ánh đèn. |
+| [May áo dài](https://danang-dragon-3d.vercel.app/hoian/#may-ao-dai) | Chọn vải và ráp thân áo, may hai tà, tra tay và dựng cổ, thêu hoa. |
+| [Pha cà phê phin](https://danang-dragon-3d.vercel.app/hoian/#pha-ca-phe) | Chọn cà phê đen hoặc sữa, đong bột, đặt nắp gài, rót nước và đợi cà phê nhỏ xuống ly. |
+
+- Chọn kiểu hoặc màu rồi kéo thanh tới cuối để tự thực hiện. Nút bên phải thanh kéo chạy nốt bước hiện tại. Kéo ngang trên vật mẫu để xoay. Khi dùng bàn phím, di chuyển tiêu điểm tới vật mẫu và nhấn phím trái hoặc phải.
+- Sau bước cuối, chọn **Lưu ảnh** để tải ảnh JPEG theo góc nhìn hiện tại, **Làm lại** để thử mẫu khác hoặc **Trở lại tiệm** để tiếp tục đi bộ. Phím Esc cũng đưa bạn trở về. Màu của đèn và áo đã hoàn thành được áp dụng cho mẫu trưng bày trong tiệm trong phiên hiện tại.
+- Các bước thực hành được rút gọn và thời gian pha được tăng tốc. Vật mẫu ở bàn thực hành là mô hình dựng riêng bằng Three.js trên web. Vị trí và bài trí của ba cửa tiệm là giả định.
+- Tại [góc quạt lụa](https://danang-dragon-3d.vercel.app/hoian/#quat-lua), quan sát mí mắt, gò má và cử động của nhân vật. Tay áo người làm việc trong các tiệm biến dạng theo khớp vai và khuỷu. Trên [ban công](https://danang-dragon-3d.vercel.app/hoian/#ban-cong-trang) có đầu ngói rỗng, bản lề, tay nắm, gỗ bạc màu và vữa bong trên tường vàng.
+- [Mưa phố cổ](https://danang-dragon-3d.vercel.app/hoian/#mua-pho-co) mở cảnh mưa hoàng hôn. Tắt biểu tượng đám mây để trời tạnh và giữ lại mặt phố ướt, tắt giọt nước để làm khô đường.
+
+### Kiểm tra bản 1.9
+
+Từ thư mục gốc, chạy `npm ci`, `node build.cjs` rồi phục vụ thư mục `public` ở cổng 8711. Trong cửa sổ dòng lệnh khác, chạy `node hoian/craft-test.cjs http://localhost:8711/hoian/` với Chromium và WebGL 2. Đặt biến môi trường CHROMIUM nếu trình duyệt nằm ngoài /usr/bin/chromium. Bài kiểm tra thực hiện cả ba quy trình, tải ảnh, làm lại, quay về, chuyển chế độ dọc và ngang. Các tệp thử nghiệm khác được liệt kê ở từng phiên bản bên dưới.
 
 ## Dạo ba cửa tiệm trên phố Trần Phú · 1.8
 
@@ -149,12 +169,12 @@ Mở index.html trong trình duyệt hỗ trợ WebGL. Dùng danh sách ngay tr�
 
 Đây là phối cảnh minh họa. Vị trí, chiều cao từng căn nhà và tên mặt tiền dùng để đối chiếu ảnh, không dùng cho dẫn đường hay khảo sát di sản. Mặt tiền có chữ Tấn Ký mô phỏng hai ảnh chụp từ phố. Nút Nhà cổ dẫn vào căn nhà buôn riêng của bản 0.8. Không đưa tệp ảnh gốc vào gói. Trục phố và bờ sông dùng dữ liệu OSM. Những khối nhà nền trùng với các dãy mới được ẩn trong cảnh.
 
-Trong bản Blender 1.8 có 24 camera đánh số 01–24. Chùa Cầu và Trần Phú lần lượt nằm ở góc 18 và 19. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
+Trong bản Blender 1.9 có 24 camera đánh số 01–24. Chùa Cầu và Trần Phú lần lượt nằm ở góc 18 và 19. Camera 04 có bố cục dọc trên web. Để xem màu trong Solid Mode chọn Color → Material. Phần mặt nước, ánh sáng chuyển động, vân bề mặt và hoạt cảnh được tính trên web. Chạy node hoian/frames-test.cjs 0 1 2 3 4 5 6 7 khi phục vụ thư mục public ở cổng 8497. Xuất Blender sử dụng phông DejaVu Serif Bold có sẵn trên Debian, giấy phép nằm trong DejaVu-LICENSE.txt.
 
 ## Tham quan
 
 Chọn một trong chín góc máy mặc định rồi kéo để xoay và cuộn để thay đổi khoảng cách. Trang chính Đà Nẵng dẫn đến Hội An qua nút thông tin.
-Bản 1.8 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
+Bản 1.9 mở ở góc Bến Bạch Đằng lúc hoàng hôn. Ba nút Ngày, Hoàng hôn và Đêm thay đổi bầu trời, ánh sáng, cửa sổ, đèn lồng và phản chiếu mà vẫn giữ góc máy. Có thể xoay góc Sông Hoài về phía bờ An Hội để xem dãy đèn ven bờ.
 
 Chùa Cầu có chi tiết con sơn, lan can, bờ nóc, biển Lai Viễn Kiều và tượng linh vật cách điệu. Phố Trần Phú có cửa chớp, hoa, xe đạp và bàn ghế. Thuyền, hoa đăng, cửa hiệu và vị trí trang trí là minh họa. Mô hình không thay thế hồ sơ đo đạc di sản. Tệp Blender lưu hình học tĩnh. Chữ trên biển, ánh sáng đèn và vật liệu thời gian thực được tạo riêng trên web.
 
@@ -174,12 +194,12 @@ Các bộ ảnh vật liệu 1K từ [Poly Haven](https://polyhaven.com/license)
 ## Tạo lại từ thư mục gốc
 
 - Kiểm tra ba cảnh và di chuyển bằng `node hoian/districts-test.cjs http://localhost:8711/hoian/ ../kiem-tra` sau khi chạy máy chủ tại cổng 8711.
-- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.8.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
+- Sau khi dựng bản web, chạy `node hoian/offline.cjs` để đóng gói HoiAn-1.9.html có sẵn bản đồ, hình ảnh vật liệu và âm thanh. Trang Đà Nẵng nằm ngoài gói ngoại tuyến.
 - Chạy `node hoian/ask-test.cjs` để kiểm tra hỏi đáp. Các bài kiểm tra `free-test.cjs`, `life-test.cjs`, `route-test.cjs` và `fly-test.cjs` nằm trong thư mục hoian.
 
 - Chạy npm ci và node build.cjs để tạo public/hoian/index.html. Dùng python -m http.server 8098 -d public rồi node hoian/test.cjs với Playwright và Chromium để chụp sáu cảnh ở các mức sáng khác nhau.
 - Dữ liệu đã đi kèm. Khi cần cập nhật, tải XML từ https://api.openstreetmap.org/api/0.6/map?bbox=108.320,15.872,108.333,15.882 rồi dùng Python với Shapely 2.1 trở lên. Chạy lần lượt `python hoian/map.py map.osm`, `python hoian/streets.py map.osm` và `python hoian/walk-route.py map.osm`. Kiểm tra lại các mã way nếu OSM thay đổi.
-- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.8.blend. Bản Blender 1.8 có 24 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
+- Chạy node hoian/export.cjs rồi blender -b -P hoian/blend.py để tạo HoiAn-1.9.blend. Bản Blender 1.9 có 24 góc máy và hình học tĩnh với màu vật liệu cơ bản. Hiệu ứng vật liệu WebGL, phản chiếu động, chuyển động nhân vật và giao diện chỉ có trên web.
 
 ## Đi bộ, ngồi thuyền và thả hoa đăng
 

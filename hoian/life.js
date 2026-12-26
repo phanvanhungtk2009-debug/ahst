@@ -1,3 +1,4 @@
+import {artisanSleeve,sideLocks} from './artisan'
 import {shops} from './shops'
 import {lightFromLanterns} from './lanternLight'
 import {wrapSleeves,handOnFan,paintedFan} from './silk'
@@ -22,7 +23,7 @@ export function life(scene,wakes,traffic={}){
  // Profiles are drawn from the hem to the collar, scaled for each garment.
  const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),12)
  const tunic=tailoringMesh(false),coat=tailoringMesh(true),leather=shoe()
- const face=headGeometry(),rigs=[]
+ const face=headGeometry(),rigs=[],temples=sideLocks()
  const hoop=new T.CylinderGeometry(.5,.5,1,56),rim=new T.TorusGeometry(.142,.0047,6,52).rotateY(Math.PI/2)
  const hem=profile([[.003,-.411],[.089,-.405],[.092,-.387],[.078,-.115],[.081,-.07],[.074,.017],[.001,.024]])
  const locksSide=profile([[.001,-.292],[.011,-.247],[.018,-.169],[.032,-.113],[.027,-.023],[.001,.015]])
@@ -53,11 +54,15 @@ export function life(scene,wakes,traffic={}){
   const torso=link(root,0,0,0,t=>craft?-.017+.014*Math.sin(.84*t):seated||row?0:walking?-.026+.005*Math.sin(2*t):.006*Math.sin(t))
   torso.yaw=t=>seated||row?0:walking?-.077*Math.cos(t-.17):.032*Math.cos(t)
   if(walking)torso.roll=t=>.018*Math.sin(t)
+  if(craft){
+   torso.yaw=t=>.046*Math.sin(1.08*t)+.077*Math.sin(.57*t+craft)
+   torso.roll=t=>.012*Math.sin(1.52*t+craft)
+  }
   if(craft)torso.offset=t=>.004*Math.sin(1.82*t+i)
   const attentive=a.attentive??(()=>0),gaze=a.gaze
   a=torso
   const dress=!seated&&!row&&i%4===1
-  const tan=skin[(i+1)%skin.length],hip=seated?.4:.88
+  const tan=skin[(i*3+1)%skin.length],hip=seated?.4:.88
   const shirt=craft?[0xbd2446,0x208076,0xf6e9cd][craft-1]:fan?0x9e1032:guide?0x971940:cycling?[0x2359a8,0x357baa,0x8a67aa][i%3]:row?0x2f64a8:shirts[i%shirts.length]
   const pants=guide||dress&&i%3?0xf6e5cb:[0x37323b,0x262932,0x364353,0x675846,0x504b49][i%5]
   piece(a,dress?coat:tunic,shirt,0,hip,0,1,1,1)
@@ -80,12 +85,16 @@ export function life(scene,wakes,traffic={}){
   const head=link(torso,0,hip+.653,0,t=>craft?-.173+.067*Math.sin(t*.86)+attentive()*.209:guide?.033*Math.sin(t*3.1):fan?-.027+.026*Math.cos(1.44*t):.018*Math.cos(t))
   head.pivot=hip+.653
   head.roll=t=>fan?.062+.024*Math.sin(t*.84):.023*Math.sin(t*.84+i)
-  head.features={i,guide,dress,fan}
+  head.features={i,guide,dress,fan,craft}
   head.yaw=t=>craft?.18*Math.sin(.67*t+i)*(1-attentive())+attentive()*gaze():fan?-.025+.117*Math.sin(t*.61):guide?.17*Math.sin(.73*t):.15*Math.sin(.37*t+i)
   a=head
   piece(a,face,tan,.014,hip,0,1,1,1)
   const color=[0x221815,0x281f1c,0x1f1714,0x40271e,0x201b19][i%5]
   piece(a,hair[i%2],color,0,hip,0,1,1,1)
+  if(dress||guide||craft)for(const j of [-1,1]){
+   piece(a,temples,color,0,hip,0,1,1,j)
+   piece(a,ball,0x9a533b,.006,hip+.808,j*.102,.013,.036,.009)
+  }
   if(dress){
    if(craft){
     piece(a,ball,color,-.128,hip+.813,0,.129,.146,.164)
@@ -191,12 +200,13 @@ export function life(scene,wakes,traffic={}){
    piece(ankle,leather,dress?0x471d21:0x332620,0,0,0,1,dress?.86:1,dress?.85:1)
    if(fan){handOnFan({piece,ball,rod},a,j,tan);continue}
    const arm=link(a,0,hip+.504,j*.19,t=>craft?.39+.087*Math.sin(t*1.83+j):photo&&j===1?1.05:selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
-   piece(arm,sleeve,shirt,0,0,0,1,1,.94)
+   if(!craft)piece(arm,sleeve,shirt,0,0,0,1,1,.94)
    if(!guide)arm.roll=t=>-j*(.105+.025*Math.cos(2*t))
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
    const wrist=link(arm,0,-.27,0,t=>craft?1.09+.142*Math.sin(t*1.83+j+.82):photo&&j===1?1.19:selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
    if(craft){
-    arm.roll=t=>j*(.09+.068*Math.sin(t))
+    rigs.push(artisanSleeve(scene,arm,wrist,shirt,dress,traffic))
+    arm.roll=t=>j*(.085+.078*Math.sin(t+craft))
     wrist.yaw=t=>j*(.29+.13*Math.cos(t))
     if(j===1&&craft!==2){
      piece(wrist,rod,craft===3?0xf5ddaf:0xb77121,.028,-.367,0,.099,.119,.099,-1.43)
@@ -208,14 +218,18 @@ export function life(scene,wakes,traffic={}){
     piece(phone,box,0x161725,.025,.039,0,.018,.148,.078)
     piece(phone,ball,0x74604b,.036,.086,.018,.011,.019,.019)
    }
-   piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
+   if(!craft||!dress)piece(wrist,forearm,dress?shirt:tan,0,0,0,1,.96,.91)
    if(dress)piece(wrist,rod,0xe7ae61,0,-.25,0,.096,.016,.092)
    if(!seated&&!row){
     piece(ankle,rod,dress?0x251b19:0xb9afa0,.046,-.055,0,.253,.018,.116)
     if(!dress)for(let k=0;k<3;k++)piece(ankle,rod,0xbca78b,.064+.019*k,.018-k*.008,0,.009,.006,.083)
    }
-   piece(wrist,ball,tan,0,-.296,0,.078,.115,.047)
-   for(let k=0;k<4;k++)piece(wrist,ball,tan,-.026+.017*k,-.354,0,.019,.077-.007*Math.abs(k-1),.021,.078)
+   piece(wrist,ball,tan,0,-.296,0,.079,.112,.049)
+   for(let k=0;k<4;k++){
+    const x=-.028+.018*k,len=.037-.005*Math.abs(k-1)
+    piece(wrist,ball,tan,x,-.338,0,.018,.049,.019,.093)
+    piece(wrist,ball,tan,x+.002,-.357-len*.37,-j*.009,.016,len,.017,.049,0,false,j*(craft?.89:.38))
+   }
    piece(wrist,ball,tan,.043,-.276,j*.017,.035,.073,.034,.29)
   }
  }
@@ -349,7 +363,7 @@ export function life(scene,wakes,traffic={}){
   return a
  })
  const clock={value:0}
- const outfits=new Map([[hair[0],'hair'],[hair[1],'hair'],[locks,'locks'],[face,'face'],[tunic,'linen'],[coat,'coat'],[sleeve,'linen'],[trousers,'linen'],[hat,'hat']])
+ const outfits=new Map([[temples,'hair'],[hair[0],'hair'],[hair[1],'hair'],[locks,'locks'],[face,'face'],[tunic,'linen'],[coat,'coat'],[sleeve,'linen'],[trousers,'linen'],[hat,'hat']])
  for(const {items,g,lit} of shapes.values()){
   const mat=lit?new T.MeshBasicMaterial():new T.MeshStandardMaterial({emissive:0x170f0b})
   if(g===coat||g===tunic)mat.side=T.DoubleSide
@@ -376,7 +390,7 @@ export function life(scene,wakes,traffic={}){
    step.position.set(x,y+(node.offset?.(t)||0),z);step.rotation.set(node.roll?.(t)||0,node.yaw?.(t)||0,fn(t));step.scale.setScalar(1)
    if(node.pivot){
     const f=node.features
-    step.scale.set(.929,.932+(f.i%4)*.013,.854+(f.i%6)*.024)
+    step.scale.set(.929,.938+(f.i%4)*.009,.866+(f.i%6)*.018)
     step.updateMatrix()
     const e=step.matrix.elements
     for(let n=0;n<3;n++)e[12+n]-=node.pivot*e[4+n]
@@ -481,11 +495,12 @@ export function life(scene,wakes,traffic={}){
    for(const {a,m,c} of items){
     if((a.root||a).hidden)continue
     if(mesh.geometry.attributes.features){
-     const {i,guide,dress}=a.features
-     const open=1-.984*Math.max(0,1-Math.abs(((t*.251+i*.161)%1)-.5)*44)
+     const {i,guide,dress,craft}=a.features
+     const phase=(t*(.213+.011*(i%6))+i*.161)%1
+     const open=1-.993*T.MathUtils.smoothstep(.024-Math.abs(phase-.5),0,.018)
      const gaze=.0012*Math.tanh(5.*Math.sin(t*1.25+i*23))+.00047*Math.cos(t*2.13)
      const jaw=guide&&traffic.talking?.002*(1+Math.sin(t*23)):.00035*Math.sin(t*.73+i)
-     mesh.geometry.attributes.features.setXYZW(visible,open,.73+.23*Math.cos(.91*t+i),jaw+gaze,dress?1:.08)
+     mesh.geometry.attributes.features.setXYZW(visible,open,(craft?.59:.47)+.32*Math.cos(.91*t+i),jaw+gaze,dress?1:.08)
     }
     if(swing)swing.setX(visible,a.root?.swing??0)
     if(traffic.cull)mesh.setColorAt(visible,tint.setHex(c))

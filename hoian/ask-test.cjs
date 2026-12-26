@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const js=require('esbuild').buildSync({entryPoints:['hoian/answer.js'],bundle:true,write:false,format:'cjs'}).outputFiles[0].text
 const {answer}=Function('module',js+';return module.exports')({exports:{}})
 const tests=[
+ ['Làm đèn lồng',21],['May áo dài',22],['Pha cà phê phin',23],['Bật mưa rơi',13],
  ['Tiệm may',22],['Cửa hàng đèn lồng',21],['Quán cà phê',23],
  ['Đây là đâu?',21,21],['Ở đây có gì?',22,22],['Chỗ này',23,23],
  ['Đây là đâu?',19,19],['Kiệt Trần Phú',19],['Đây là đâu?',18,20],

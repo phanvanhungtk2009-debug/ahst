@@ -1,3 +1,4 @@
+import {coping,louvre,streetCornice} from './conservation'
 import {passage,screen} from './passage'
 import {doorway,turnedSpindle,parapet,warehouse} from './joinery'
 import {trellis} from './trellis'
@@ -47,10 +48,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
    tiledPitch(put,0,y+.076,z,w,len,j*slope,()=>pick(tile))
    if(j>0){
     const n=Math.round(w/.277)
-    for(let k=1;k<n;k++){
-     const x=w*k/n-w/2
-     put(x,depth+.124,front+.034,.138,.077,.138,0x877c71,Math.PI/2,0,pole)
-    }
+    coping({put,pole},w,depth,front,n)
    }
    for(const f of [-1,1])put(f*w*.5,y+.18,z,.17,.34,len+.15,0xa59981,j*slope)
   }
@@ -81,6 +79,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
   for(let j of [-1,1]){
    put(x,y+j*h*.33,.22,width,.072,.056,ebony)
    const u=x+j*(width*.5+.206)
+   louvre({put,ball},u,y,h,j)
    put(u,y,.164,.407,h,.085,wood,0,0,box,j*.13)
    for(let k=.13;k<h-.09;k+=.088)put(u,y-h/2+k,.241,.354,.054,.074,ebony,.42,0,box,j*.13)
    put(x,y+j*(h/2+.126),.128,width+.39,.126,.256,ivory)
@@ -209,6 +208,7 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
  for(const {x,z,a,w,h,type,bank} of rows){
   frame(x,z,a)
   facade({put,beam,pole,ball,leaf},w,h,type)
+  streetCornice({put,beam,pole,ball},w,h,type)
   if([93,100,116.5,123.5,145,152,166,165,188].includes(x)&&type!=='white'&&type!=='lime'){
    trellis({put,beam,leaf,bloom},w,type==='veranda'?5.26:4.49,type==='veranda'?1.83:1.29,Math.floor(x*13+Math.abs(z)*7),x%2?1:-1)
   }

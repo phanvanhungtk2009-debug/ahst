@@ -20,7 +20,12 @@ const scene=new T.Scene(),tick=life(scene)
 tick(0)
 const batches=scene.children.filter(o=>o.isInstancedMesh)
 const initial=batches.map(o=>o.instanceMatrix.array.slice())
-const sleeves=scene.children.find(o=>o.isSkinnedMesh)
+const sleeves=scene.children.find(o=>o.isSkinnedMesh&&o.skeleton.bones.length===6)
+const artisans=scene.children.filter(o=>o.name==='Tay áo nghệ nhân')
+assert.equal(artisans.length,6)
+const cuff=m=>m.getVertexPosition(32*18,new T.Vector3())
+scene.updateMatrixWorld(true)
+const bindCuffs=artisans.map(cuff)
 assert.equal(sleeves.skeleton.bones.length,6)
 const {skinWeight}=sleeves.geometry.attributes
 for(let i=0;i<skinWeight.count;i++){
@@ -45,6 +50,11 @@ for(let t=1;t<=158;t++){
  }
 }
 tick(2)
+scene.updateMatrixWorld(true)
+for(const [i,m] of artisans.entries()){
+ const delta=bindCuffs[i].distanceTo(cuff(m))
+ assert(delta>1e-5&&delta<.2)
+}
 assert(flex>.003)
 assert(batches.every((m,i)=>m.instanceMatrix.array.some((x,k)=>x!==initial[i][k])))
 console.log('Boat path checked at 720 angles, minimum sampled distance to banks',gap)

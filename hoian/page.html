@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hội An 3D 1.8 · Dạo phố cổ</title><style>
+<!doctype html><html lang="vi"><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hội An 3D 1.9 · Dạo phố cổ</title><style>
 body{margin:0;background:#162e29;color:#fff8db;font:14px system-ui;overflow:hidden}canvas{position:fixed;inset:0}
 header,footer{position:fixed;left:0;right:0;padding:24px 4%;pointer-events:none}header{top:0;background:linear-gradient(#11241fcc,transparent);padding-bottom:65px}small{letter-spacing:3px;font-weight:bold;font-size:10px}h1{font:italic 48px Georgia;margin:4px 0}a,button,nav{pointer-events:auto;color:inherit}header a{float:right;text-decoration:none;border:1px solid #fff8;border-radius:25px;padding:9px 15px;background:#11241f66}
 footer{bottom:0;text-align:center;background:linear-gradient(transparent,#10231ff0);padding:58px 0 10px}nav{display:flex;justify-content:center;background:#142a25eb;border:1px solid #ffeaad55;border-radius:36px;padding:5px;width:max-content;margin:12px auto}button{font:600 14px system-ui;background:none;border:none;padding:12px 20px;border-radius:30px;cursor:pointer}button[aria-pressed=true]{color:#291b10;background:#ffcf7a}button:hover{box-shadow:inset 0 0 0 1px #ffcf7a}footer a{font-size:11px} @media(max-width:570px){button{padding:11px 2.15vw;font-size:3.2vw}h1{font-size:36px}header{padding-top:16px}footer{font-size:12px}}
@@ -88,6 +88,7 @@ dialog{max-width:min(360px,80vw);padding:22px;color:#ffedc6;background:#182e29;b
  #task{flex-basis:100%}
  #narrator #speak{margin-right:auto}
 }
+@media(min-width:371px) and (max-width:409px){#guide svg{display:none}#guide{font-size:11px}}
 @media(max-width:370px){#guide{top:135px}.extras{top:61px}header h1{font-size:22px}}
 @media(max-height:510px){
  #guide{top:55px;padding:6px 11px}
@@ -268,9 +269,66 @@ aside{display:flex;align-items:center}
  .inShop.roam #locate{display:none}
  .inShop.roam #stick{bottom:94px}
 }
-</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  1.8</small><h1>Hội An</h1><button id="guide" title="An · Hướng dẫn viên ảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zM21 14h-4v6h2a2 2 0 0 0 2-2z"/></svg>Thuyết minh</button><button id="ask" aria-haspopup="dialog"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>Hỏi An</button><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng và thời tiết"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button><label class="weather" title="Bật hoặc tắt phản chiếu sau mưa"><input id="wet" type="checkbox" checked aria-label="Sau mưa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M8.3 15a4 4 0 0 0 3.7 3.7"/></svg><span>Sau mưa</span></label></aside><footer><div class="cameraRow"><button id="shopsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 9ZM9 21v-6h6v6M9 9l1-6m5 6-1-6"/></svg>Ghé tiệm</button> <select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select> <button id="sourceBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M2 16l6-6 4 5m3-1 3-3 4 5"/></svg>So ảnh mẫu</button></div><div id="shopping" hidden role="group" aria-label="Trải nghiệm trong tiệm">
+#shopping #make,#work,#saveWork{color:#30200d;background:#ffda90}
+@media(max-width:850px){
+ #shopping{display:grid;grid-template-columns:auto auto;gap:4px;padding:6px 8px;border-radius:16px}
+ #shopping>div:last-child{grid-column:1/3}
+ #shopping button{font-size:12px;padding:7px 10px}
+}
+@media(max-width:360px){#shopping button{font-size:11px;padding:8px 7px}}
+body:has(#craft[open])> :not(canvas,#craft){visibility:hidden!important}
+#craft{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:transparent;color:#fff3d9;overflow:hidden}
+#craft::backdrop{background:transparent}
+#craftBar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 4%;background:linear-gradient(#0d1715dd,transparent);pointer-events:none}
+#craft small,#stageLabel{color:#f2cf93;font-weight:600;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+#craftName,#stepTitle{font:normal 30px Georgia,serif;margin:5px 0 0}
+#craft button{padding:10px 16px;font-size:14px;white-space:nowrap;border:1px solid #f8dc9544}
+#backShop{background:#14251fcd}
+#turnPiece{position:absolute;inset:0;cursor:grab;touch-action:none}
+#turnPiece:active{cursor:grabbing}
+#turnPiece:focus-visible{outline:2px solid gold;outline-offset:-4px}
+#recipe{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(93vw,510px);box-sizing:border-box;border-radius:20px;padding:16px 22px;background:#0e251ff5;border:1px solid #d9b26d70;box-shadow:0 8px 36px #10080073}
+#fourSteps,#craftHead,#swatches,#act,#souvenir{display:flex;align-items:center;gap:7px}
+#craftHead{justify-content:space-between}
+#fourSteps i{width:23px;height:3px;border-radius:5px;background:#fff3}
+#fourSteps .past{background:#dab574}
+#fourSteps .now{background:#fff1cb}
+#stepTitle{font-size:24px}
+#instruction{margin:5px 0 11px;line-height:1.45;color:#f3e9d6}
+#act{margin-top:9px;gap:14px}
+#act input{flex:1;min-width:42px;height:34px;margin:0;cursor:pointer;accent-color:#ffcf7e;touch-action:none}
+#swatches button{padding:6px 14px;font-size:13px}
+#swatches button[aria-pressed=true]{background:#344a3e;color:#ffe3ac;border-color:#f6c97f}
+#swatches button[style]::before{content:'';display:inline-block;margin-right:6px;vertical-align:-2px;width:12px;height:12px;border-radius:50%;background:var(--dye);border:1px solid #fffa}
+#craft button:disabled{opacity:.65;cursor:wait}
+@media(max-width:510px),(max-height:650px){
+ #craftBar{padding:10px 4%}
+ #craftName{font-size:22px}
+ #craft small,#stageLabel{font-size:9px;letter-spacing:1.4px}
+ #craft button{padding:8px 10px;font-size:12px}
+ #recipe{bottom:8px;padding:10px 14px;border-radius:15px}
+ #stepTitle{font-size:20px}
+ #instruction{font-size:12px;margin:4px 0 8px}
+ #swatches{gap:5px}
+ #swatches button{padding:6px 9px;font-size:12px}
+ #act{margin-top:6px}
+}
+@media(max-width:365px){
+ #swatches button{padding:6px 7px;font-size:11px}
+ #swatches button[style]::before{width:9px;height:9px;margin-right:3px}
+}
+@media(max-height:510px) and (min-width:560px){
+ #recipe{width:49%;right:2%;left:auto;transform:none;bottom:50%;translate:0 50%}
+ #craftBar{padding:6px 3%}
+ #craftName{font-size:18px}
+ #swatches button{padding:5px 6px;font-size:11px}
+ #swatches button[style]::before{width:9px;height:9px;margin-right:3px}
+}
+@media(max-width:800px),(max-height:510px){.weather span{display:none}}
+@media(max-width:372px){aside button{padding:7px 8px}}
+</style><body><header><a href="/">← Đà Nẵng</a><small>PHỐ CỔ • 3D  /  1.9</small><h1>Hội An</h1><button id="guide" title="An · Hướng dẫn viên ảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zM21 14h-4v6h2a2 2 0 0 0 2-2z"/></svg>Thuyết minh</button><button id="ask" aria-haspopup="dialog"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>Hỏi An</button><button id="snapshot" title="Tải ảnh lưu niệm" aria-label="Tải ảnh lưu niệm"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="extras"><button id="house">Nhà cổ</button><button id="mapbtn">Bản đồ</button><button id="sound" aria-pressed="false">Bật tiếng</button><button id="fly" aria-pressed="false">Flycam</button></div></header><aside aria-label="Ánh sáng và thời tiết"><button>Ngày</button><button>Hoàng hôn</button><button>Đêm</button><label class="weather" title="Bật hoặc tắt phản chiếu sau mưa"><input id="wet" type="checkbox" checked aria-label="Sau mưa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M8.3 15a4 4 0 0 0 3.7 3.7"/></svg><span>Sau mưa</span></label><label class="weather" title="Mưa rơi"><input type="checkbox" id="shower" aria-label="Mưa rơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 2 7M9 13l-2 4m7-4-4 8m8-6-2 4"/></svg><span>Mưa</span></label></aside><footer><div class="cameraRow"><button id="shopsBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v9h16v-9M2 9l3-6h14l3 6a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 9ZM9 21v-6h6v6M9 9l1-6m5 6-1-6"/></svg>Ghé tiệm</button> <select id="perspective" aria-label="Góc máy theo ảnh"><option value="">Góc máy theo ảnh</option></select> <button id="sourceBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 1v22M2 16l6-6 4 5m3-1 3-3 4 5"/></svg>So ảnh mẫu</button></div><div id="shopping" hidden role="group" aria-label="Trải nghiệm trong tiệm">
  <div aria-live="polite"><strong id="shopTitle"></strong><span id="sampleName"></span></div>
- <div id="samples"></div><div><button id="nextShop" aria-haspopup="dialog">Tiệm khác</button><button id="toStreet">Ra phố →</button></div></div>
+ <div id="samples"></div><div><button id="make" aria-haspopup="dialog"></button><button id="nextShop" aria-haspopup="dialog">Tiệm khác</button><button id="toStreet">Ra phố →</button></div></div>
 <div id="levels" hidden role="group" aria-label="Tham quan nhà cổ"><button id="ground">Tầng 1</button><button id="stairs">Cầu thang</button><button id="upper">Tầng 2</button><button id="balcony">Ban công</button></div><span id="hint" aria-live="polite"></span><nav id="spots"></nav>
 <div id="progressWalk" hidden>
  <div id="routeHead"><strong id="street"></strong><span id="covered"></span></div>
@@ -304,5 +362,15 @@ aside{display:flex;align-items:center}
  <p id="imageState" role="status">Đang tải ảnh mẫu…</p>
  <button type="button" id="backToTown">Trở lại phố cổ</button>
  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</dialog>
+<dialog id="craft" aria-labelledby="craftName">
+ <div id="turnPiece" tabindex="0" role="group" aria-label="Xoay vật mẫu bằng cách kéo ngang hoặc dùng phím trái và phải"></div>
+ <div id="craftBar"><div><small>Hội An · Phố Trần Phú</small><h2 id="craftName"></h2></div><button id="backShop">Trở lại tiệm ×</button></div>
+ <section id="recipe">
+  <div id="craftHead"><span id="stageLabel"></span><span id="fourSteps" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div aria-live="polite"><h3 id="stepTitle"></h3><p id="instruction"></p></div>
+  <div id="how"><div id="swatches"></div><div id="act"><input type="range" min="0" max="100" value="0" id="finishStep"><button id="work"></button></div></div>
+  <div id="souvenir" hidden><button id="saveWork">Lưu ảnh</button><button id="again">Làm lại</button></div>
+ </section>
 </dialog>
 <script>APP_HERE</script></body></html>
