@@ -60,7 +60,7 @@ function classifier(){
  return q=>scores(encode(features(q)))
 }
 let predict
-const mainTopic={0:2,1:9,2:10,3:0,4:10,5:12,6:15,7:13,8:5,9:13,10:10,11:12,12:14,13:14,14:11,15:7,16:8,17:23,18:25,19:26,20:25}
+const mainTopic={0:2,1:9,2:10,3:0,4:10,5:12,6:15,7:13,8:5,9:13,10:10,11:12,12:14,13:14,14:11,15:7,16:8,17:23,18:25,19:26,20:25,21:27,22:28,23:29}
 function reply(i){
  const [title,view,ref,text]=stories[i]
  return {title,text,view,reference:references[ref]}

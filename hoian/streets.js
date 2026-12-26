@@ -77,7 +77,13 @@ export function shopHouses(scene,houses,{frame,put,lantern,glass,pole,flowers}){
  const clay=[0x574536,0x6c4937,0x744d3e,0x855a42,0x66483b]
  const wood=0x523427,dark=0x302320
  for(const [id,x,z,w,d,a,levels] of houses){
-  const [ring,faces]=streets.lots[id],cell=Math.floor(x/54)+','+Math.floor(z/54)
+  // The two deep parcels continue behind the new open timber bays.
+  // Keep the back wings and replace only the overlapping street-facing ends.
+  const [outline,fronts]=streets.lots[id]
+  const shared=id==='636069603'||id==='636069604'
+  const ring=shared?outline.map(([u,v])=>[u,Math.min(v,-22.3-.0496*(u-129.38))]):outline
+  const faces=shared?[]:fronts
+  const cell=Math.floor(x/54)+','+Math.floor(z/54)
   if(!batches.has(cell))batches.set(cell,{xyz:[],rgb:[],uv:[]})
   const {xyz,rgb,uv}=batches.get(cell)
   let kind=2

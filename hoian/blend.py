@@ -71,6 +71,25 @@ obj.data.extrude=.004
 gold=b.data.materials.new('Gold leaf')
 gold.diffuse_color=(1,.68,.22,1)
 obj.data.materials.append(gold)
+# Illustrated storefronts along Trần Phú. Place local lamps over the counters.
+for x,title,inner in [(137,'ĐÈN LỒNG','ĐÈN LỤA'),(145,'TIỆM MAY','LỤA HỘI AN'),(152,'CÀ PHÊ','CÀ PHÊ PHIN')]:
+ a=-.04956
+ z=-15.2-.0496*(x-129.38)
+ for v,y,text in [(.255,3.839,title),(-6.416,3.437,inner)]:
+  b.ops.object.text_add(location=(x-v*math.sin(a),-z-v*math.cos(a),y),rotation=(math.pi/2,0,-a))
+  plaque=b.context.object
+  plaque.data.font=obj.data.font
+  plaque.data.body=text
+  plaque.data.align_x='CENTER'
+  plaque.data.align_y='CENTER'
+  plaque.data.size=.189
+  plaque.data.extrude=.003
+  plaque.data.materials.append(gold)
+ b.ops.object.light_add(type='POINT',location=(x+3.38*math.sin(a),-z+3.38*math.cos(a),3.46))
+ lamp=b.context.object.data
+ lamp.energy=145
+ lamp.color=(1,.71,.39)
+ lamp.shadow_soft_size=.51
 # Market sign uses the local axis from sites.js.
 a=math.pi-.084
 b.ops.object.text_add(location=(566.9+.33*math.sin(a),36.94+.33*math.cos(a),5.7),rotation=(math.pi/2,0,-a))
@@ -84,4 +103,4 @@ sign.data.extrude=.012
 sign.data.materials.append(mats['502c1e'])
 b.ops.object.light_add(type='SUN',rotation=(.6,-.5,0));b.context.object.data.energy=3
 b.context.scene['source']='© OpenStreetMap contributors ODbL https://www.openstreetmap.org/copyright'
-b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.7.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/'HoiAn-1.8.blend'),compress=True)

@@ -90,5 +90,14 @@ export const stories=[
   'áo dài|áo dài bên hiên|nón lá|người cầm quạt|cô gái áo đỏ|cô gái mặc áo dài|quạt tròn|xem áo dài ở đâu|chân dung bên hiên'],
  ['Kiệt nhỏ Trần Phú',19,6,
   'Chọn Tự do và đi qua hai hàng đèn lồng. Bạn có thể rẽ phải vào sân có cây xanh. Trục kiệt dài khoảng 22 m theo OpenStreetMap. Cổng gỗ, hoa giấy và sân trong được dựng minh họa.',
-  'kiệt nhỏ|kiệt Trần Phú|kiệt nhỏ Trần Phú|ngõ nhỏ|hẻm nhỏ|ngõ đèn lồng|sân trong ở đâu|vào kiệt']
+  'kiệt nhỏ|kiệt Trần Phú|kiệt nhỏ Trần Phú|ngõ nhỏ|hẻm nhỏ|ngõ đèn lồng|sân trong ở đâu|vào kiệt'],
+ ['Tiệm đèn lồng',21,null,
+  'Đây là tiệm đèn lồng mô phỏng trên đường Trần Phú. Chọn một trong bốn màu để đổi lụa trên đôi đèn lớn. Thử chuyển từ Ngày sang Đêm để nhìn ánh đèn hắt lên quầy gỗ.',
+  'tiệm đèn lồng|cửa hàng đèn lồng|ghé tiệm đèn|đổi màu đèn lụa|vào tiệm đèn lồng|xem đèn lụa'],
+ ['Tiệm may',22,null,
+  'Trong gian may mô phỏng, bạn có thể chọn màu vải cho hai chiếc áo dài. Đến gần quầy để xem máy may tay quay và thước dây của người thợ. Cửa hàng đèn lồng và quán cà phê ở hai bên tiệm.',
+  'tiệm may|nhà may|đổi màu áo dài|chọn vải|may áo dài|thợ may|chọn màu vải|xem tiệm may'],
+ ['Quán cà phê',23,null,
+  'Hãy chọn Ngồi ngắm phố để nhìn ra đường Trần Phú từ bàn bên cửa. Trên tách là phin pha cà phê. Chọn Đứng dậy để trở về lối vào. Đây là một quán dựng minh họa cho chuyến đi.',
+  'quán cà phê|cafe|quán cafe|cà phê phin|ngồi ngắm phố|uống cà phê|vào quán cà phê']
 ]

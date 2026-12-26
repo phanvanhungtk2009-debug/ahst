@@ -8,7 +8,9 @@ import {facade} from './facade'
 // Photo studies. Dimensions in metres are inferred from doors and handrails.
 // Centres follow the direction of Trần Phú, not individual cadastral lots.
 import {retainSite,tanky} from './sites'
-export const axisZ=x=>-10.78-.0496*(x-129.38)
+import {axisZ,shops} from "./shops"
+import {workshop} from "./workshop"
+export {axisZ}
 export const riverZ=x=>87.51+.12242*(x-127.1)
 export const rows=[]
 for(const side of [-1,1]){
@@ -212,7 +214,11 @@ export function oldtown({tree,frame,put,beam,pole,ball,box,leaf,silk,glass,light
   }
   const old=type==='old',col=old?0xcfa958:pick(paint)
   const isShop=['white','veranda','lime','awning'].includes(type)
-  if(isShop)doorway({put,beam,box,pole,ball,lamp},w,h,col,Math.round(x))
+  const shop=!bank&&a<0&&shops.find(s=>s.x===x)
+  if(isShop){
+   doorway({put,beam,box,pole,ball,lamp},w,h,col,Math.round(x),!!shop)
+   if(shop)workshop({put,beam,pole,ball,lamp,leaf,bloom,light},shop,h,col)
+  }
   else if(type==='timber'){
    put(0,(h+4.11)/2,-3.55,w,h-4.11,7.1,col)
    for(const j of [-1,1])put(j*2.813,2.67,-3.55,3.374,2.94,7.1,col)

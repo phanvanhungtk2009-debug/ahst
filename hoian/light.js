@@ -1,3 +1,4 @@
+import {craftLight} from './craftLight'
 import {contactMap,contactFinish} from './contact'
 import {lightFromLanterns} from './lanternLight'
 import {groveFinish} from './trees'
@@ -10,7 +11,7 @@ import {limewash} from './materials'
 import {leaves} from './foliage'
 import * as T from 'three'
 
-export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
+export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field,displayTint){
  const plaster=limewash()
  const ground=contactMap(scene)
  const photos=photoMaps()
@@ -18,6 +19,7 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
  scene.traverse(o=>{
   if(!o.isMesh||!o.material.isMeshStandardMaterial||seen.has(o.material))return
   const mat=o.material;seen.add(mat)
+  if(mat.name==='pewter')mat.metalness=.61
   mat.customProgramCacheKey=()=>mat.name
   mat.onBeforeCompile=s=>{
    if(['bark','spray','twig'].includes(mat.name)){
@@ -90,8 +92,15 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
      totalEmissiveRadiance+=rib*(.095+min(night,.61)*3.52)*(cloth+vec3(.094,.039,.004))*(.27+belly);
      totalEmissiveRadiance+=rib*vec3(.95,.43,.096)*night*.56*pow(belly,5.);
     `:mat.name==='silk'?`
-     float rib=.82+.18*cos(atan(localP.x,localP.z)*14.);
-     totalEmissiveRadiance+=rib*(.14+night*2.25)*(diffuseColor.rgb+vec3(.22,.076,.004))*(1.-2.7*localP.y*localP.y);
+     float phi=atan(localP.x,localP.z);
+     float rib=.82+.18*cos(phi*14.);
+     float satin=1.-smoothstep(.66,.997,cos(phi*14.));
+     rib*=.79+.21*satin;
+     float core=exp(-21.*localP.y*localP.y);
+     float weft=sin(localP.y*243.+.4*cos(phi*9.));
+     diffuseColor.rgb*=rib*(.94+.06*weft);
+     totalEmissiveRadiance+=rib*(.094+night*1.21)*(diffuseColor.rgb+vec3(.051,.023,.004))*(1.-2.7*localP.y*localP.y);
+     totalEmissiveRadiance+=core*night*rib*vec3(.38,.134,.031);
     `:mat.name==='glass'?`
      diffuseColor.rgb*=.22;
      float pane=.8-.53*smoothstep(.18,.49,abs(localP.x))-.11*smoothstep(.29,.49,abs(localP.y));
@@ -175,6 +184,8 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
    if(mat.name==="foliage")leaves(s)
    if(mat.name==="bracts")flowerSilk(s)
    if(mat.name==="surface"){photoFinish(s,photos);patinaFinish(s,wet)}
+   if(mat.name==='pewter')s.fragmentShader=s.fragmentShader.replace('// finish roughness','roughnessFactor=.24+.06*patina;')
+   craftLight(s,mat.name)
    if(mat.name.startsWith('street-'))pavingFinish(s,mat.name.slice(7))
    if(mat.name==='surface'||mat.name.startsWith('street-'))contactFinish(s,ground)
    if(!['lantern','silk'].includes(mat.name))lightFromLanterns(s,field,night)
@@ -183,10 +194,11 @@ export function lighting(scene,bulbs,sky,sun,hemi,night,wet,field){
  const points=new T.BufferGeometry()
  points.setAttribute('position',new T.Float32BufferAttribute(bulbs.flatMap(([p])=>p.toArray()),3))
  points.setAttribute('color',new T.Float32BufferAttribute(bulbs.flatMap(([,c])=>c.toArray()),3))
- const haze=new T.ShaderMaterial({uniforms:{night},transparent:true,depthWrite:false,vertexColors:true,blending:T.AdditiveBlending,
- vertexShader:`varying vec3 tint;void main(){
-  tint=color;vec4 p=modelViewMatrix*vec4(position,1.);
-  p.xyz-=normalize(p.xyz)*.32;
+ points.setAttribute('sampleLamp',new T.Float32BufferAttribute(bulbs.map(b=>b[2]?1:0),1))
+ const haze=new T.ShaderMaterial({uniforms:{night,displayTint},transparent:true,depthWrite:false,vertexColors:true,blending:T.AdditiveBlending,
+ vertexShader:`attribute float sampleLamp;uniform vec3 displayTint;varying vec3 tint;void main(){
+  tint=mix(color,displayTint,sampleLamp);vec4 p=modelViewMatrix*vec4(position,1.);
+  p.xyz-=normalize(p.xyz)*mix(.32,.414,sampleLamp);
   gl_Position=projectionMatrix*p;gl_PointSize=clamp(1290./max(1.,-p.z),1.,220.);
  }`,fragmentShader:`varying vec3 tint;uniform float night;void main(){
   float d=length(gl_PointCoord-.5);

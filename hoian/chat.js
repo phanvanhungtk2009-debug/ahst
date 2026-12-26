@@ -1,5 +1,5 @@
 import {answer} from './answer'
-const labels={0:'Chùa Cầu',1:'Trần Phú',2:'Sông Hoài',3:'Toàn cảnh',6:'Nhà cổ',7:'Phố hoa giấy',8:'Tấn Ký',11:'Mái ngói',13:'Đèn lồng',14:'Sân trời',15:'Phúc Kiến',16:'Chợ Hội An',17:'Bến Bạch Đằng'}
+const labels={0:'Chùa Cầu',1:'Trần Phú',2:'Sông Hoài',3:'Toàn cảnh',6:'Nhà cổ',7:'Phố hoa giấy',8:'Tấn Ký',11:'Mái ngói',13:'Đèn lồng',14:'Sân trời',15:'Phúc Kiến',16:'Chợ Hội An',17:'Bến Bạch Đằng',18:'Áo dài bên hiên',19:'Kiệt nhỏ Trần Phú',20:'Quạt lụa',21:'Tiệm đèn lồng',22:'Tiệm may',23:'Quán cà phê'}
 const prompts={0:'Cầu thờ ai?',1:'Vì sao nhà hẹp ngang?',2:'Cách thả hoa đăng?',8:'Mắt cửa có ý nghĩa gì?',15:'Hội quán thờ ai?',16:'Chợ nằm ở đâu?',17:'Cách dạo bến?'}
 export function chat({guided,go,getView}){
  const $=id=>document.getElementById(id)

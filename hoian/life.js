@@ -1,3 +1,4 @@
+import {shops} from './shops'
 import {lightFromLanterns} from './lanternLight'
 import {wrapSleeves,handOnFan,paintedFan} from './silk'
 import {hairCap,longHair,tailoringMesh,shoe} from './portraits'
@@ -45,17 +46,19 @@ export function life(scene,wakes,traffic={}){
  }
  function person(a,i,seated=false,row=false,cycling=false,guide=false,selling=false){
   // Torso, shoulders and head turn independently of the walking cycle.
-  const walking=a.walker,fan=a.fan,photo=a.photo
+  const walking=a.walker,fan=a.fan,photo=a.photo,craft=a.craft
   const root=link(a,0,0,0,()=>0)
   if(walking)root.offset=pelvis
   else if(!row&&!seated)root.offset=()=>-.019
-  const torso=link(root,0,0,0,t=>seated||row?0:walking?-.026+.005*Math.sin(2*t):.006*Math.sin(t))
+  const torso=link(root,0,0,0,t=>craft?-.017+.014*Math.sin(.84*t):seated||row?0:walking?-.026+.005*Math.sin(2*t):.006*Math.sin(t))
   torso.yaw=t=>seated||row?0:walking?-.077*Math.cos(t-.17):.032*Math.cos(t)
   if(walking)torso.roll=t=>.018*Math.sin(t)
+  if(craft)torso.offset=t=>.004*Math.sin(1.82*t+i)
+  const attentive=a.attentive??(()=>0),gaze=a.gaze
   a=torso
   const dress=!seated&&!row&&i%4===1
   const tan=skin[(i+1)%skin.length],hip=seated?.4:.88
-  const shirt=fan?0x9e1032:guide?0x971940:cycling?[0x2359a8,0x357baa,0x8a67aa][i%3]:row?0x2f64a8:shirts[i%shirts.length]
+  const shirt=craft?[0xbd2446,0x208076,0xf6e9cd][craft-1]:fan?0x9e1032:guide?0x971940:cycling?[0x2359a8,0x357baa,0x8a67aa][i%3]:row?0x2f64a8:shirts[i%shirts.length]
   const pants=guide||dress&&i%3?0xf6e5cb:[0x37323b,0x262932,0x364353,0x675846,0x504b49][i%5]
   piece(a,dress?coat:tunic,shirt,0,hip,0,1,1,1)
   if(!dress&&!row){
@@ -67,17 +70,28 @@ export function life(scene,wakes,traffic={}){
    piece(a,box,0xb68759,.15,hip-.028,0,.015,.027,.059)
   }
   piece(a,ball,pants,0,hip,0,.222,.169,.297)
-  piece(a,rod,tan,0,hip+.65,0,.113,.2,.115)
-  const head=link(torso,0,hip+.653,0,t=>guide?.033*Math.sin(t*3.1):fan?-.027+.026*Math.cos(1.44*t):.018*Math.cos(t))
+  piece(a,rod,tan,0,hip+.65,0,.122,.19,.12)
+  if(dress){
+   for(const f of [-1,1]){
+    piece(a,rod,0xe8b476,0,hip+.619+f*.025,0,.136,.006,.139)
+    piece(a,ball,shirt,.081,hip+.566,f*.071,.034,.033,.047)
+   }
+  }
+  const head=link(torso,0,hip+.653,0,t=>craft?-.173+.067*Math.sin(t*.86)+attentive()*.209:guide?.033*Math.sin(t*3.1):fan?-.027+.026*Math.cos(1.44*t):.018*Math.cos(t))
   head.pivot=hip+.653
   head.roll=t=>fan?.062+.024*Math.sin(t*.84):.023*Math.sin(t*.84+i)
   head.features={i,guide,dress,fan}
-  head.yaw=t=>fan?-.025+.117*Math.sin(t*.61):guide?.17*Math.sin(.73*t):.15*Math.sin(.37*t+i)
+  head.yaw=t=>craft?.18*Math.sin(.67*t+i)*(1-attentive())+attentive()*gaze():fan?-.025+.117*Math.sin(t*.61):guide?.17*Math.sin(.73*t):.15*Math.sin(.37*t+i)
   a=head
   piece(a,face,tan,.014,hip,0,1,1,1)
   const color=[0x221815,0x281f1c,0x1f1714,0x40271e,0x201b19][i%5]
   piece(a,hair[i%2],color,0,hip,0,1,1,1)
   if(dress){
+   if(craft){
+    piece(a,ball,color,-.128,hip+.813,0,.129,.146,.164)
+    piece(a,rod,0xb29149,-.118,hip+.849,0,.009,.253,.009,0,0,false,1.31)
+    for(const f of [-1,1])piece(a,ball,0xf5deb4,.019,hip+.765,f*.106,.014,.024,.014)
+   }
    piece(a,locks,color,0,hip,0,1,1,1)
    for(const j of [-1,1]){
     piece(a,locksSide,color,-.04,hip+.844,j*.097,1.41,1.36,.94,-.117)
@@ -110,6 +124,20 @@ export function life(scene,wakes,traffic={}){
    piece(a,hoop,0x954d24,.268,hip+.373,.013,.283,.016,.283,Math.PI/2)
    piece(a,hoop,0xedcf9d,.278,hip+.373,.013,.275,.009,.275,Math.PI/2)
    paintedFan({piece,ball,rod},a,hip+.373)
+  }
+  if(craft===3){
+   piece(a,box,0x344237,.143,hip+.222,0,.039,.568,.292)
+   for(const j of [-1,1]){
+    piece(a,rod,0x81513c,.123,hip+.528,j*.089,.021,.188,.041,.38)
+    piece(a,ball,0xe4b873,.166,hip+.449,j*.089,.011,.019,.018)
+   }
+   piece(a,box,0x9e6a42,.161,hip+.259,0,.009,.068,.127)
+  }
+  if(craft===2){
+   for(const j of [-1,1]){
+    piece(a,rod,0xffc952,.121,hip+.388,j*.074,.014,.46,.033,.135)
+    for(let k=0;k<15;k++)piece(a,box,0x493121,.161-.004*k,hip+.172+k*.029,j*.074,.006,.004,k%3?.011:.023)
+   }
   }
   piece(a,rod,shirt,0,hip+.62,0,.134,.056,.138)
   if(!seated&&!row&&i%4===2){
@@ -162,11 +190,19 @@ export function life(scene,wakes,traffic={}){
    const ankle=link(shin,0,-.407,0,t=>walking?stride(t,j)[2]:seated?0:.016-.045*j)
    piece(ankle,leather,dress?0x471d21:0x332620,0,0,0,1,dress?.86:1,dress?.85:1)
    if(fan){handOnFan({piece,ball,rod},a,j,tan);continue}
-   const arm=link(a,0,hip+.504,j*.19,t=>photo&&j===1?1.05:selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
+   const arm=link(a,0,hip+.504,j*.19,t=>craft?.39+.087*Math.sin(t*1.83+j):photo&&j===1?1.05:selling?.46+j*.31*Math.sin(t):guide?.16:row?.65+.43*Math.sin(t):seated?.32:walking?-.113-j*.29*Math.cos(t-.14):-.114+.04*Math.sin(t+j))
    piece(arm,sleeve,shirt,0,0,0,1,1,.94)
    if(!guide)arm.roll=t=>-j*(.105+.025*Math.cos(2*t))
    if(guide)arm.roll=t=>j*(j<0&&traffic.talking?-.63-.32*Math.sin(1.55*t):-.14)
-   const wrist=link(arm,0,-.27,0,t=>photo&&j===1?1.19:selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
+   const wrist=link(arm,0,-.27,0,t=>craft?1.09+.142*Math.sin(t*1.83+j+.82):photo&&j===1?1.19:selling?.8+j*.28*Math.sin(t+.66):guide?j<0?.91+.21*Math.cos(1.6*t):.52:row?.86-.24*Math.cos(t):seated?.8:walking?.31-j*.105*Math.cos(t-.38):.24)
+   if(craft){
+    arm.roll=t=>j*(.09+.068*Math.sin(t))
+    wrist.yaw=t=>j*(.29+.13*Math.cos(t))
+    if(j===1&&craft!==2){
+     piece(wrist,rod,craft===3?0xf5ddaf:0xb77121,.028,-.367,0,.099,.119,.099,-1.43)
+     if(craft===1)piece(wrist,ball,0xfa7722,.097,-.389,0,.18,.145,.155)
+    }
+   }
    if(photo&&j===1){
     const phone=link(wrist,0,-.327,0,()=>-2.24)
     piece(phone,box,0x161725,.025,.039,0,.018,.148,.078)
@@ -184,6 +220,15 @@ export function life(scene,wakes,traffic={}){
   }
  }
  const shadow=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+ const keepers=shops.map((s,i)=>{
+  const a=actor()
+  a.craft=i+1
+  const point=at(s.site,i===1?-.282:-.077,-5.442)
+  a.attentive=()=>traffic.eye?1-T.MathUtils.smoothstep(Math.hypot(point[0]-traffic.eye.x,point[1]-traffic.eye.z),1.66,3.45):0
+  a.gaze=()=>traffic.eye?T.MathUtils.clamp(Math.atan2(traffic.eye.x-point[0],traffic.eye.z-point[1])-.04956,-.56,.56):0
+  person(a,[1,9,8][i])
+  return {a,point,angle:-Math.PI/2-s.site[2]}
+ })
  const visitor=actor();visitor.fan=true
  person(visitor,25)
  const upstairs=[actor(),actor()]
@@ -350,6 +395,7 @@ export function life(scene,wakes,traffic={}){
  }
  return t=>{
   clock.value=t
+  keepers.forEach(({a,point,angle},i)=>place(a,point[0],1.41,point[1],angle,.957,t*.88+i))
   place(visitor,115.72,1.263,-12.99,-2.47,.934,t*.75)
   for(const [i,guest] of upstairs.entries()){
    const x=135.66+2.42*i
@@ -437,8 +483,9 @@ export function life(scene,wakes,traffic={}){
     if(mesh.geometry.attributes.features){
      const {i,guide,dress}=a.features
      const open=1-.984*Math.max(0,1-Math.abs(((t*.251+i*.161)%1)-.5)*44)
+     const gaze=.0012*Math.tanh(5.*Math.sin(t*1.25+i*23))+.00047*Math.cos(t*2.13)
      const jaw=guide&&traffic.talking?.002*(1+Math.sin(t*23)):.00035*Math.sin(t*.73+i)
-     mesh.geometry.attributes.features.setXYZW(visible,open,.73+.23*Math.cos(.91*t+i),jaw,dress?1:.08)
+     mesh.geometry.attributes.features.setXYZW(visible,open,.73+.23*Math.cos(.91*t+i),jaw+gaze,dress?1:.08)
     }
     if(swing)swing.setX(visible,a.root?.swing??0)
     if(traffic.cull)mesh.setColorAt(visible,tint.setHex(c))

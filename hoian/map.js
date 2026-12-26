@@ -1,3 +1,5 @@
+import {shops} from './shops'
+import {at} from './sites'
 import {kiosks} from './lanes'
 import {landing} from './waterfront'
 import {walls} from './sites'
@@ -14,7 +16,8 @@ export const places=[
  ['Phúc Kiến',492.5,-42,-1.48,'Lối vào Hội quán Phúc Kiến trên đường Trần Phú. Qua cổng giữa để ngắm sân.',6],
  ['Chợ Hội An',567.9,-49.45,1.66,'Mặt chợ phía Trần Phú. Đi giữa hai dãy sạp, qua đôi quang gánh bên tay phải.',7],
  ['Bạch Đằng',...landing,'Dọc bờ sông Hoài có dãy nhà vàng và thuyền gỗ. Chọn Hoàng hôn để xem ánh đèn phản chiếu trên nền đá ướt.',2],
- ['Chợ đêm',-8.27,142.09,-1.465,'Chợ đêm Nguyễn Hoàng ở bờ An Hội. Chọn Đêm để ngắm hai dãy sạp đèn lồng rồi đi về phía sông Hoài.',-1]
+ ['Chợ đêm',-8.27,142.09,-1.465,'Chợ đêm Nguyễn Hoàng ở bờ An Hội. Chọn Đêm để ngắm hai dãy sạp đèn lồng rồi đi về phía sông Hoài.',-1],
+ ['Dãy cửa tiệm',...at(shops[1].site,0,3.89),shops[1].site[2]-Math.PI/2,'Trên đường Trần Phú, đi thẳng vào tiệm may. Bên trái là tiệm đèn lồng, bên phải là quán cà phê. Cả ba đều là không gian minh họa.',-1]
 ]
 export function mapUI(camera,free,trip,follow){
  const $=id=>document.getElementById(id)
@@ -58,7 +61,7 @@ export function mapUI(camera,free,trip,follow){
   for(const [i,[name,u,y]] of places.entries()){
    c.fillStyle='#ae4523';c.beginPath();c.arc(px(u),py(y),large?10:7,0,7);c.fill()
    c.lineWidth=5;c.strokeStyle='#fff1cc';c.fillStyle='#372820'
-   const tx=px(u)+(large?[-75,70,-76,0,-54,55,0,0][i]:0),ty=py(y)+([2,3,5,6,7].includes(i)?37:-24)
+   const tx=px(u)+(large?[-75,70,-76,0,-54,55,0,0,30][i]:0),ty=py(y)+([2,3,5,6,7].includes(i)?37:-24)
    c.strokeText(name,tx,ty);c.fillText(name,tx,ty)
   }
   camera.getWorldDirection(v);c.save();c.translate(px(x),py(z));c.rotate(Math.atan2(v.z,v.x))

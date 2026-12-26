@@ -8,12 +8,12 @@ export function turnedSpindle(){
  return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),10)
 }
 const ebony=0x342019,wood=0x553425,stone=0xb0a485,ivory=0xe7d9bb,brass=0xc48840
-export function doorway({put,beam,box,pole,ball,lamp},w,h,col,index){
+export function doorway({put,beam,box,pole,ball,lamp},w,h,col,index,open=false){
  // A real opening in the wall, with a shaded display bay 2.4 m deep.
  const half=.977,side=w/2-half
  for(const j of [-1,1]){
-  put(j*(side/2+half),(h+1.21)/2,-3.55,side,h-1.21,7.1,col)
-  put(j*.972,2.68,-1.18,.116,2.84,2.47,wood)
+  put(j*(side/2+half),(h+1.21)/2,open?-.11:-3.55,side,h-1.21,open?.22:7.1,col)
+  if(!open)put(j*.972,2.68,-1.18,.116,2.84,2.47,wood)
   put(j*1.01,2.68,.085,.158,2.94,.231,ebony)
   put(j*1.01,1.555,.103,.208,.376,.278,stone)
   put(j*1.01,3.991,.152,.211,.155,.284,wood)
@@ -30,6 +30,7 @@ export function doorway({put,beam,box,pole,ball,lamp},w,h,col,index){
   }
  }
  put(0,(4+h)/2,-3.55,half*2,h-4,7.1,col)
+ if(open)return
  put(0,2.646,-4.74,2*half,2.82,4.72,0x21170f)
  put(0,1.351,-.99,1.981,.138,2.86,0x81644a)
  put(0,3.972,-1.09,2.12,.088,2.6,0x493122)

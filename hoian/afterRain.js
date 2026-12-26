@@ -1,3 +1,4 @@
+import {insideShop} from './shops'
 import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
 import {market,at} from './sites'
@@ -71,6 +72,7 @@ function pavement(scene){
  return geo
 }
 export function paving(scene,river,night,wet){
+ const look=new T.Vector3()
  const shader={
   uniforms:{color:{value:null},textureMatrix:{value:null},tDiffuse:{value:null}},
   vertexShader:`
@@ -168,6 +170,6 @@ export function paving(scene,river,night,wet){
   const {x,y,z}=eye.position
   river.visible=!(x>16&&x<620&&z<-.31&&y<6.4)
   floor.material.uniforms.elapsed.value=t*.001
-  floor.visible=wet.value>0&&y>1.227&&y<60&&x<900
+  floor.visible=wet.value>0&&y>1.227&&y<60&&x<900&&!(insideShop(eye.position)&&eye.getWorldDirection(look).z<-.25)
  }
 }

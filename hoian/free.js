@@ -1,3 +1,4 @@
+import {shopFloor} from "./shops"
 import {passageLots} from './passage'
 import {kiosks} from './lanes'
 import {landing} from './waterfront'
@@ -43,6 +44,8 @@ function land(x,z,ring){
 }
 const bridges=data.roads.filter(r=>r[3])
 export function floorAt(x,z,height){
+ const shop=shopFloor(x,z)
+ if(shop!==undefined)return shop
  const room=houseFloor(x,z,height)
  if(room!==undefined)return room
  const u=(x-2.465)*.997+(z+12.975)*.0773,v=(z+12.975)*.997-(x-2.465)*.0773

@@ -1,3 +1,5 @@
+import {visit} from './visit'
+import {shops,insideShop} from './shops'
 import {lanternField,lightRig} from './lanternLight'
 import {stages} from './itinerary'
 import {sunset,paving} from './afterRain'
@@ -49,11 +51,17 @@ scene.add(sky)
 const bulbs=town(scene,registerTrunk)
 const batches=scene.children.filter(mesh=>mesh.isInstancedMesh)
 for(const mesh of batches)mesh.computeBoundingSphere()
+const sight=new T.Vector3()
 function detailLevel(){
  const eye=camera.position
+ const facingIn=activeShop&&eye.z<activeShop.site[1]-.45&&camera.getWorldDirection(sight).z<-.54
  scene.fog.density=.004-.00123*T.MathUtils.smoothstep(eye.y,10,73)
  for(const mesh of batches){
   const range=Math.max(0,eye.distanceTo(mesh.boundingSphere.center)-mesh.boundingSphere.radius)
+  if(facingIn&&range>39){
+   mesh.visible=false
+   continue
+  }
   const max=mesh.instanceMatrix.count
   // Smallest parts are last. At street level, skip detail behind distant blocks.
   const high=eye.y>32
@@ -87,9 +95,25 @@ roomLight.position.set(roomX,3.81,roomZ)
 const loftLight=new T.PointLight(0xffd99b,19,8,1.6)
 loftLight.position.set(roomX,6.92,roomZ)
 scene.add(roomLight,loftLight)
+// Reuse the two interior practicals. The historic house is in another block.
+let activeShop
+function shopLight(){
+ const shop=insideShop(camera.position,true)
+ if(shop!==activeShop){
+  activeShop=shop
+  const [x,z]=shop?at(shop.site,.38,-3.38):[roomX,roomZ]
+  const [a,b]=shop?at(shop.site,0,-.46):[roomX,roomZ]
+  roomLight.position.set(x,shop?3.46:3.81,z)
+  loftLight.position.set(a,shop?3.64:6.92,b)
+ }
+ roomLight.intensity=shop?7+night.value*1.5:21
+ loftLight.intensity=shop?9-night.value*7:19
+ loftLight.color.setHex(shop?0xffeddb:0xffd99b)
+}
 const field=lanternField(bulbs)
 const aimLight=lightRig(r,camera,sun,night)
-const twilight=lighting(scene,bulbs,sky,sun,hemi,night,wet,field)
+const displayTint={value:new T.Color(shops[0].variants[0][1])}
+const twilight=lighting(scene,bulbs,sky,sun,hemi,night,wet,field,displayTint)
 const sign=document.createElement('canvas')
 sign.width=512;sign.height=96
 const ink=sign.getContext('2d')
@@ -233,6 +257,10 @@ function labelStudy(text,site,y,z,w,h,x=0){
  const [u,v]=at(site,x,z)
  o.position.set(u,y,v);o.rotation.y=-site[2]
 }
+for(const s of shops){
+ labelStudy(s.sign,s.site,3.839,.255,1.826,.359)
+ labelStudy(['ĐÈN LỤA','LỤA HỘI AN','CÀ PHÊ PHIN'][s.view-21],s.site,3.437,-6.416,1.85,.372)
+}
 picker.onchange=()=>{
  if(!picker.value)return
  const i=Number(picker.value)
@@ -243,6 +271,7 @@ views.push(...frames)
 const bankView=views.findIndex(v=>v[0]==='Bến Bạch Đằng')
 const shortcuts=[...Array(standard).keys(),views.findIndex(v=>v[0]==='Chợ Hội An'),bankView]
 const postcards=new Map([
+ ...shops.map(s=>['#'+s.key,[s.view,s.light]]),
  ['#kiet-tran-phu',[19,0]],['#quat-lua',[20,0]],['#tan-ky',[8,0]],
  ['#ao-dai',[18,0]],['#ban-cong-trang',[9,0]],['#pho-ven-song',[10,0]],['#toan-canh',[3,0]],
  ['#sau-mua',[13,1]],['#mai-ngoi',[11,0]],['#hoa-giay',[7,0]],
@@ -253,21 +282,22 @@ let current=firstView
 if(firstLight===0)weather(false)
 document.querySelectorAll('aside button')[firstLight].click()
 
-let extras,free
+let extras,free,stores
 stages.forEach((s,i)=>document.getElementById('stage').add(new Option((i+1)+' / 8   '+s.name,i)))
 const trip=journey(scene,camera,orbit,r.domElement,go,()=>lastLight=-1,traffic)
 function go(i){
+ stores?.reset()
  document.body.classList.remove("photo","leftRoute");free?.stop();extras?.stop();trip.exit();current=i;const [name,x,y,z,u,v,w]=views[i]
- const study=x>1000
+ const study=x>1000,shop=shops.find(s=>s.view===i)
  if(i===10)traffic.riverside=performance.now()*.001
  traffic.quay=i===bankView
  document.body.classList.toggle('atQuay',traffic.quay)
  document.getElementById('free').textContent=traffic.quay?'Dạo bến':'Tự do'
- orbit.minDistance=i===20?1.31:3
- orbit.enablePan=!study
+ orbit.minDistance=shop ? .08 : i===20?1.31:3
+ orbit.enablePan=!study&&!shop
  orbit.minAzimuthAngle=study?-.41:-Infinity;orbit.maxAzimuthAngle=study?.41:Infinity
  orbit.minPolarAngle=study?1.18:0
- orbit.maxDistance=study?Math.hypot(x-u,y-v,z-w)*1.07:i===bankView?74:185
+ orbit.maxDistance=shop ? .08 : study?Math.hypot(x-u,y-v,z-w)*1.07:i===bankView?74:185
  picker.value=i>=standard?String(i):''
  const framing=i>=standard
  orbit.maxPolarAngle=i===bankView?1.65:study?1.88:framing?2.12:i<2?1.81:1.54
@@ -276,6 +306,16 @@ function go(i){
  if(i<2)camera.fov=i===0?Math.min(88,46*Math.max(1,1.25/camera.aspect)):camera.aspect<1?77:55
  camera.updateProjectionMatrix()
  camera.position.set(x,y,z);orbit.target.set(u,v,w)
+ if(shop){
+  // In portrait orientation frame a sample and its maker, instead of
+  // cropping both interactive displays off the sides of the screen.
+  if(camera.aspect<1.25&&shop.variants){
+   const [tx,tz]=at(shop.site,-1.5,-2.76)
+   const fit=T.MathUtils.smoothstep(1.25-camera.aspect,0,.99)
+   orbit.target.lerp(new T.Vector3(tx,2.548,tz),.77*fit)
+  }
+  orbit.target.sub(camera.position).setLength(.08).add(camera.position)
+ }
  if(i===bankView&&camera.aspect<1.2){
   const portrait=T.MathUtils.smoothstep(1.2-camera.aspect,.0,.78)
   orbit.target.z+=2.53*portrait
@@ -285,10 +325,12 @@ function go(i){
  if(framing)document.getElementById('hint').textContent=i===standard+1?'Tấn Ký · Nguyễn Thái Học':'Phối cảnh theo ảnh · Nhấp đúp để ẩn bảng điều khiển'
 
  if(i===bankView)document.getElementById('hint').textContent=''
+ if(shop)document.getElementById('hint').textContent='Kéo để nhìn quanh · Chọn Tự do để đi bộ'
  if(i===19)document.getElementById('hint').textContent='Kiệt Trần Phú · Chọn Tự do để đi vào sân bên phải'
  if(!framing&&i>1&&camera.aspect<1)camera.position.sub(orbit.target).multiplyScalar(Math.min(1.8,1/camera.aspect)).add(orbit.target)
  if(study)document.getElementById('hint').textContent=name+' · Phối cảnh minh họa ngoài bản đồ'
  orbit.update()
+ stores?.update()
  document.querySelectorAll('#spots button').forEach((b,k)=>b.setAttribute('aria-pressed',shortcuts[k]===i))
 }
 shortcuts.forEach(i=>{
@@ -302,16 +344,17 @@ shortcuts.forEach(i=>{
 })
 extras=experience(scene,camera,orbit,trip,go,twilight)
 free=freeWalk(camera,orbit,r.domElement,trip,go)
+stores=visit({camera,orbit,go,free,batches,night,roomLight,displayTint})
 const freeButton=document.getElementById('free')
 freeButton.addEventListener('click',e=>{
  if(free.active()||(!orbit.enabled&&current!==bankView))return
  // Step into a street photograph facing the same direction. From the
  // rooftop overlook, descend to the centre of Trần Phú below the camera.
- if([5,7,8,9,10,11,12,13,18,19,20].includes(current)){
+ if([5,7,8,9,10,11,12,13,18,19,20,21,22,23].includes(current)){
   const [,x,,z,u,,v]=views[current],groundZ=current===11?axisZ(x):current===10?riverZ(x)-3:z
   if(floorAt(x,groundZ,1.43)!=null){
    e.stopImmediatePropagation()
-   free.start(x,groundZ,Math.atan2(v-z,u-x),1.43,.034,current)
+   free.start(x,groundZ,Math.atan2(v-z,u-x),1.43,current>=21?-.09:.034,current)
    return
   }
  }
@@ -339,6 +382,8 @@ for(const id of ['walk','cyclo'])document.getElementById(id).addEventListener('c
 const guided=guidedTour(go,views,traffic,camera,orbit)
 for(const btn of document.querySelectorAll('#trips button,#mapbtn'))btn.addEventListener('click',()=>{if(current===14)go(standard)},true)
 chat({guided,go,getView:()=>{
+ const shop=insideShop(camera.position)
+ if(shop)return shop.view
  if(orbit.enabled)return current
  const {x,z}=camera.position
  if(!document.getElementById('levels').hidden)return 6
@@ -372,7 +417,7 @@ addEventListener('hashchange',()=>{
  go(visit[0])
  document.querySelectorAll('aside button')[visit[1]].click()
 })
-r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}aimLight();updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
+r.setAnimationLoop(t=>{breeze.value=t*.001;if(!document.querySelector("dialog[open]")){trip.tick(t);extras.tick(t);free.tick(t)}shopLight();stores.update();aimLight();updateMap(t);updateLife(t*.001);river.material.uniforms.tick.value=t*.001;detailLevel();updatePaving(camera,t);r.render(scene,camera)})
 // Keep the map attribution visible even in photo mode.
 r.domElement.addEventListener('dblclick',()=>{
  if(document.body.classList.contains('guided'))return

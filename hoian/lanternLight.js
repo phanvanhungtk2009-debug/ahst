@@ -65,7 +65,11 @@ export function lightFromLanterns(s,field,night,people=false){
  `+s.fragmentShader.replace('#include <emissivemap_fragment>',`
   #include <emissivemap_fragment>
   if(lampTime>.0){
-   vec3 light=bounceAt(${people?'lampWorld':'site'});
+   vec3 localLampP=${people?'lampWorld':'site'};
+   vec3 light=bounceAt(localLampP);
+   if(localLampP.x>132.&&localLampP.x<156.&&localLampP.z< -15.6&&localLampP.z> -23.6&&localLampP.y<4.14){
+    light*=mix(.42,.79,smoothstep(1.31,3.92,localLampP.y));
+   }
    totalEmissiveRadiance+=min(.69,lampTime)*light*(diffuseColor.rgb+vec3(.023,.011,.006))*${people?'.57':'1.04'};
   }
  `)

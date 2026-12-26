@@ -18,8 +18,8 @@ export function town(scene,registerTrunk){
  const houses=data.houses.filter(retain).filter(h=>String(h[0])!=="632362940")
  const bulbs=[],silk=new T.SphereGeometry(.5,16,12),glass=new T.BoxGeometry()
  const colors=[0xff4321,0xffaf2a,0xf33b60,0xff7837,0xffd25e]
- function light(x,y,z,c){
-  bulbs.push([new T.Vector3(x,y,z).applyMatrix4(root.matrix),new T.Color(c)])
+ function light(x,y,z,c,display=false){
+  bulbs.push([new T.Vector3(x,y,z).applyMatrix4(root.matrix),new T.Color(c),display])
  }
  let seed=73
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -442,6 +442,7 @@ export function town(scene,registerTrunk){
   if(geo.userData.tiles)material.name='clay'
   if(geo===spray||geo===twig){material.name=geo===twig?'twig':'spray';material.side=T.DoubleSide}
   if(geo===bark)material.name='bark'
+  if(geo.userData.finish)material.name=geo.userData.finish
   const cells=new Map()
   const grid=geo===twig?18:geo===spray||geo===bark?48:geo===foliage||geo===bloom||geo.userData.tiles?20:geo===box||geo===pole?37:62
   for(const entry of list){const e=entry[0].elements,key=Math.floor(e[12]/grid)+","+Math.floor(e[14]/grid);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(entry)}
